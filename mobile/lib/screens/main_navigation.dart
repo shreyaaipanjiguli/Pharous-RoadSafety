@@ -1,4 +1,3 @@
-﻿
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -20,19 +19,22 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const RoutePlannerScreen(),
-    const LiveMapScreen(),
-    const SafePlacesScreen(),
-    const ReportHazardScreen(),
-    const CommunityScreen(),
+  final List<Widget> _driverScreens = const [
+    HomeScreen(),
+    RoutePlannerScreen(),
+    LiveMapScreen(),
+    SafePlacesScreen(),
+    ReportHazardScreen(),
+    CommunityScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _driverScreens,
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
@@ -223,8 +225,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
           builder: (context, setModalState) {
             Future<void> refreshNotifications() async {
               setModalState(() {
-                notificationsFuture =
-                    NotificationApiService.getNotifications();
+                notificationsFuture = NotificationApiService.getNotifications();
               });
             }
 
@@ -392,8 +393,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                             final isRead =
                                                 item['is_read'] == true;
                                             final id = item['id'] as int;
-                                            final createdAt =
-                                                DateTime.tryParse(
+                                            final createdAt = DateTime.tryParse(
                                               item['created_at']?.toString() ??
                                                   '',
                                             )?.toLocal();
@@ -406,7 +406,8 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               ),
                                               leading: Icon(
                                                 item['type'] == 'hazard'
-                                                    ? Icons.warning_amber_rounded
+                                                    ? Icons
+                                                        .warning_amber_rounded
                                                     : item['type'] ==
                                                             'risk_escalation'
                                                         ? Icons.trending_up
@@ -460,7 +461,8 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                       icon: const Icon(
                                                         Icons
                                                             .mark_email_read_outlined,
-                                                        color: Colors.cyanAccent,
+                                                        color:
+                                                            Colors.cyanAccent,
                                                       ),
                                                       onPressed: () async {
                                                         try {
@@ -565,9 +567,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                       : Colors.cyan.withValues(alpha: 0.3),
                   child: Icon(
                     loggedIn ? Icons.person : Icons.person_outline,
-                    color: loggedIn
-                        ? Colors.greenAccent
-                        : Colors.cyanAccent,
+                    color: loggedIn ? Colors.greenAccent : Colors.cyanAccent,
                     size: 20,
                   ),
                 ),
@@ -624,7 +624,8 @@ class _AuthDialogState extends State<_AuthDialog> {
     }
 
     if (password.length < 8) {
-      setState(() => _errorMessage = 'Password must contain at least 8 characters.');
+      setState(
+          () => _errorMessage = 'Password must contain at least 8 characters.');
       return;
     }
 
@@ -705,7 +706,7 @@ class _AuthDialogState extends State<_AuthDialog> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              _isRegistering ? 'Create Account' : 'User Login',
+              _isRegistering ? 'Create Account' : 'Sign In to Pharos',
               style: const TextStyle(color: Colors.white),
             ),
           ),
@@ -724,7 +725,6 @@ class _AuthDialogState extends State<_AuthDialog> {
                 style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
               const SizedBox(height: 16),
-
               if (_isRegistering) ...[
                 TextField(
                   controller: _nameController,
@@ -733,14 +733,12 @@ class _AuthDialogState extends State<_AuthDialog> {
                 ),
                 const SizedBox(height: 12),
               ],
-
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: _inputDecoration('Email Address'),
               ),
               const SizedBox(height: 12),
-
               TextField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -760,7 +758,6 @@ class _AuthDialogState extends State<_AuthDialog> {
                   ),
                 ),
               ),
-
               if (_isRegistering) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
@@ -789,7 +786,6 @@ class _AuthDialogState extends State<_AuthDialog> {
                   },
                 ),
               ],
-
               if (_errorMessage != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -800,7 +796,6 @@ class _AuthDialogState extends State<_AuthDialog> {
                   ),
                 ),
               ],
-
               if (_successMessage != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -862,5 +857,3 @@ class _AuthDialogState extends State<_AuthDialog> {
     );
   }
 }
-
-

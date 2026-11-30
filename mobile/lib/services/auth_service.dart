@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -21,8 +20,9 @@ class AuthService {
   static Map<String, dynamic>? _profile;
 
   // Updates all app bars when login status changes.
-  static final ValueNotifier<bool> authState =
-      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> authState = ValueNotifier<bool>(false);
+  static final ValueNotifier<Map<String, dynamic>?> profileState =
+      ValueNotifier<Map<String, dynamic>?>(null);
 
   static String? get accessToken => _accessToken;
 
@@ -37,6 +37,14 @@ class AuthService {
   static Future<void> restoreSession() async {
     _accessToken = await _storage.read(key: _tokenKey);
     authState.value = isLoggedIn;
+
+    if (isLoggedIn) {
+      try {
+        await getProfile(refresh: true);
+      } catch (_) {
+        // Keep the session if the backend is temporarily unavailable.
+      }
+    }
   }
 
   static Future<Map<String, dynamic>> register({
@@ -71,14 +79,22 @@ class AuthService {
     } on TimeoutException {
       throw Exception('Registration timed out. Please try again.');
     } on http.ClientException {
-      throw Exception('Cannot connect to the server. Check that the backend is running.');
+      throw Exception(
+          'Cannot connect to the server. Check that the backend is running.');
     }
   }
 
   static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
+    String? expectedRole,
   }) async {
+    if (expectedRole != null &&
+        expectedRole != 'driver' &&
+        expectedRole != 'admin') {
+      throw ArgumentError.value(expectedRole, 'expectedRole');
+    }
+
     final url = Uri.parse('${ApiConfig.baseUrl}/auth/login');
 
     try {
@@ -95,29 +111,109 @@ class AuthService {
 
       final data = _decodeResponse(response);
 
-      if (response.statusCode == 200) {
-        final token = data['access_token'];
-
-        if (token is! String || token.isEmpty) {
-          throw Exception('The server did not return a valid access token.');
-        }
-
-        await _storage.write(key: _tokenKey, value: token);
-        _accessToken = token;
-        authState.value = true;
-
-        return data;
+      if (response.statusCode != 200) {
+        throw Exception(_errorMessage(data, response.statusCode));
       }
 
-      throw Exception(_errorMessage(data, response.statusCode));
+      final token = data['access_token'];
+
+      if (token is! String || token.isEmpty) {
+        throw Exception('The server did not return a valid access token.');
+      }
+
+      await _storage.write(key: _tokenKey, value: token);
+      _accessToken = token;
+      _profile = null;
+      profileState.value = null;
+      authState.value = true;
+
+      // A login is not complete until the backend confirms the account profile.
+      final profile = await getProfile(refresh: true);
+      final actualRole = profile['role'];
+
+      if (actualRole != 'driver' && actualRole != 'admin') {
+        await logout();
+        throw Exception('The server returned an unrecognized account role.');
+      }
+
+      if (expectedRole != null && actualRole != expectedRole) {
+        await logout();
+        if (expectedRole == 'admin') {
+          throw Exception(
+            'This account does not have administrator access. '
+            'Please use a registered admin account.',
+          );
+        }
+        throw Exception(
+          'This is an administrator account. Please select Admin Login.',
+        );
+      }
+
+      return data;
     } on TimeoutException {
+      if (_accessToken != null && _profile == null) {
+        await logout();
+      }
       throw Exception('Login timed out. Please try again.');
     } on http.ClientException {
-      throw Exception('Cannot connect to the server. Check that the backend is running.');
+      if (_accessToken != null && _profile == null) {
+        await logout();
+      }
+      throw Exception(
+        'Cannot connect to the server. Check that the backend is running.',
+      );
+    } catch (_) {
+      // Do not leave an unverified token active after a failed profile check.
+      if (_accessToken != null && _profile == null) {
+        await logout();
+      }
+      rethrow;
     }
   }
 
+  static Future<Map<String, dynamic>> getProfile({
+    bool refresh = false,
+  }) async {
+    if (!isLoggedIn) {
+      throw Exception('Please log in first.');
+    }
+
+    if (!refresh && _profile != null) {
+      return Map<String, dynamic>.from(_profile!);
+    }
+
+    final response = await http
+        .get(
+          Uri.parse('${ApiConfig.baseUrl}/user/profile'),
+          headers: authenticatedHeaders,
+        )
+        .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 401) {
+      await handleUnauthorized();
+      throw Exception('Your session expired. Please log in again.');
+    }
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Unable to load profile (${response.statusCode}).',
+      );
+    }
+
+    final data = _decodeResponse(response);
+    _profile = data;
+    profileState.value = Map<String, dynamic>.from(data);
+
+    return Map<String, dynamic>.from(data);
+  }
+
+  static bool get isAdmin => _profile?['role'] == 'admin';
+
+  static Map<String, dynamic>? get cachedProfile =>
+      _profile == null ? null : Map<String, dynamic>.from(_profile!);
   static Future<void> logout() async {
+    _profile = null;
+    profileState.value = null;
     await _storage.delete(key: _tokenKey);
     _accessToken = null;
     authState.value = false;
