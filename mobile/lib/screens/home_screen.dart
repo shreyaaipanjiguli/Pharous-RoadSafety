@@ -280,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             if (score != null && possibleMax != null)
               Text(
-                'Possible score: $score?$possibleMax',
+                'Possible score: $score–$possibleMax',
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             Text(

@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../models/community_report.dart';
 import '../services/report_api_service.dart';
 import '../services/auth_service.dart';
+import '../widgets/report_photo.dart';
 import 'main_navigation.dart';
 
 class CommunityScreen extends StatefulWidget {
@@ -303,6 +304,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   : 'No additional description provided.',
               style: const TextStyle(color: Colors.white70),
             ),
+            const SizedBox(height: 12),
+            ReportPhoto(reportId: report.id, photoUrl: report.photoUrl),
             const SizedBox(height: 12),
             Row(
               children: [

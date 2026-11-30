@@ -37,6 +37,11 @@ class AdminApiService {
               .put(uri, headers: headers, body: jsonEncode(body))
               .timeout(_timeout);
           break;
+        case 'POST':
+          response = await http
+              .post(uri, headers: headers, body: jsonEncode(body))
+              .timeout(_timeout);
+          break;
         case 'DELETE':
           response = await http.delete(uri, headers: headers).timeout(_timeout);
           break;
@@ -178,6 +183,25 @@ class AdminApiService {
       'PUT',
       '/admin/users/$userId/block',
       body: {'is_blocked': isBlocked},
+    );
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  static Future<Map<String, dynamic>> createAdmin({
+    required String name,
+    required String email,
+    required String password,
+    String preferredLanguage = 'en',
+  }) async {
+    final data = await _request(
+      'POST',
+      '/admin/users',
+      body: {
+        'name': name.trim(),
+        'email': email.trim(),
+        'password': password,
+        'preferred_language': preferredLanguage,
+      },
     );
     return Map<String, dynamic>.from(data as Map);
   }

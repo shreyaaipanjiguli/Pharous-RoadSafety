@@ -12,6 +12,7 @@ import '../services/trip_api_service.dart';
 import '../models/community_report.dart';
 import '../services/report_api_service.dart';
 import '../services/geocoding_service.dart';
+import '../widgets/report_photo.dart';
 
 class LiveMapScreen extends StatefulWidget {
   const LiveMapScreen({super.key});
@@ -377,6 +378,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                   ),
                 ],
                 const SizedBox(height: 12),
+                ReportPhoto(reportId: report.id, photoUrl: report.photoUrl, height: 170),
+                const SizedBox(height: 12),
                 Text(
                   'Confirmed: ${report.confirmVotes}   ?   Cleared: ${report.clearVotes}',
                   style: const TextStyle(color: Colors.white),
@@ -707,7 +710,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         ),
                         if (liveScore is num && possibleMax != null)
                           Text(
-                            'Possible score: ${liveScore.toInt()}?$possibleMax',
+                            'Possible score: ${liveScore.toInt()}–$possibleMax',
                             style: const TextStyle(color: Colors.white),
                           ),
                         Text(

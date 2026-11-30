@@ -94,6 +94,7 @@ def driver_user(db_session: Session) -> User:
 ADMIN_ENDPOINTS = [
     ("PUT", "/admin/users/999999/block", {"is_blocked": True}),
     ("GET", "/admin/users", None),
+    ("POST", "/admin/users", {"name": "New Admin", "email": "new-admin@example.com", "password": "StrongPass123"}),
     ("GET", "/admin/reports", None),
     ("GET", "/admin/reports/suspicious", None),
     ("DELETE", "/admin/reports/999999", None),
@@ -701,6 +702,49 @@ def test_incident_notes_update_preserves_location_and_confidence(
     assert incident.geom is not None
     assert incident.location_confidence == "exact"
 
+
+
+def test_admin_can_create_another_admin(client, db_session, admin_user):
+    from backend.app.security.passwords import verify_password
+
+    response = client.post(
+        "/admin/users",
+        headers=auth_headers(admin_user),
+        json={
+            "name": "Second Administrator",
+            "email": "second-admin@example.com",
+            "password": "StrongPass123",
+            "preferred_language": "en",
+        },
+    )
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["role"] == "admin"
+    assert data["email"] == "second-admin@example.com"
+    assert "password" not in data
+    assert "password_hash" not in data
+
+    created = db_session.query(User).filter_by(
+        email="second-admin@example.com"
+    ).one()
+    assert created.role == "admin"
+    assert verify_password("StrongPass123", created.password_hash)
+
+
+def test_admin_create_rejects_duplicate_email(
+    client, admin_user, driver_user
+):
+    response = client.post(
+        "/admin/users",
+        headers=auth_headers(admin_user),
+        json={
+            "name": "Duplicate",
+            "email": driver_user.email,
+            "password": "StrongPass123",
+        },
+    )
+    assert response.status_code == 409
 
 
 def test_admin_can_list_users(client, db_session, admin_user, driver_user):
