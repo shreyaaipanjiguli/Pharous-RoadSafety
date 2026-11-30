@@ -12,6 +12,7 @@ import '../services/trip_api_service.dart';
 import '../models/community_report.dart';
 import '../services/report_api_service.dart';
 import '../services/geocoding_service.dart';
+import '../widgets/report_photo.dart';
 
 class LiveMapScreen extends StatefulWidget {
   const LiveMapScreen({super.key});
@@ -376,6 +377,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     style: const TextStyle(color: Colors.white70),
                   ),
                 ],
+                const SizedBox(height: 12),
+                ReportPhoto(reportId: report.id, photoUrl: report.photoUrl, height: 170),
                 const SizedBox(height: 12),
                 Text(
                   'Confirmed: ${report.confirmVotes}   ?   Cleared: ${report.clearVotes}',

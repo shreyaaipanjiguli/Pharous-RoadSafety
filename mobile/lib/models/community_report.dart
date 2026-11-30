@@ -7,6 +7,7 @@
   final double latitude;
   final double longitude;
   final String status;
+  final String? photoUrl;
   final DateTime createdAt;
   final DateTime? expiresAt;
   final int confirmVotes;
@@ -21,6 +22,7 @@
     required this.latitude,
     required this.longitude,
     required this.status,
+    this.photoUrl,
     required this.createdAt,
     this.expiresAt,
     required this.confirmVotes,
@@ -37,6 +39,7 @@
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
       status: json['status'] as String,
+      photoUrl: json['photo_url'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
       expiresAt: json['expires_at'] == null
           ? null
