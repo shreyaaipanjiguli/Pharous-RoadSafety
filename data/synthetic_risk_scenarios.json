@@ -1,0 +1,136 @@
+﻿{
+  "dataset_name": "Pharos Synthetic Risk Scenarios",
+  "dataset_type": "SYNTHETIC/TEST DATA",
+  "version": "1.0",
+  "description": "Controlled scenarios for validating the existing Pharos risk scoring engine. These records are not real incidents, observations, or live forecasts.",
+  "scoring_source": "risk_engine/rules.yaml",
+  "scenarios": [
+    {
+      "id": "SAFE_001",
+      "description": "All risk factors are known and inactive",
+      "factors": {
+        "heavy_rain": false,
+        "landslide_history": false,
+        "steep_slope": false,
+        "recent_hazard_report": false,
+        "heavy_traffic": false,
+        "low_visibility": false
+      },
+      "expected_score": 0,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "RAIN_001",
+      "description": "Heavy rain only",
+      "factors": {"heavy_rain": true},
+      "expected_score": 30,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "LANDSLIDE_001",
+      "description": "Historical landslide hazard only",
+      "factors": {"landslide_history": true},
+      "expected_score": 25,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "SLOPE_001",
+      "description": "Steep slope only",
+      "factors": {"steep_slope": true},
+      "expected_score": 20,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "REPORT_001",
+      "description": "Recent hazard report only",
+      "factors": {"recent_hazard_report": true},
+      "expected_score": 40,
+      "expected_level": "Yellow",
+      "expected_status": "complete"
+    },
+    {
+      "id": "TRAFFIC_001",
+      "description": "Heavy traffic only",
+      "factors": {"heavy_traffic": true},
+      "expected_score": 25,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "VISIBILITY_001",
+      "description": "Low visibility only",
+      "factors": {"low_visibility": true},
+      "expected_score": 15,
+      "expected_level": "Green",
+      "expected_status": "complete"
+    },
+    {
+      "id": "COMBINED_001",
+      "description": "Heavy rain, steep slope, and heavy traffic",
+      "factors": {
+        "heavy_rain": true,
+        "steep_slope": true,
+        "heavy_traffic": true
+      },
+      "expected_score": 75,
+      "expected_level": "Orange",
+      "expected_status": "complete"
+    },
+    {
+      "id": "COMBINED_002",
+      "description": "Heavy rain and recent hazard report",
+      "factors": {
+        "heavy_rain": true,
+        "recent_hazard_report": true
+      },
+      "expected_score": 70,
+      "expected_level": "Orange",
+      "expected_status": "complete"
+    },
+    {
+      "id": "COMBINED_003",
+      "description": "All six risk factors active; score is capped",
+      "factors": {
+        "heavy_rain": true,
+        "landslide_history": true,
+        "steep_slope": true,
+        "recent_hazard_report": true,
+        "heavy_traffic": true,
+        "low_visibility": true
+      },
+      "expected_score": 100,
+      "expected_level": "Red",
+      "expected_status": "complete"
+    },
+    {
+      "id": "UNKNOWN_001",
+      "description": "Heavy rain known; traffic observation missing",
+      "factors": {
+        "heavy_rain": true,
+        "heavy_traffic": null
+      },
+      "expected_score": 30,
+      "expected_level": null,
+      "expected_status": "incomplete"
+    },
+    {
+      "id": "UNKNOWN_002",
+      "description": "All observations missing",
+      "factors": {
+        "heavy_rain": null,
+        "landslide_history": null,
+        "steep_slope": null,
+        "recent_hazard_report": null,
+        "heavy_traffic": null,
+        "low_visibility": null
+      },
+      "expected_score": 0,
+      "expected_level": null,
+      "expected_status": "incomplete"
+    }
+  ]
+}

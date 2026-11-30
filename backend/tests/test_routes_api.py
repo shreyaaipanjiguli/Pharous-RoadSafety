@@ -1,5 +1,4 @@
 import pytest
-from fastapi.testclient import TestClient
 
 import backend.app.routers.routes as route_api
 import backend.app.routers.risk_routes as risk_route_api
@@ -7,7 +6,6 @@ from backend.app.main import app
 from risk_engine.score_route import load_route_segments
 
 
-client = TestClient(app)
 
 FORWARD_PAYLOAD = {
     "origin": {"latitude": 12.879189, "longitude": 75.721304},
@@ -70,7 +68,7 @@ def mock_osrm_success(monkeypatch):
 
 
 @pytest.mark.parametrize("path", ["/route", "/routes/assess"])
-def test_route_endpoints_return_success(path, monkeypatch):
+def test_route_endpoints_return_success(path, monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     response = client.post(path, json=FORWARD_PAYLOAD)
@@ -87,7 +85,7 @@ def test_route_endpoints_return_success(path, monkeypatch):
     assert body["segments"][-1]["segment_id"] == 28
 
 
-def test_reverse_route_returns_segments_in_reverse_order(monkeypatch):
+def test_reverse_route_returns_segments_in_reverse_order(monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     response = client.post("/route", json=REVERSE_PAYLOAD)
@@ -104,7 +102,7 @@ def test_reverse_route_returns_segments_in_reverse_order(monkeypatch):
     assert segment_ids[-1] == 28
 
 
-def test_unsupported_corridor_is_rejected_before_osrm(monkeypatch):
+def test_unsupported_corridor_is_rejected_before_osrm(monkeypatch, client):
     osrm_called = False
 
     async def unexpected_osrm_call(*args, **kwargs):
@@ -125,7 +123,7 @@ def test_unsupported_corridor_is_rejected_before_osrm(monkeypatch):
     assert osrm_called is False
 
 
-def test_weather_parameters_must_be_provided_together():
+def test_weather_parameters_must_be_provided_together(client):
     payload = {
         **FORWARD_PAYLOAD,
         "district": "DAKSHIN KANNADA",
@@ -136,7 +134,7 @@ def test_weather_parameters_must_be_provided_together():
     assert response.status_code == 422
 
 
-def test_osrm_timeout_returns_gateway_timeout(monkeypatch):
+def test_osrm_timeout_returns_gateway_timeout(monkeypatch, client):
     async def timeout(*args, **kwargs):
         raise route_api.OSRMTimeoutError("OSRM routing request timed out.")
 
@@ -148,7 +146,7 @@ def test_osrm_timeout_returns_gateway_timeout(monkeypatch):
     assert "timed out" in response.json()["detail"]
 
 
-def test_osrm_unsuccessful_route_returns_bad_gateway(monkeypatch):
+def test_osrm_unsuccessful_route_returns_bad_gateway(monkeypatch, client):
     class FailedOSRMResponse:
         def raise_for_status(self):
             pass
@@ -172,7 +170,7 @@ def test_openapi_contains_both_route_paths():
     assert "/route" in paths
     assert "/routes/assess" in paths
 
-def test_missing_weather_observation_returns_null_date_and_rainfall(monkeypatch):
+def test_missing_weather_observation_returns_null_date_and_rainfall(monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     payload = {
@@ -190,7 +188,7 @@ def test_missing_weather_observation_returns_null_date_and_rainfall(monkeypatch)
     assert body["weather_observation_date"] is None
 
 
-def test_live_data_request_passes_duration_and_returns_segment_metadata(monkeypatch):
+def test_live_data_request_passes_duration_and_returns_segment_metadata(monkeypatch, client):
     mock_osrm_success(monkeypatch)
     original_assessor = route_api.assess_route_segments
 
@@ -235,7 +233,7 @@ def test_live_data_request_passes_duration_and_returns_segment_metadata(monkeypa
     assert segment["data_sources"]["weather"] == "Open-Meteo"
 
 
-def test_route_passes_tomtom_traffic_to_assessor(monkeypatch):
+def test_route_passes_tomtom_traffic_to_assessor(monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     traffic = {
@@ -285,7 +283,7 @@ def test_route_passes_tomtom_traffic_to_assessor(monkeypatch):
     assert first_segment["data_sources"]["traffic"] == "TomTom"
 
 
-def test_reverse_route_passes_reverse_flag_to_risk_scorer(monkeypatch):
+def test_reverse_route_passes_reverse_flag_to_risk_scorer(monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     response = client.post("/route", json=REVERSE_PAYLOAD)
@@ -296,7 +294,7 @@ def test_reverse_route_passes_reverse_flag_to_risk_scorer(monkeypatch):
     assert route["segments"][-1]["segment_id"] == 28
 
 
-def test_forward_route_passes_forward_flag_to_risk_scorer(monkeypatch):
+def test_forward_route_passes_forward_flag_to_risk_scorer(monkeypatch, client):
     mock_osrm_success(monkeypatch)
 
     response = client.post("/route", json=FORWARD_PAYLOAD)
@@ -316,7 +314,7 @@ def test_forward_route_passes_forward_flag_to_risk_scorer(monkeypatch):
         None,
     ],
 )
-def test_malformed_osrm_route_is_rejected(monkeypatch, route_data):
+def test_malformed_osrm_route_is_rejected(monkeypatch, route_data, client):
     class MalformedOSRMResponse:
         def raise_for_status(self):
             pass
@@ -341,7 +339,7 @@ def test_malformed_osrm_route_is_rejected(monkeypatch, route_data):
         {"type": "LineString", "coordinates": [[10.0, 10.0], [11.0, 11.0]]},
     ],
 )
-def test_invalid_or_unmatched_osrm_geometry_is_rejected(monkeypatch, geometry):
+def test_invalid_or_unmatched_osrm_geometry_is_rejected(monkeypatch, geometry, client):
     class InvalidGeometryResponse:
         def raise_for_status(self):
             pass
@@ -367,7 +365,7 @@ def test_invalid_or_unmatched_osrm_geometry_is_rejected(monkeypatch, geometry):
 
 
 
-def test_osrm_invalid_json_returns_bad_gateway(monkeypatch):
+def test_osrm_invalid_json_returns_bad_gateway(monkeypatch, client):
     class InvalidJSONResponse:
         def raise_for_status(self):
             pass

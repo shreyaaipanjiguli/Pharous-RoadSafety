@@ -16,7 +16,7 @@ from ..models.notification import Notification
 
 
 ALERT_RADIUS_M = 500.0
-ALERTABLE_TYPES = ("landslide", "falling_rock")
+ALERTABLE_TYPES = ("landslide", "falling_rock", "blockage")
 
 
 

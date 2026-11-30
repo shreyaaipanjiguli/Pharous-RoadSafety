@@ -475,3 +475,45 @@ def test_reporter_does_not_receive_own_hazard_alert(db_session, client):
     assert result == 0
     assert notification_count == 0
     assert outbox_count == 0
+
+
+def test_severe_blockage_triggers_trip_alert(db_session, client):
+    get_auth_headers(client, "blockage-driver@example.com")
+    driver = get_user(db_session, "blockage-driver@example.com")
+
+    get_auth_headers(client, "blockage-reporter@example.com")
+    reporter = get_user(db_session, "blockage-reporter@example.com")
+
+    trip = create_trip(db_session, driver.id)
+    report = create_report(
+        db_session,
+        reporter.id,
+        report_type="blockage",
+        severity=2,
+    )
+
+    db_session.add(
+        DeviceToken(
+            user_id=driver.id,
+            fcm_token="blockage-test-device",
+        )
+    )
+    db_session.flush()
+
+    result = check_trip_hazards(
+        db_session,
+        trip,
+        report_id=report.id,
+    )
+
+    assert result == 1
+    assert report.id in trip.alerted_report_ids
+
+    notification = db_session.scalar(
+        select(Notification).where(
+            Notification.user_id == driver.id,
+            Notification.event_key == f"hazard:report:{report.id}",
+        )
+    )
+    assert notification is not None
+    assert "Blockage" in notification.body
