@@ -146,7 +146,6 @@ class GeocodingService {
       'lat': latitude.toString(),
       'lon': longitude.toString(),
       'lang': 'en',
-      'bbox': '75.5263,12.8140,75.7373,12.8928',
     });
 
     final response = await http.get(

@@ -1,19 +1,22 @@
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from geoalchemy2 import WKTElement
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from ..database import get_db
 from ..models import IncidentHistory, Report, ReportVote, User
 from ..schemas.admin import (
     AdminStatsResponse,
+    AdminUserCreateRequest,
     IncidentUpdateRequest,
     UserBlockRequest,
 )
 from ..security.deps import require_admin
+from ..security.passwords import hash_password
 from .reports import is_suspicious_report
 
 router = APIRouter(
@@ -27,6 +30,54 @@ router = APIRouter(
 
 DbSession = Annotated[Session, Depends(get_db)]
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+def create_admin_user(
+    request: AdminUserCreateRequest,
+    db: DbSession,
+    admin: AdminUser,
+):
+    """Create another administrator; only an authenticated admin may do this."""
+    email = str(request.email).lower()
+
+    existing = db.scalar(select(User.id).where(User.email == email))
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+
+    user = User(
+        name=request.name,
+        email=email,
+        password_hash=hash_password(request.password),
+        role="admin",
+        preferred_language=request.preferred_language,
+        is_blocked=False,
+    )
+    db.add(user)
+
+    try:
+        db.commit()
+        db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+        "preferred_language": user.preferred_language,
+        "is_blocked": user.is_blocked,
+        "created_at": user.created_at,
+        "trust_score": user.trust_score,
+    }
 
 
 @router.get("/users")

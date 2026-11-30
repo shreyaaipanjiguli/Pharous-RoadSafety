@@ -123,6 +123,19 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
   }
 
+  Future<void> _showCreateAdminDialog() async {
+    final created = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _CreateAdminDialog(),
+    );
+
+    if (created == true && mounted) {
+      _showMessage('Administrator created successfully.');
+      await _loadUsers();
+    }
+  }
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -175,6 +188,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Create administrator',
+            onPressed: _showCreateAdminDialog,
+            icon: const Icon(Icons.person_add_alt_1),
+          ),
           IconButton(
             tooltip: 'Refresh users',
             onPressed: _loadUsers,
@@ -430,6 +448,183 @@ class _UserCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CreateAdminDialog extends StatefulWidget {
+  const _CreateAdminDialog({super.key});
+
+  @override
+  State<_CreateAdminDialog> createState() => _CreateAdminDialogState();
+}
+
+class _CreateAdminDialogState extends State<_CreateAdminDialog> {
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+
+  String _language = 'en';
+  String? _error;
+  bool _submitting = false;
+
+  static const Color _surface = Color(0xFF102235);
+  static const Color _cyan = Color(0xFF35D5D0);
+  static const Color _muted = Color(0xFF9BB0C3);
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _createAdmin() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (name.isEmpty || !email.contains('@') || password.length < 8) {
+      setState(() {
+        _error =
+            'Enter a name, valid email and password of at least 8 characters.';
+      });
+      return;
+    }
+
+    if (password != _confirmController.text) {
+      setState(() => _error = 'Passwords do not match.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      await AdminApiService.createAdmin(
+        name: name,
+        email: email,
+        password: password,
+        preferredLanguage: _language,
+      );
+
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: _surface,
+      title: const Text(
+        'Create administrator',
+        style: TextStyle(color: Colors.white),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameController,
+              textCapitalization: TextCapitalization.words,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Full name',
+                labelStyle: TextStyle(color: _muted),
+              ),
+            ),
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Email address',
+                labelStyle: TextStyle(color: _muted),
+              ),
+            ),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Password (minimum 8 characters)',
+                labelStyle: TextStyle(color: _muted),
+              ),
+            ),
+            TextField(
+              controller: _confirmController,
+              obscureText: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Confirm password',
+                labelStyle: TextStyle(color: _muted),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _language,
+              dropdownColor: _surface,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Preferred language',
+                labelStyle: TextStyle(color: _muted),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'en', child: Text('English')),
+                DropdownMenuItem(value: 'hi', child: Text('Hindi')),
+                DropdownMenuItem(value: 'kn', child: Text('Kannada')),
+              ],
+              onChanged: _submitting
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        setState(() => _language = value);
+                      }
+                    },
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: const TextStyle(color: Color(0xFFE46F78)),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed:
+              _submitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: _cyan),
+          onPressed: _submitting ? null : _createAdmin,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Create admin'),
+        ),
+      ],
     );
   }
 }

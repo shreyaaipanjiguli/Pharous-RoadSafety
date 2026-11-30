@@ -710,7 +710,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         ),
                         if (liveScore is num && possibleMax != null)
                           Text(
-                            'Possible score: ${liveScore.toInt()}?$possibleMax',
+                            'Possible score: ${liveScore.toInt()}–$possibleMax',
                             style: const TextStyle(color: Colors.white),
                           ),
                         Text(
