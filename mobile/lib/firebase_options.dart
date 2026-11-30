@@ -21,10 +21,7 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for ios - '
@@ -60,5 +57,13 @@ class DefaultFirebaseOptions {
     authDomain: 'roadsafe-dc411.firebaseapp.com',
     storageBucket: 'roadsafe-dc411.firebasestorage.app',
     measurementId: 'G-V4SCHQKQHF',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyBBbDE0I1uBicHIkQoJohsIB_HqBr7hZgA',
+    appId: '1:696080346634:android:7546c121a14f36828db9f3',
+    messagingSenderId: '696080346634',
+    projectId: 'roadsafe-dc411',
+    storageBucket: 'roadsafe-dc411.firebasestorage.app',
   );
 }

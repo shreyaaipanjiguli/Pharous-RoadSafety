@@ -1,10 +1,15 @@
 import logging
+import uuid
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Annotated
 import math
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter, Depends, HTTPException, Query, UploadFile, File, status
+)
+from fastapi.responses import FileResponse
 from geoalchemy2.elements import WKTElement
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -228,12 +233,12 @@ def list_reports(
         query = query.where(Report.created_at >= since)
 
     if type is not None:
-        if type not in {"landslide", "falling_rock", "blockage"}:
+        type = type.strip()
+        if not type or len(type) > 50:
             raise HTTPException(
                 status_code=422,
-                detail="Invalid report type",
+                detail="Hazard type filter must contain 1 to 50 characters",
             )
-
         query = query.where(Report.type == type)
 
     query = (
@@ -263,6 +268,124 @@ def list_reports(
         )
         for row in rows
     ]
+
+
+MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024
+
+_ALLOWED_PHOTO_TYPES = {
+    "image/jpeg": (".jpg", (b"\xff\xd8\xff",)),
+    "image/png": (".png", (b"\x89PNG\r\n\x1a\n",)),
+    "image/webp": (".webp", (b"RIFF",)),
+}
+
+
+@router.post("/{report_id}/photo")
+async def upload_report_photo(
+    report_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+    photo: UploadFile = File(...),
+) -> dict:
+    """Upload one validated photo for a report owned by the current user."""
+
+    report = db.get(Report, report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if report.user_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="You can only upload photos to your own reports",
+        )
+
+    content_type = (photo.content_type or "").lower().strip()
+    if content_type not in _ALLOWED_PHOTO_TYPES:
+        raise HTTPException(
+            status_code=415,
+            detail="Only JPEG, PNG and WebP images are supported",
+        )
+
+    content = await photo.read(MAX_REPORT_PHOTO_BYTES + 1)
+    if not content:
+        raise HTTPException(status_code=400, detail="Photo is empty")
+    if len(content) > MAX_REPORT_PHOTO_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Photo must be 5 MB or smaller",
+        )
+
+    extension, signatures = _ALLOWED_PHOTO_TYPES[content_type]
+    valid_signature = any(content.startswith(sig) for sig in signatures)
+
+    if content_type == "image/webp":
+        valid_signature = (
+            len(content) >= 12
+            and content.startswith(b"RIFF")
+            and content[8:12] == b"WEBP"
+        )
+
+    if not valid_signature:
+        raise HTTPException(
+            status_code=415,
+            detail="The uploaded file does not match its image type",
+        )
+
+    upload_dir = Path(settings.report_upload_dir).resolve()
+    upload_dir.mkdir(parents=True, exist_ok=True)
+
+    filename = f"report_{report_id}_{uuid.uuid4().hex}{extension}"
+    destination = upload_dir / filename
+
+    try:
+        destination.write_bytes(content)
+        report.photo_url = filename
+        db.commit()
+    except Exception:
+        db.rollback()
+        destination.unlink(missing_ok=True)
+        logging.getLogger(__name__).exception(
+            "Could not save photo for report %s", report_id
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save report photo",
+        )
+
+    return {"report_id": report_id, "photo_url": filename}
+
+
+@router.get("/{report_id}/photo")
+def get_report_photo(
+    report_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+):
+    """Retrieve a report photo for an authenticated user."""
+
+    report = db.get(Report, report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if not report.photo_url:
+        raise HTTPException(status_code=404, detail="No photo for this report")
+
+    # Only server-generated filenames are accepted; never use a client path.
+    filename = Path(report.photo_url).name
+    if filename != report.photo_url or not filename.startswith(
+        f"report_{report_id}_"
+    ):
+        raise HTTPException(status_code=404, detail="Photo not found")
+
+    photo_path = Path(settings.report_upload_dir).resolve() / filename
+    if not photo_path.is_file():
+        raise HTTPException(status_code=404, detail="Photo file not found")
+
+    suffix = photo_path.suffix.lower()
+    media_type = {
+        ".jpg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }.get(suffix, "application/octet-stream")
+
+    return FileResponse(photo_path, media_type=media_type)
 
 
 @router.post(
