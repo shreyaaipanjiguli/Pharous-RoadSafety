@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../services/geocoding_service.dart';
 import '../services/route_api_service.dart';
 import '../models/route_response.dart';
 import 'main_navigation.dart';
@@ -16,26 +19,155 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   final _originController = TextEditingController();
   final _destController = TextEditingController();
 
+  PlaceSuggestion? _originPlace;
+  PlaceSuggestion? _destinationPlace;
+
+  List<PlaceSuggestion> _originSuggestions = [];
+  List<PlaceSuggestion> _destinationSuggestions = [];
+
+  Timer? _originDebounce;
+  Timer? _destinationDebounce;
+
+  Position? _currentPosition;
+
+  bool _searchingOrigin = false;
+  bool _searchingDestination = false;
   bool _calculating = false;
   bool _locatingOrigin = false;
+
   String? _error;
   RouteCollectionResponse? _result;
 
   @override
   void dispose() {
+    _originDebounce?.cancel();
+    _destinationDebounce?.cancel();
     _originController.dispose();
     _destController.dispose();
     super.dispose();
   }
 
-  /// Parse "lat,lon" from a text field.
   ({double lat, double lon})? _parseCoords(String text) {
     final parts = text.trim().split(',');
     if (parts.length != 2) return null;
+
     final lat = double.tryParse(parts[0].trim());
     final lon = double.tryParse(parts[1].trim());
+
     if (lat == null || lon == null) return null;
+    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      return null;
+    }
+
     return (lat: lat, lon: lon);
+  }
+
+  void _searchOrigin(String query) {
+    _originPlace = null;
+    _originDebounce?.cancel();
+
+    if (query.trim().length < 3) {
+      setState(() {
+        _originSuggestions = [];
+        _searchingOrigin = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _searchingOrigin = true;
+      _originSuggestions = [];
+    });
+
+    _originDebounce = Timer(const Duration(milliseconds: 600), () async {
+      try {
+        final results = await GeocodingService.search(
+          query,
+          nearLatitude: _currentPosition?.latitude,
+          nearLongitude: _currentPosition?.longitude,
+        );
+
+        if (!mounted || _originController.text.trim() != query.trim()) {
+          return;
+        }
+
+        setState(() {
+          _originSuggestions = results;
+          _searchingOrigin = false;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _originSuggestions = [];
+          _searchingOrigin = false;
+        });
+      }
+    });
+  }
+
+  void _searchDestination(String query) {
+    _destinationPlace = null;
+    _destinationDebounce?.cancel();
+
+    if (query.trim().length < 3) {
+      setState(() {
+        _destinationSuggestions = [];
+        _searchingDestination = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _searchingDestination = true;
+      _destinationSuggestions = [];
+    });
+
+    _destinationDebounce = Timer(const Duration(milliseconds: 600), () async {
+      try {
+        final results = await GeocodingService.search(
+          query,
+          nearLatitude: _originPlace?.latitude ?? _currentPosition?.latitude,
+          nearLongitude: _originPlace?.longitude ?? _currentPosition?.longitude,
+        );
+
+        if (!mounted || _destController.text.trim() != query.trim()) {
+          return;
+        }
+
+        setState(() {
+          _destinationSuggestions = results;
+          _searchingDestination = false;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _destinationSuggestions = [];
+          _searchingDestination = false;
+        });
+      }
+    });
+  }
+
+  void _selectOrigin(PlaceSuggestion place) {
+    _originDebounce?.cancel();
+    setState(() {
+      _originPlace = place;
+      _originController.text = place.address;
+      _originSuggestions = [];
+      _searchingOrigin = false;
+      _error = null;
+    });
+  }
+
+  void _selectDestination(PlaceSuggestion place) {
+    _destinationDebounce?.cancel();
+    setState(() {
+      _destinationPlace = place;
+      _destController.text = place.address;
+      _destinationSuggestions = [];
+      _searchingDestination = false;
+      _error = null;
+    });
   }
 
   Future<void> _useCurrentLocation() async {
@@ -43,16 +175,21 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       _locatingOrigin = true;
       _error = null;
     });
+
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) throw Exception('Location service disabled.');
-
-      LocationPermission perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
+      if (!serviceEnabled) {
+        throw Exception('Please enable your device location service.');
       }
-      if (perm == LocationPermission.denied ||
-          perm == LocationPermission.deniedForever) {
+
+      LocationPermission permission = await Geolocator.checkPermission();
+
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
         throw Exception('Location permission denied.');
       }
 
@@ -60,32 +197,82 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
         locationSettings:
             const LocationSettings(accuracy: LocationAccuracy.high),
       );
+
       if (!mounted) return;
-      _originController.text =
-          '${position.latitude.toStringAsFixed(6)},${position.longitude.toStringAsFixed(6)}';
+
+      _currentPosition = position;
+
+      PlaceSuggestion? address;
+
+      try {
+        address = await GeocodingService.reverse(
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+      } catch (_) {
+        // GPS coordinates remain available if reverse geocoding fails.
+      }
+
+      if (!mounted) return;
+
+      final selectedPlace = PlaceSuggestion(
+        address: address?.address ?? 'Current location',
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      setState(() {
+        _originPlace = selectedPlace;
+        _originController.text = selectedPlace.address;
+        _originSuggestions = [];
+        _searchingOrigin = false;
+      });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
     } finally {
-      if (mounted) setState(() => _locatingOrigin = false);
+      if (mounted) {
+        setState(() => _locatingOrigin = false);
+      }
     }
   }
 
   Future<void> _calculate() async {
+    _originDebounce?.cancel();
+    _destinationDebounce?.cancel();
+
     setState(() {
       _error = null;
       _result = null;
+      _originSuggestions = [];
+      _destinationSuggestions = [];
     });
 
-    final origin = _parseCoords(_originController.text);
-    final dest = _parseCoords(_destController.text);
+    final originCoords = _parseCoords(_originController.text);
+    final destinationCoords = _parseCoords(_destController.text);
 
-    if (origin == null) {
-      setState(() => _error = 'Enter origin as "latitude,longitude".');
+    final originLatitude = _originPlace?.latitude ?? originCoords?.lat;
+    final originLongitude = _originPlace?.longitude ?? originCoords?.lon;
+
+    final destinationLatitude =
+        _destinationPlace?.latitude ?? destinationCoords?.lat;
+    final destinationLongitude =
+        _destinationPlace?.longitude ?? destinationCoords?.lon;
+
+    if (originLatitude == null || originLongitude == null) {
+      setState(() {
+        _error = 'Select an origin from the address suggestions or use GPS.';
+      });
       return;
     }
-    if (dest == null) {
-      setState(() => _error = 'Enter destination as "latitude,longitude".');
+
+    if (destinationLatitude == null || destinationLongitude == null) {
+      setState(() {
+        _error = 'Select a destination from the address suggestions.';
+      });
       return;
     }
 
@@ -93,18 +280,21 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
     try {
       final result = await RouteApiService.calculateRoute(
-        originLatitude: origin.lat,
-        originLongitude: origin.lon,
-        destinationLatitude: dest.lat,
-        destinationLongitude: dest.lon,
+        originLatitude: originLatitude,
+        originLongitude: originLongitude,
+        destinationLatitude: destinationLatitude,
+        destinationLongitude: destinationLongitude,
       );
+
       if (!mounted) return;
+
       setState(() {
         _result = result;
         _calculating = false;
       });
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         _error = e.toString().replaceFirst('Exception: ', '');
         _calculating = false;
@@ -128,6 +318,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   Widget _buildRouteCard(RouteOption route, int index) {
     final riskLevel = route.overallRiskLevel;
     final color = _riskColor(riskLevel);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -146,9 +337,10 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               Text(
                 'Route ${index + 1}',
                 style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15),
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               const Spacer(),
               if (riskLevel != null)
@@ -163,18 +355,20 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                   child: Text(
                     riskLevel.toUpperCase(),
                     style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11),
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 10),
           _infoRow(
-              Icons.straighten,
-              'Distance',
-              '${(route.distanceM / 1000).toStringAsFixed(2)} km'),
+            Icons.straighten,
+            'Distance',
+            '${(route.distanceM / 1000).toStringAsFixed(2)} km',
+          ),
           const SizedBox(height: 4),
           _infoRow(Icons.assessment, 'Assessment', route.riskAssessment),
           if (route.overallRiskScore != null) ...[
@@ -213,27 +407,109 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       children: [
         Icon(icon, color: Colors.grey, size: 15),
         const SizedBox(width: 6),
-        Text('$label: ', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(
+          '$label: ',
+          style: const TextStyle(color: Colors.grey, fontSize: 12),
+        ),
         Expanded(
-          child: Text(value,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
-              overflow: TextOverflow.ellipsis),
+          child: Text(
+            value,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
+  InputDecoration _inputDecoration(
+    String hint, {
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+      suffixIcon: suffixIcon,
       filled: true,
       fillColor: const Color(0xFF162032),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,
+      ),
+    );
+  }
+
+  Widget _buildSuggestions(
+    List<PlaceSuggestion> suggestions,
+    bool searching,
+    ValueChanged<PlaceSuggestion> onSelected,
+  ) {
+    if (searching) {
+      return const Padding(
+        padding: EdgeInsets.all(10),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 15,
+              height: 15,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Searching addresses...',
+              style: TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (suggestions.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: 5),
+      child: Material(
+        color: const Color(0xFF162032),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: Colors.white12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: suggestions.map((place) {
+            return InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => onSelected(place),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      color: Colors.cyanAccent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        place.address,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -250,13 +526,14 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             const Text(
               'Route Planner',
               style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 4),
             const Text(
-              'Enter coordinates as "latitude,longitude".',
+              'Search for an address, street, area or landmark.',
               style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
             const SizedBox(height: 20),
@@ -266,8 +543,10 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               children: [
                 const Icon(Icons.trip_origin, color: Colors.green, size: 18),
                 const SizedBox(width: 8),
-                const Text('Origin',
-                    style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const Text(
+                  'Origin',
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _locatingOrigin ? null : _useCurrentLocation,
@@ -275,7 +554,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                       ? const SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.my_location, size: 14),
                   label: const Text('Use GPS', style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
@@ -289,9 +569,26 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             TextField(
               controller: _originController,
               style: const TextStyle(color: Colors.white, fontSize: 13),
-              keyboardType: const TextInputType.numberWithOptions(
-                  signed: true, decimal: true),
-              decoration: _inputDecoration('e.g. 12.879189, 75.721304'),
+              keyboardType: TextInputType.streetAddress,
+              onChanged: _searchOrigin,
+              decoration: _inputDecoration(
+                'Search origin address or landmark',
+                suffixIcon: _searchingOrigin
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : const Icon(Icons.search, color: Colors.white54),
+              ),
+            ),
+            _buildSuggestions(
+              _originSuggestions,
+              _searchingOrigin,
+              _selectOrigin,
             ),
 
             const SizedBox(height: 14),
@@ -301,17 +598,42 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               children: [
                 Icon(Icons.location_on, color: Colors.redAccent, size: 18),
                 SizedBox(width: 8),
-                Text('Destination',
-                    style: TextStyle(color: Colors.white70, fontSize: 13)),
+                Text(
+                  'Destination',
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                ),
               ],
             ),
             const SizedBox(height: 6),
             TextField(
               controller: _destController,
               style: const TextStyle(color: Colors.white, fontSize: 13),
-              keyboardType: const TextInputType.numberWithOptions(
-                  signed: true, decimal: true),
-              decoration: _inputDecoration('e.g. 12.831463, 75.542298'),
+              keyboardType: TextInputType.streetAddress,
+              onChanged: _searchDestination,
+              decoration: _inputDecoration(
+                'Search destination address or landmark',
+                suffixIcon: _searchingDestination
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : const Icon(Icons.search, color: Colors.white54),
+              ),
+            ),
+            _buildSuggestions(
+              _destinationSuggestions,
+              _searchingDestination,
+              _selectDestination,
+            ),
+
+            const SizedBox(height: 8),
+            const Text(
+              'Address search powered by OpenStreetMap contributors.',
+              style: TextStyle(color: Colors.grey, fontSize: 10),
             ),
 
             const SizedBox(height: 20),
@@ -327,8 +649,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                 ),
                 child: Text(
                   _error!,
-                  style:
-                      const TextStyle(color: Colors.redAccent, fontSize: 13),
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 13),
                 ),
               ),
 
@@ -341,17 +662,22 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Icon(Icons.directions),
-                label:
-                    Text(_calculating ? 'Calculating…' : 'Calculate Route'),
+                label: Text(
+                  _calculating ? 'Calculating...' : 'Calculate Route',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0055FF),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   textStyle: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 15),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ),
@@ -361,9 +687,10 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               const Text(
                 'Results',
                 style: TextStyle(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14),
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 10),
               ..._result!.routes

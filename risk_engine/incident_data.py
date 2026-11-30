@@ -9,7 +9,7 @@ INCIDENT_DATA_FILE = PROJECT_ROOT / "data" / "incidents.csv"
 REQUIRED_COLUMNS = {
     "id", "date", "type", "location", "latitude", "longitude",
     "source", "notes", "coordinate_precision", "coordinate_source",
-    "coordinate_verified", "coordinate_notes",
+    "coordinate_verified", "coordinate_notes", "route_scope",
 }
 
 
@@ -45,6 +45,10 @@ def load_incidents():
             ):
                 if not row[field] or not row[field].strip():
                     raise ValueError(f"Missing '{field}' on row {row_number}")
+
+            route_scope = row["route_scope"].strip().casefold()
+            if route_scope not in {"in_scope", "out_of_scope", "unknown"}:
+                raise ValueError(f"Invalid route_scope on row {row_number}")
 
             verified_text = row["coordinate_verified"].strip().casefold()
             if verified_text not in {"true", "false"}:
@@ -89,6 +93,7 @@ def load_incidents():
                 "coordinate_source": row["coordinate_source"].strip(),
                 "coordinate_verified": coordinate_verified,
                 "coordinate_notes": row["coordinate_notes"].strip(),
+                "route_scope": route_scope,
             })
 
     return incidents

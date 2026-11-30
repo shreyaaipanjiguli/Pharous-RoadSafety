@@ -398,3 +398,49 @@ def test_unlocated_non_landslide_hazard_keeps_history_unknown(monkeypatch):
     assert "Landslide history" not in result["reasons"]
     assert result["risk_level"] is None
 
+
+
+def test_off_route_incidents_do_not_poison_route_coverage(monkeypatch):
+    import risk_engine.score_route as route
+
+    segment = {
+        "segment_id": 1,
+        "length_m": 1000,
+        "slope_percent": 0,
+    }
+
+    incidents = [
+        {
+            "id": "IN_SCOPE",
+            "type": "landslide",
+            "latitude": 12.880,
+            "longitude": 75.715,
+            "coordinate_verified": True,
+            "route_scope": "in_scope",
+        },
+        {
+            "id": "OUT_OF_SCOPE",
+            "type": "landslide",
+            "latitude": None,
+            "longitude": None,
+            "coordinate_verified": False,
+            "route_scope": "out_of_scope",
+        },
+    ]
+
+    captured = {}
+
+    monkeypatch.setattr(route, "load_route_segments", lambda: [segment])
+    monkeypatch.setattr(route, "load_incidents", lambda: incidents)
+
+    def fake_match(received, segments, max_distance_m):
+        captured["ids"] = [item["id"] for item in received]
+        return {1: []}
+
+    monkeypatch.setattr(route, "match_incidents_to_segments", fake_match)
+
+    result = route.score_route_segments()[0]
+
+    assert captured["ids"] == ["IN_SCOPE"]
+    assert "landslide_history" not in result["missing_factors"]
+    assert "Landslide history" not in result["reasons"]
