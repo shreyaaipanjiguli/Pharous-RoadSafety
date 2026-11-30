@@ -30,12 +30,24 @@ def test_all_incidents_have_supported_hazard_types():
     assert {incident["type"] for incident in incidents} == supported_types
 
 
-def test_missing_coordinates_are_none():
+def test_incidents_have_unverified_provisional_coordinates():
     incidents = load_incidents()
 
     assert all(
-        incident["latitude"] is None
-        and incident["longitude"] is None
+        incident["latitude"] is not None
+        and incident["longitude"] is not None
+        for incident in incidents
+    )
+
+    assert all(
+        incident["coordinate_verified"] is False
+        for incident in incidents
+    )
+
+    assert all(
+        incident["coordinate_precision"]
+        and incident["coordinate_source"]
+        and incident["coordinate_notes"]
         for incident in incidents
     )
 

@@ -40,6 +40,7 @@ def test_incident_matches_nearest_segment(segments):
             "id": "INC001",
             "latitude": 12.880,
             "longitude": 75.715,
+            "coordinate_verified": True,
         }
     ]
 
@@ -125,3 +126,32 @@ def test_duplicate_segment_ids_are_rejected():
 
     with pytest.raises(ValueError):
         match_incidents_to_segments([], duplicate_segments)
+
+
+def test_unverified_incident_is_ignored(segments):
+    incidents = [
+        {
+            "id": "INC004",
+            "latitude": 12.880,
+            "longitude": 75.715,
+            "coordinate_verified": False,
+        }
+    ]
+
+    assert match_incidents_to_segments(incidents, segments) == {
+        1: [], 2: []
+    }
+
+
+def test_incident_without_verification_flag_is_ignored(segments):
+    incidents = [
+        {
+            "id": "INC005",
+            "latitude": 12.880,
+            "longitude": 75.715,
+        }
+    ]
+
+    assert match_incidents_to_segments(incidents, segments) == {
+        1: [], 2: []
+    }
