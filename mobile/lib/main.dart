@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
-import 'screens/main_navigation.dart';
+import 'screens/portal_gate_screen.dart';
 import 'services/auth_service.dart';
 
 Future<void> main() async {
@@ -38,7 +38,7 @@ class PharosApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const MainNavigation(),
+      home: const PortalGate(),
     );
   }
 }

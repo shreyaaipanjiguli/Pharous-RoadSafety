@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import WKTElement
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
@@ -27,6 +27,150 @@ router = APIRouter(
 
 DbSession = Annotated[Session, Depends(get_db)]
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+@router.get("/users")
+def get_admin_users(
+    db: DbSession,
+    admin: AdminUser,
+    search: str | None = Query(default=None, max_length=150),
+    role: str | None = Query(default=None, pattern="^(driver|admin)$"),
+    is_blocked: bool | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    """Return a searchable, paginated directory of registered accounts."""
+    query = select(User)
+
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                User.name.ilike(term),
+                User.email.ilike(term),
+            )
+        )
+
+    if role is not None:
+        query = query.where(User.role == role)
+
+    if is_blocked is not None:
+        query = query.where(User.is_blocked.is_(is_blocked))
+
+    users = db.scalars(
+        query.order_by(User.created_at.desc(), User.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+
+    return [
+        {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "role": user.role,
+            "preferred_language": user.preferred_language,
+            "is_blocked": user.is_blocked,
+            "created_at": user.created_at,
+            "trust_score": user.trust_score,
+        }
+        for user in users
+    ]
+
+
+@router.get("/reports")
+def get_all_admin_reports(
+    db: DbSession,
+    admin: AdminUser,
+    search: str | None = Query(default=None, max_length=300),
+    status_filter: str | None = Query(
+        default=None,
+        alias="status",
+        pattern="^(active|cleared|rejected)$",
+    ),
+    report_type: str | None = Query(
+        default=None,
+        alias="type",
+        pattern="^(landslide|falling_rock|blockage)$",
+    ),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    """Return all report statuses for administrative review and audit."""
+    confirm_count = (
+        select(func.count(ReportVote.id))
+        .where(
+            ReportVote.report_id == Report.id,
+            ReportVote.vote == "confirm",
+        )
+        .correlate(Report)
+        .scalar_subquery()
+    )
+
+    clear_count = (
+        select(func.count(ReportVote.id))
+        .where(
+            ReportVote.report_id == Report.id,
+            ReportVote.vote == "clear",
+        )
+        .correlate(Report)
+        .scalar_subquery()
+    )
+
+    query = (
+        select(
+            Report,
+            User.name.label("author"),
+            func.ST_Y(Report.geom).label("latitude"),
+            func.ST_X(Report.geom).label("longitude"),
+            confirm_count.label("confirm_votes"),
+            clear_count.label("clear_votes"),
+        )
+        .outerjoin(User, User.id == Report.user_id)
+    )
+
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                Report.description.ilike(term),
+                Report.type.ilike(term),
+                User.name.ilike(term),
+                User.email.ilike(term),
+            )
+        )
+
+    if status_filter is not None:
+        query = query.where(Report.status == status_filter)
+
+    if report_type is not None:
+        query = query.where(Report.type == report_type)
+
+    rows = db.execute(
+        query.order_by(Report.created_at.desc(), Report.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+
+    return [
+        {
+            "id": row.Report.id,
+            "user_id": row.Report.user_id,
+            "author": row.author,
+            "type": row.Report.type,
+            "severity": row.Report.severity,
+            "description": row.Report.description,
+            "photo_url": row.Report.photo_url,
+            "status": row.Report.status,
+            "created_at": row.Report.created_at,
+            "expires_at": row.Report.expires_at,
+            "latitude": row.latitude,
+            "longitude": row.longitude,
+            "confirm_votes": row.confirm_votes,
+            "clear_votes": row.clear_votes,
+        }
+        for row in rows
+    ]
 
 
 @router.put("/users/{user_id}/block")
@@ -131,6 +275,27 @@ def reject_report(
         "id": report.id,
         "status": report.status,
         "message": "Report rejected successfully",
+    }
+
+
+@router.put("/reports/{report_id}/clear")
+def clear_report_admin(
+    report_id: int,
+    db: DbSession,
+    admin: AdminUser,
+):
+    report = db.get(Report, report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    report.status = "cleared"
+    db.commit()
+    db.refresh(report)
+
+    return {
+        "id": report.id,
+        "status": report.status,
+        "message": "Report cleared successfully",
     }
 
 
