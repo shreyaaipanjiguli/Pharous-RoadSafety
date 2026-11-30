@@ -40,6 +40,7 @@ def score_route_segments(
     route_duration_s=None,
     reverse=False,
     now=None,
+    tomtom_api_key=None,
 ):
     """Score route segments using historical and optional live observations."""
     if (district is None) != (observation_date is None):
@@ -65,14 +66,21 @@ def score_route_segments(
         in HISTORICAL_HAZARD_TYPES
     ]
 
-    geocoded_coverage_complete = bool(historical_hazards) and all(
+    # Unknown scope is retained conservatively. Only explicitly out-of-scope
+    # incidents are excluded from this route's historical-risk assessment.
+    route_hazards = [
+        item for item in historical_hazards
+        if item.get("route_scope") != "out_of_scope"
+    ]
+
+    geocoded_coverage_complete = bool(route_hazards) and all(
         item.get("latitude") is not None
         and item.get("longitude") is not None
         and item.get("coordinate_verified") is True
-        for item in historical_hazards
+        for item in route_hazards
     )
     incident_matches = match_incidents_to_segments(
-        historical_hazards, segments, max_distance_m=500
+        route_hazards, segments, max_distance_m=500
     )
 
     base_time = now or datetime.now(timezone.utc)
@@ -103,9 +111,14 @@ def score_route_segments(
             start, end = segment["start"], segment["end"]
             latitude = (start[1] + end[1]) / 2
             longitude = (start[0] + end[0]) / 2
-            traffic_by_id[segment["segment_id"]] = fetch_traffic_for_segment(
-                latitude, longitude
-            )
+            if tomtom_api_key:
+                traffic_by_id[segment["segment_id"]] = fetch_traffic_for_segment(
+                    latitude, longitude, api_key=tomtom_api_key
+                )
+            else:
+                traffic_by_id[segment["segment_id"]] = fetch_traffic_for_segment(
+                    latitude, longitude
+                )
         recent_by_id = fetch_recent_hazard_matches(segments)
 
     results = []

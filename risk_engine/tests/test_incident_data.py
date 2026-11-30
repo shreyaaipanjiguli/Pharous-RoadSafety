@@ -30,26 +30,38 @@ def test_all_incidents_have_supported_hazard_types():
     assert {incident["type"] for incident in incidents} == supported_types
 
 
-def test_incidents_have_unverified_provisional_coordinates():
+def test_incident_coordinate_metadata_is_valid():
     incidents = load_incidents()
 
-    assert all(
-        incident["latitude"] is not None
-        and incident["longitude"] is not None
-        for incident in incidents
-    )
+    for incident in incidents:
+        assert (incident["latitude"] is None) == (incident["longitude"] is None)
+        assert incident["coordinate_precision"]
+        assert incident["coordinate_source"]
+        assert incident["coordinate_notes"]
 
-    assert all(
-        incident["coordinate_verified"] is False
-        for incident in incidents
-    )
+        if incident["coordinate_verified"]:
+            assert incident["latitude"] is not None
+            assert incident["longitude"] is not None
 
-    assert all(
-        incident["coordinate_precision"]
-        and incident["coordinate_source"]
-        and incident["coordinate_notes"]
-        for incident in incidents
-    )
+
+def test_unresolved_incidents_have_no_placeholder_coordinates():
+    incidents = load_incidents()
+    unresolved_ids = {"INC005", "INC007", "INC009", "INC010", "INC011"}
+
+    for incident in incidents:
+        if incident["id"] in unresolved_ids:
+            assert incident["latitude"] is None
+            assert incident["longitude"] is None
+            assert incident["coordinate_verified"] is False
+
+
+def test_verified_incident_is_out_of_scope():
+    incidents = load_incidents()
+    verified = [i for i in incidents if i["coordinate_verified"]]
+
+    assert len(verified) == 1
+    assert verified[0]["id"] == "INC004"
+    assert verified[0]["route_scope"] == "out_of_scope"
 
 
 def test_incident_dates_are_valid_iso_dates():

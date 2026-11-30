@@ -11,6 +11,7 @@ import '../services/risk_api_service.dart';
 import '../services/trip_api_service.dart';
 import '../models/community_report.dart';
 import '../services/report_api_service.dart';
+import '../services/geocoding_service.dart';
 
 class LiveMapScreen extends StatefulWidget {
   const LiveMapScreen({super.key});
@@ -25,6 +26,12 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
   Position? _currentPosition;
   StreamSubscription<Position>? _positionSubscription;
+
+  String? _currentAddress;
+  Position? _lastAddressLookupPosition;
+  DateTime? _lastAddressLookupAt;
+  bool _resolvingAddress = false;
+  int _addressRequestId = 0;
 
   bool _tracking = false;
   bool _loading = true;
@@ -177,6 +184,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       _locationError = null;
     });
 
+    unawaited(_resolveCurrentAddress(position));
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
@@ -191,6 +200,59 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
         // The map may not be attached yet.
       }
     });
+  }
+
+  Future<void> _resolveCurrentAddress(
+    Position position, {
+    bool force = false,
+  }) async {
+    final now = DateTime.now();
+    final previousPosition = _lastAddressLookupPosition;
+    final previousTime = _lastAddressLookupAt;
+
+    if (!force && previousPosition != null && previousTime != null) {
+      final distance = Geolocator.distanceBetween(
+        previousPosition.latitude,
+        previousPosition.longitude,
+        position.latitude,
+        position.longitude,
+      );
+
+      if (distance < 150 || now.difference(previousTime).inSeconds < 60) {
+        return;
+      }
+    }
+
+    _lastAddressLookupPosition = position;
+    _lastAddressLookupAt = now;
+    final requestId = ++_addressRequestId;
+
+    if (mounted) {
+      setState(() => _resolvingAddress = true);
+    }
+
+    try {
+      final result = await GeocodingService.reverse(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      if (!mounted || requestId != _addressRequestId) return;
+
+      setState(() {
+        _currentAddress = result?.address ?? 'Address unavailable';
+        _resolvingAddress = false;
+      });
+    } catch (e) {
+      if (!mounted || requestId != _addressRequestId) return;
+
+      debugPrint('ADDRESS LOOKUP ERROR: $e');
+
+      setState(() {
+        _currentAddress = 'Address unavailable';
+        _resolvingAddress = false;
+      });
+    }
   }
 
   Future<void> _refreshRisk() async {
@@ -442,6 +504,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
   @override
   void dispose() {
+    _addressRequestId++;
     _positionSubscription?.cancel();
     _mapController.dispose();
     super.dispose();
@@ -578,18 +641,17 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     risk?['risk_assessment'] == 'complete';
                 final liveScore = risk?['risk_score'];
                 final rawFlags = risk?['risk_flags'];
-                final flags = rawFlags is Map
-                    ? rawFlags
-                    : const <String, dynamic>{};
+                final flags =
+                    rawFlags is Map ? rawFlags : const <String, dynamic>{};
 
-    const factorWeights = <String, int>{
-      'heavy_rain': 30,
-      'landslide_history': 25,
-      'steep_slope': 20,
-      'recent_hazard_report': 40,
-      'heavy_traffic': 25,
-      'low_visibility': 15,
-    };
+                const factorWeights = <String, int>{
+                  'heavy_rain': 30,
+                  'landslide_history': 25,
+                  'steep_slope': 20,
+                  'recent_hazard_report': 40,
+                  'heavy_traffic': 25,
+                  'low_visibility': 15,
+                };
                 final knownFactors = factorWeights.keys
                     .where((key) => flags[key] != null)
                     .length;
@@ -701,11 +763,38 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                       color: const Color(0xFF162032).withOpacity(0.95),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
-                      'GPS: ${_currentPosition!.latitude.toStringAsFixed(5)}, '
-                      '${_currentPosition!.longitude.toStringAsFixed(5)}'
-                      '\n${_tracking ? 'Live location tracking active' : 'Location available'}',
-                      style: const TextStyle(color: Colors.white),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'CURRENT LOCATION',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _currentAddress ??
+                              (_resolvingAddress
+                                  ? 'Finding your address...'
+                                  : 'Address unavailable'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _tracking
+                              ? 'Live location tracking active'
+                              : 'Location available',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 const SizedBox(height: 8),
@@ -820,7 +909,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
             left: 8,
             top: 155,
             child: Text(
-              'Ã‚Â© OpenStreetMap contributors',
+              '© OpenStreetMap contributors',
               style: TextStyle(
                 fontSize: 10,
                 color: Colors.black87,

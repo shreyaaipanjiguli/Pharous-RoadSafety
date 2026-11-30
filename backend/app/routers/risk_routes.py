@@ -2,6 +2,7 @@ from math import asin, cos, isfinite, radians, sin, sqrt
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from ..core.config import settings
 
 from risk_engine.score_route import load_route_segments, score_route_segments
 from ..schemas.route import RouteRequest, RouteResponse, RiskSegmentResponse
@@ -239,6 +240,7 @@ def assess_route(request: RouteRequest):
                 if request.observation_date else None
             ),
             include_live_data=request.include_live_data,
+            tomtom_api_key=settings.tomtom_api_key,
             route_duration_s=osrm_route.get("duration"),
             reverse=direction == "reverse",
         )

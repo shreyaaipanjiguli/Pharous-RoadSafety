@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
+import '../services/geocoding_service.dart';
 import 'main_navigation.dart';
 
 class ReportHazardScreen extends StatefulWidget {
@@ -33,6 +34,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   bool _locating = false;
   bool _submitting = false;
   Position? _currentPosition;
+  String? _currentAddress;
+  bool _resolvingAddress = false;
   String? _locationError;
   String? _submitError;
 
@@ -81,7 +84,28 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       setState(() {
         _currentPosition = position;
         _locating = false;
+        _resolvingAddress = true;
+        _currentAddress = null;
       });
+
+      try {
+        final result = await GeocodingService.reverse(
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+
+        if (!mounted) return;
+        setState(() {
+          _currentAddress = result?.address;
+          _resolvingAddress = false;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _currentAddress = null;
+          _resolvingAddress = false;
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -277,14 +301,16 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   Expanded(
                     child: _locating
                         ? const Text(
-                            'Obtaining GPS location…',
+                            'Obtaining GPS location...',
                             style:
                                 TextStyle(color: Colors.orange, fontSize: 12),
                           )
                         : _currentPosition != null
                             ? Text(
-                                '${_currentPosition!.latitude.toStringAsFixed(5)}, '
-                                '${_currentPosition!.longitude.toStringAsFixed(5)}',
+                                _currentAddress ??
+                                    (_resolvingAddress
+                                        ? 'GPS acquired - finding address...'
+                                        : 'Address unavailable - GPS coordinates retained'),
                                 style: const TextStyle(
                                     color: Colors.greenAccent, fontSize: 12),
                               )
@@ -497,7 +523,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               maxLength: 500,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Describe the hazard (e.g., fallen tree at km 42)…',
+                hintText:
+                    'Describe the hazard (e.g., fallen tree at km 42)...',
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: const Color(0xFF162032),
@@ -538,8 +565,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                             strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.warning_amber_rounded),
-                label:
-                    Text(_submitting ? 'Submitting…' : 'Submit Hazard Report'),
+                label: Text(
+                    _submitting ? 'Submitting...' : 'Submit Hazard Report'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orangeAccent,
                   foregroundColor: Colors.black,
