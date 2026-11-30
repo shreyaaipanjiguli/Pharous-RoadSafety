@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24
     report_expiry_hours: int = 24
+    report_upload_dir: str = 'uploads/reports'
     trip_monitor_enabled: bool = True
     reports_per_hour_limit: int = 5
     clear_votes_threshold: int = 3

@@ -82,8 +82,8 @@ def get_report_auth_headers(client, email):
     token = login_response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
-def test_create_report_rejects_invalid_type(client):
-    headers = get_report_auth_headers(client, "invalid-type@example.com")
+def test_create_report_accepts_custom_type(client):
+    headers = get_report_auth_headers(client, "custom-type@example.com")
 
     response = client.post(
         "/reports",
@@ -91,7 +91,26 @@ def test_create_report_rejects_invalid_type(client):
         json={
             "type": "pothole",
             "severity": 2,
-            "description": "Invalid report type",
+            "description": "Custom hazard type",
+            "latitude": 12.9716,
+            "longitude": 77.5946,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["type"] == "pothole"
+
+
+def test_create_report_rejects_empty_type(client):
+    headers = get_report_auth_headers(client, "empty-type@example.com")
+
+    response = client.post(
+        "/reports",
+        headers=headers,
+        json={
+            "type": "   ",
+            "severity": 2,
+            "description": "Empty hazard type",
             "latitude": 12.9716,
             "longitude": 77.5946,
         },
@@ -240,13 +259,13 @@ def test_list_reports_rejects_invalid_bbox(client):
 
     assert response.status_code == 422
 
-def test_list_reports_rejects_invalid_type(client):
+def test_list_reports_accepts_custom_type_filter(client):
     response = client.get(
         "/reports",
         params={"type": "pothole"},
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 200
 
 def test_list_reports_enforces_pagination_limit(client):
     response = client.get("/reports", params={"limit": 501})
@@ -845,23 +864,24 @@ def test_report_with_no_clear_votes_is_not_suspicious(
 
     assert is_suspicious_report(db_session, report) is False
 
-def test_create_report_rejects_invalid_report_type(client):
+def test_create_report_accepts_another_custom_type(client):
     headers = get_report_auth_headers(
-        client, "invalid-type@example.com"
+        client, "another-custom-type@example.com"
     )
     response = client.post(
         "/reports",
         headers=headers,
         json={
-            "type": "invalid_type",
+            "type": "road_surface_damage",
             "severity": 2,
-            "description": "Invalid type",
+            "description": "Custom road hazard",
             "latitude": 12.9716,
             "longitude": 77.5946,
         },
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 201
+    assert response.json()["type"] == "road_surface_damage"
 
 def test_create_report_without_photo_url(client):
     headers = get_report_auth_headers(
@@ -1165,3 +1185,143 @@ def test_report_submission_creates_notification_for_affected_driver(
     assert reporter_notification is None
 
     deliver.assert_called_once()
+
+
+def _create_report_for_photo(client, headers):
+    response = client.post(
+        "/reports",
+        headers=headers,
+        json={
+            "type": "pothole",
+            "severity": 2,
+            "description": "Test road hazard",
+            "latitude": 12.9716,
+            "longitude": 77.5946,
+        },
+    )
+    assert response.status_code == 201
+    return response.json()["id"]
+
+
+def test_upload_and_retrieve_report_photo(client, monkeypatch, tmp_path):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "report_upload_dir", str(tmp_path))
+
+    headers = get_report_auth_headers(client, "photo-upload-owner@example.com")
+    report_id = _create_report_for_photo(client, headers)
+
+    image_bytes = b"\x89PNG\r\n\x1a\n" + b"test-image-data"
+
+    upload = client.post(
+        f"/reports/{report_id}/photo",
+        headers=headers,
+        files={"photo": ("road.png", image_bytes, "image/png")},
+    )
+
+    assert upload.status_code == 200
+    assert upload.json()["report_id"] == report_id
+    assert upload.json()["photo_url"].startswith(f"report_{report_id}_")
+
+    retrieved = client.get(
+        f"/reports/{report_id}/photo",
+        headers=headers,
+    )
+
+    assert retrieved.status_code == 200
+    assert retrieved.content == image_bytes
+    assert retrieved.headers["content-type"] == "image/png"
+
+
+def test_upload_report_photo_rejects_unsupported_type(client, tmp_path, monkeypatch):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "report_upload_dir", str(tmp_path))
+
+    headers = get_report_auth_headers(client, "photo-invalid-type@example.com")
+    report_id = _create_report_for_photo(client, headers)
+
+    response = client.post(
+        f"/reports/{report_id}/photo",
+        headers=headers,
+        files={"photo": ("document.pdf", b"%PDF-test", "application/pdf")},
+    )
+
+    assert response.status_code == 415
+
+
+def test_upload_report_photo_rejects_files_over_5mb(client, tmp_path, monkeypatch):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "report_upload_dir", str(tmp_path))
+
+    headers = get_report_auth_headers(client, "photo-too-large@example.com")
+    report_id = _create_report_for_photo(client, headers)
+
+    oversized_image = b"\x89PNG\r\n\x1a\n" + (
+        b"x" * (5 * 1024 * 1024)
+    )
+
+    response = client.post(
+        f"/reports/{report_id}/photo",
+        headers=headers,
+        files={"photo": ("large.png", oversized_image, "image/png")},
+    )
+
+    assert response.status_code == 413
+
+
+def test_upload_report_photo_rejects_mismatched_image_signature(
+    client, tmp_path, monkeypatch
+):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "report_upload_dir", str(tmp_path))
+
+    headers = get_report_auth_headers(client, "photo-bad-signature@example.com")
+    report_id = _create_report_for_photo(client, headers)
+
+    response = client.post(
+        f"/reports/{report_id}/photo",
+        headers=headers,
+        files={
+            "photo": (
+                "fake.jpg",
+                b"\x89PNG\r\n\x1a\nnot-a-jpeg",
+                "image/jpeg",
+            )
+        },
+    )
+
+    assert response.status_code == 415
+
+
+def test_upload_report_photo_rejects_another_users_report(
+    client, tmp_path, monkeypatch
+):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "report_upload_dir", str(tmp_path))
+
+    owner_headers = get_report_auth_headers(
+        client, "photo-report-owner@example.com"
+    )
+    other_headers = get_report_auth_headers(
+        client, "photo-other-user@example.com"
+    )
+
+    report_id = _create_report_for_photo(client, owner_headers)
+
+    response = client.post(
+        f"/reports/{report_id}/photo",
+        headers=other_headers,
+        files={
+            "photo": (
+                "road.png",
+                b"\x89PNG\r\n\x1a\nimage-data",
+                "image/png",
+            )
+        },
+    )
+
+    assert response.status_code == 403

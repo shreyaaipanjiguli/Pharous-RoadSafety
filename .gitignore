@@ -45,3 +45,5 @@ tomtom-final-review.txt
 
 # Dashboard backups
 *.dashboard-backup-*
+
+uploads/

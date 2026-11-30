@@ -1,1 +1,1 @@
-{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"roadsafe-dc411","configurations":{"web":"1:696080346634:web:90e061fca3216d3f8db9f3"}}}}}}
+{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"roadsafe-dc411","configurations":{"android":"1:696080346634:android:7546c121a14f36828db9f3"}}},"android":{"default":{"projectId":"roadsafe-dc411","appId":"1:696080346634:android:7546c121a14f36828db9f3","fileOutput":"android/app/google-services.json"}}}}}

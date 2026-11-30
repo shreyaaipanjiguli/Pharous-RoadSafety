@@ -21,10 +21,6 @@ class Report(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "type IN ('landslide', 'falling_rock', 'blockage')",
-            name="ck_reports_type",
-        ),
-        CheckConstraint(
             "severity BETWEEN 1 AND 3",
             name="ck_reports_severity",
         ),
