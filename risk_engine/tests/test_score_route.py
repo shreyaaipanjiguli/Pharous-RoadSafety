@@ -1,4 +1,4 @@
-﻿from risk_engine.score_route import score_route_segments
+from risk_engine.score_route import score_route_segments
 
 
 def test_all_route_segments_are_scored():
@@ -75,14 +75,14 @@ def test_landslide_history_requires_complete_location_coverage(monkeypatch):
         (
             "matched",
             [{"id": "INC001", "type": "landslide",
-              "latitude": 12.880, "longitude": 75.715}],
+              "latitude": 12.880, "longitude": 75.715, "coordinate_verified": True}],
             ["INC001"],
             True,
         ),
         (
             "complete_no_match",
             [{"id": "INC001", "type": "landslide",
-              "latitude": 12.880, "longitude": 75.715}],
+              "latitude": 12.880, "longitude": 75.715, "coordinate_verified": True}],
             [],
             False,
         ),
@@ -90,6 +90,14 @@ def test_landslide_history_requires_complete_location_coverage(monkeypatch):
             "missing_coordinates",
             [{"id": "INC001", "type": "landslide",
               "latitude": None, "longitude": None}],
+            [],
+            None,
+        ),
+        (
+            "unverified_coordinates",
+            [{"id": "INC002", "type": "landslide",
+              "latitude": 12.880, "longitude": 75.715,
+              "coordinate_verified": False}],
             [],
             None,
         ),
@@ -320,6 +328,7 @@ def test_all_supported_historical_hazards_are_matched(monkeypatch):
             "type": hazard,
             "latitude": 12.880,
             "longitude": 75.715,
+            "coordinate_verified": True,
         }
         for hazard in route.HISTORICAL_HAZARD_TYPES
     ]
@@ -364,6 +373,7 @@ def test_unlocated_non_landslide_hazard_keeps_history_unknown(monkeypatch):
             "type": hazard,
             "latitude": 12.880,
             "longitude": 75.715,
+            "coordinate_verified": True,
         }
         for hazard in route.HISTORICAL_HAZARD_TYPES
     ]

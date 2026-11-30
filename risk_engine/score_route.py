@@ -1,4 +1,4 @@
-﻿import json
+import json
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 from pathlib import Path
@@ -66,7 +66,9 @@ def score_route_segments(
     ]
 
     geocoded_coverage_complete = bool(historical_hazards) and all(
-        item["latitude"] is not None and item["longitude"] is not None
+        item.get("latitude") is not None
+        and item.get("longitude") is not None
+        and item.get("coordinate_verified") is True
         for item in historical_hazards
     )
     incident_matches = match_incidents_to_segments(

@@ -92,6 +92,10 @@ def match_incidents_to_segments(
     matched = {segment_id: [] for segment_id in segment_ids}
 
     for incident in incidents:
+        # Provisional or unverified coordinates must never create hazard matches.
+        if incident.get("coordinate_verified") is not True:
+            continue
+
         latitude = incident.get("latitude")
         longitude = incident.get("longitude")
 
