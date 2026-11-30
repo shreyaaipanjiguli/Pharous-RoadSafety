@@ -93,8 +93,11 @@ def driver_user(db_session: Session) -> User:
 
 ADMIN_ENDPOINTS = [
     ("PUT", "/admin/users/999999/block", {"is_blocked": True}),
+    ("GET", "/admin/users", None),
+    ("GET", "/admin/reports", None),
     ("GET", "/admin/reports/suspicious", None),
     ("DELETE", "/admin/reports/999999", None),
+    ("PUT", "/admin/reports/999999/clear", {}),
     ("PUT", "/admin/incidents/999999", {"notes": "Updated"}),
     ("GET", "/admin/hazards", None),
     ("GET", "/admin/stats", None),
@@ -215,6 +218,38 @@ def test_admin_can_reject_report(
     db_session.refresh(report)
     assert report.status == "rejected"
 
+
+
+def test_admin_can_clear_report(
+    client,
+    db_session,
+    admin_user,
+    driver_user,
+):
+    report = create_report(db_session, driver_user)
+    db_session.commit()
+
+    response = client.put(
+        f"/admin/reports/{report.id}/clear",
+        headers=auth_headers(admin_user),
+        json={},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cleared"
+
+    db_session.refresh(report)
+    assert report.status == "cleared"
+
+
+def test_clear_report_returns_404_for_missing_report(client, admin_user):
+    response = client.put(
+        "/admin/reports/999999/clear",
+        headers=auth_headers(admin_user),
+        json={},
+    )
+
+    assert response.status_code == 404
 
 def test_reject_report_returns_404(
     client,
@@ -665,3 +700,105 @@ def test_incident_notes_update_preserves_location_and_confidence(
     db_session.refresh(incident)
     assert incident.geom is not None
     assert incident.location_confidence == "exact"
+
+
+
+def test_admin_can_list_users(client, db_session, admin_user, driver_user):
+    db_session.commit()
+
+    response = client.get(
+        "/admin/users",
+        headers=auth_headers(admin_user),
+    )
+
+    assert response.status_code == 200
+    users = response.json()
+    ids = {user["id"] for user in users}
+    assert admin_user.id in ids
+    assert driver_user.id in ids
+    assert all("password_hash" not in user for user in users)
+
+
+def test_admin_user_list_supports_search_and_filters(
+    client,
+    db_session,
+    admin_user,
+):
+    target = create_user(db_session, "searchable-driver@example.com")
+    db_session.commit()
+
+    response = client.get(
+        "/admin/users",
+        params={"search": "searchable-driver", "role": "driver", "is_blocked": "false"},
+        headers=auth_headers(admin_user),
+    )
+
+    assert response.status_code == 200
+    assert [user["id"] for user in response.json()] == [target.id]
+
+
+def test_admin_can_list_all_report_statuses(
+    client,
+    db_session,
+    admin_user,
+    driver_user,
+):
+    active = create_report(db_session, driver_user, status="active")
+    cleared = create_report(db_session, driver_user, status="cleared")
+    rejected = create_report(db_session, driver_user, status="rejected")
+    db_session.commit()
+
+    response = client.get(
+        "/admin/reports",
+        headers=auth_headers(admin_user),
+    )
+
+    assert response.status_code == 200
+    reports = {item["id"]: item for item in response.json()}
+    assert {active.id, cleared.id, rejected.id}.issubset(reports)
+    assert reports[active.id]["author"] == driver_user.name
+    assert reports[active.id]["latitude"] == pytest.approx(12.9716)
+    assert reports[active.id]["longitude"] == pytest.approx(77.5946)
+    assert reports[active.id]["confirm_votes"] == 0
+    assert reports[active.id]["clear_votes"] == 0
+
+
+def test_admin_report_list_supports_status_type_and_pagination(
+    client,
+    db_session,
+    admin_user,
+    driver_user,
+):
+    first = create_report(
+        db_session,
+        driver_user,
+        status="active",
+        report_type="landslide",
+    )
+    create_report(
+        db_session,
+        driver_user,
+        status="cleared",
+        report_type="blockage",
+    )
+    db_session.commit()
+
+    response = client.get(
+        "/admin/reports",
+        params={"status": "active", "type": "landslide", "limit": 1, "offset": 0},
+        headers=auth_headers(admin_user),
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["id"] == first.id
+
+
+def test_admin_report_list_rejects_invalid_filters(client, admin_user):
+    response = client.get(
+        "/admin/reports",
+        params={"status": "pending"},
+        headers=auth_headers(admin_user),
+    )
+    assert response.status_code == 422
