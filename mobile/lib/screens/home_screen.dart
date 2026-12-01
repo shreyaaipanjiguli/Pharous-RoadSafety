@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'dart:math' as math;
 
 import '../services/notification_service.dart';
@@ -124,7 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _riskPanel(Map<String, dynamic>? risk) {
+  Widget _riskPanel(BuildContext context, Map<String, dynamic>? risk) {
+    final l10n = AppLocalizations.of(context);
     final complete = risk?['risk_assessment'] == 'complete';
     final rawScore = risk?['risk_score'];
     final rawLevel = risk?['risk_level'];
@@ -149,9 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
       'heavy_traffic': 25,
       'low_visibility': 15,
     };
-    final knownFactors = factorWeights.keys
-        .where((key) => flags[key] != null)
-        .length;
+    final knownFactors =
+        factorWeights.keys.where((key) => flags[key] != null).length;
     final unknownWeight = factorWeights.entries
         .where((entry) => flags[entry.key] == null)
         .fold<int>(0, (sum, entry) => sum + entry.value);
@@ -172,14 +173,14 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('LIVE ROAD RISK',
+              Text(l10n.liveRoadRisk,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.6,
                   )),
               IconButton(
-                tooltip: 'Refresh assessment',
+                tooltip: l10n.refreshAssessment,
                 onPressed: _loading ? null : _refreshRisk,
                 icon: _loading
                     ? const SizedBox(
@@ -203,8 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(
-                        complete ? 'RISK SCORE' : 'PARTIAL RISK SCORE',
+                    Text(complete ? l10n.riskScore : l10n.partialRiskScore,
                         style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 10,
@@ -223,10 +223,10 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
             Text(
                 showLevel
-                    ? '${level!.toUpperCase()} RISK'
+                    ? '${level.toUpperCase()} RISK'
                     : complete
-                        ? 'RISK LEVEL UNAVAILABLE'
-                        : 'PARTIAL SCORE - NO RISK LEVEL',
+                        ? l10n.riskLevelUnavailable
+                        : l10n.partialScoreNoRiskLevel,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: showLevel ? color : Colors.orangeAccent,
@@ -238,8 +238,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 10),
             Text(
               risk == null
-                  ? 'Risk assessment not started'
-                  : 'Risk score unavailable',
+                  ? l10n.riskAssessmentNotStarted
+                  : l10n.riskScoreUnavailable,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -249,8 +249,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 6),
             Text(
               risk == null
-                  ? 'Assess your current location for live road-risk information.'
-                  : 'Available data is not sufficient for a complete assessment.',
+                  ? l10n.assessCurrentLocationDescription
+                  : l10n.insufficientDataForAssessment,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
@@ -258,10 +258,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           Text(
             risk == null
-                ? 'No assessment yet'
+                ? l10n.noAssessmentYet
                 : complete
-                    ? 'Assessment complete'
-                    : 'Assessment incomplete',
+                    ? l10n.assessmentComplete
+                    : l10n.assessmentIncomplete,
             style: TextStyle(
               color: complete ? Colors.greenAccent : Colors.orangeAccent,
               fontSize: 12,
@@ -269,8 +269,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (!complete && flags.isNotEmpty) ...[
             const SizedBox(height: 6),
-            const Text(
-              'PROVISIONAL ASSESSMENT',
+            Text(
+              l10n.provisionalAssessment,
               style: TextStyle(
                 color: Colors.orangeAccent,
                 fontSize: 10,
@@ -284,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             Text(
-              'Data coverage: $knownFactors/6 factors',
+              l10n.dataCoverage('$knownFactors/6'),
               style: const TextStyle(color: Colors.white70, fontSize: 11),
             ),
           ],
@@ -292,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Nearest matched road: ${distance.toStringAsFixed(1)} m away',
+                l10n.nearestMatchedRoad(distance.toStringAsFixed(1)),
                 style: const TextStyle(color: Colors.grey, fontSize: 11),
               ),
             ),
@@ -311,8 +311,8 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _loading ? null : _refreshRisk,
               icon: const Icon(Icons.my_location),
               label: Text(_loading
-                  ? 'Assessing location...'
-                  : 'Assess Current Location'),
+                  ? l10n.assessingLocation
+                  : l10n.assessCurrentLocation),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.cyanAccent,
                 foregroundColor: const Color(0xFF0F172A),
@@ -320,8 +320,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          _items('Assessment reasons', reasons),
-          _items('Data unavailable', gaps),
+          _items(l10n.assessmentReasons, reasons),
+          _items(l10n.dataUnavailable, gaps),
         ],
       ),
     );
@@ -329,6 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: const PharosAppBar(),
       body: SingleChildScrollView(
@@ -337,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             ValueListenableBuilder<Map<String, dynamic>?>(
               valueListenable: RiskApiService.latestRisk,
-              builder: (context, risk, child) => _riskPanel(risk),
+              builder: (context, risk, child) => _riskPanel(context, risk),
             ),
             const SizedBox(height: 16),
             Container(
@@ -355,14 +356,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Icon(Icons.notifications_active_outlined,
                       color: Colors.cyanAccent, size: 32),
                   const SizedBox(height: 8),
-                  const Text('Stay Updated with Pharos',
+                  Text(l10n.stayUpdatedWithPharos,
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Enable notifications to receive safety alerts.',
+                  Text(
+                    l10n.enableNotificationsDescription,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
@@ -370,9 +371,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: (_enablingNotifications || _notificationsEnabled)
-                          ? null
-                          : _enableNotifications,
+                      onPressed:
+                          (_enablingNotifications || _notificationsEnabled)
+                              ? null
+                              : _enableNotifications,
                       icon: Icon(
                         _notificationsEnabled
                             ? Icons.notifications_active
@@ -380,10 +382,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       label: Text(
                         _notificationsEnabled
-                            ? 'Notifications Enabled'
+                            ? l10n.notificationsEnabled
                             : _enablingNotifications
-                                ? 'Enabling Notifications...'
-                                : 'Enable Notifications',
+                                ? l10n.enablingNotifications
+                                : l10n.enableNotifications,
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _notificationsEnabled

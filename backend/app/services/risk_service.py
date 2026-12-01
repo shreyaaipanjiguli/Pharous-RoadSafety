@@ -1,12 +1,11 @@
 
 """Database-backed risk flags for a route segment."""
 
-from datetime import datetime, timezone
 from typing import Any
 import math
 
 from geoalchemy2 import Geography
-from sqlalchemy import cast, func, or_, select
+from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from ..models.incident import IncidentHistory
@@ -189,18 +188,12 @@ def assess_segment_risk(
         incident_nearby = False
 
     # Check for active nearby landslide or falling-rock reports.
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-
     hazard_nearby = db.scalar(
         select(Report.id)
         .where(
             Report.geom.is_not(None),
             Report.status == "active",
             Report.type.in_(["landslide", "falling_rock"]),
-            or_(
-                Report.expires_at.is_(None),
-                Report.expires_at > now,
-            ),
             func.ST_DWithin(
                 cast(
                     Report.geom,

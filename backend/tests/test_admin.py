@@ -470,7 +470,7 @@ def test_suspicious_reports_includes_confirm_vote_counts(
     assert flagged["clear_votes"] == settings.clear_votes_threshold
 
 
-def test_suspicious_reports_flags_author_with_repeated_rejections(
+def test_suspicious_reports_does_not_flag_author_for_repeated_rejections(
     client,
     db_session,
     admin_user,
@@ -494,7 +494,7 @@ def test_suspicious_reports_flags_author_with_repeated_rejections(
     ).all()
 
     assert len(rejected_reports) == 3
-    assert all(report.id in flagged_ids for report in rejected_reports)
+    assert not any(report.id in flagged_ids for report in rejected_reports)
 
 
 def test_hazards_excludes_cleared_reports(
@@ -515,7 +515,7 @@ def test_hazards_excludes_cleared_reports(
     assert report.id not in {item["id"] for item in response.json()}
 
 
-def test_hazards_excludes_expired_reports(
+def test_hazards_includes_expired_active_reports(
     client,
     db_session,
     admin_user,
@@ -531,7 +531,7 @@ def test_hazards_excludes_expired_reports(
     )
 
     assert response.status_code == 200
-    assert report.id not in {item["id"] for item in response.json()}
+    assert report.id in {item["id"] for item in response.json()}
 
 
 def test_incident_update_preserves_unspecified_fields(

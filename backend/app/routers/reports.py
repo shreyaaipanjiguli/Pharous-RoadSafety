@@ -81,7 +81,7 @@ def create_report(
         ),
         status="active",
         created_at=now,
-        expires_at=now + timedelta(hours=settings.report_expiry_hours),
+        expires_at=None,
     )
 
     db.add(report)
@@ -137,9 +137,7 @@ def list_reports(
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
 ) -> list[ReportListResponse]:
-    """List active, unexpired reports with optional filters."""
-
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    """List active reports with optional filters."""
 
     confirm_count = (
         select(func.count(ReportVote.id))
@@ -169,10 +167,7 @@ def list_reports(
             confirm_count.label("confirm_votes"),
             clear_count.label("clear_votes"),
         )
-        .where(
-            Report.status == "active",
-            Report.expires_at > now,
-        )
+        .where(Report.status == "active")
     )
 
     if bbox is not None:
@@ -446,8 +441,6 @@ def cast_vote(
 ) -> dict:
     """Validate and record one vote per user for a report."""
 
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-
     report = db.execute(
         select(Report)
         .where(Report.id == report_id)
@@ -457,14 +450,10 @@ def cast_vote(
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found")
 
-    if (
-        report.status != "active"
-        or report.expires_at is None
-        or report.expires_at <= now
-    ):
+    if report.status != "active":
         raise HTTPException(
             status_code=400,
-            detail="Report is expired or inactive",
+            detail="Report is inactive",
         )
 
     if report.user_id == current_user.id:
@@ -497,22 +486,8 @@ def cast_vote(
     try:
         db.flush()
 
-        if vote == "confirm":
-            report.expires_at = now + timedelta(
-                hours=settings.report_expiry_hours
-            )
-
-        elif vote == "clear":
-            clear_count = db.scalar(
-                select(func.count(ReportVote.id)).where(
-                    ReportVote.report_id == report_id,
-                    ReportVote.vote == "clear",
-                )
-            )
-
-            if clear_count >= settings.clear_votes_threshold:
-                report.status = "cleared"
-
+        # Community votes are evidence for suspicious-report review.
+        # Only an administrator can change the report status.
         db.commit()
 
     except IntegrityError as exc:
@@ -538,7 +513,7 @@ def cast_vote(
     }
 
 def is_suspicious_report(db: Session, report: Report) -> bool:
-    """Flag reports with many clear votes or repeated author rejections."""
+    """Flag reports that reach the configured number of clear votes."""
 
     clear_vote_count = db.scalar(
         select(func.count(ReportVote.id)).where(
@@ -547,14 +522,4 @@ def is_suspicious_report(db: Session, report: Report) -> bool:
         )
     )
 
-    rejected_reports = db.scalar(
-        select(func.count(Report.id)).where(
-            Report.user_id == report.user_id,
-            Report.status == "rejected",
-        )
-    )
-
-    return (
-        clear_vote_count >= settings.clear_votes_threshold
-        or rejected_reports >= 3
-    )
+    return (clear_vote_count or 0) >= settings.clear_votes_threshold

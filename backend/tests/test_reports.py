@@ -43,7 +43,7 @@ def test_create_report_success(client):
     assert data["longitude"] == 77.5946
     assert data["status"] == "active"
     assert data["user_id"] > 0
-    assert data["expires_at"] is not None
+    assert data["expires_at"] is None
 
 def test_create_report_requires_authentication(client):
     response = client.post(
@@ -278,7 +278,7 @@ from sqlalchemy import update
 
 from backend.app.models import Report
 
-def test_list_reports_hides_expired_reports(client, db_session):
+def test_list_reports_includes_expired_active_reports(client, db_session):
     headers = get_report_auth_headers(client, "expired-report@example.com")
 
     create_response = client.post(
@@ -307,7 +307,7 @@ def test_list_reports_hides_expired_reports(client, db_session):
     response = client.get("/reports")
 
     assert response.status_code == 200
-    assert all(item["id"] != report_id for item in response.json())
+    assert any(item["id"] == report_id for item in response.json())
 
 def test_list_reports_filters_by_since(client):
     headers = get_report_auth_headers(client, "since-report@example.com")
@@ -499,7 +499,7 @@ def test_report_vote_requires_authentication(client):
 
     assert response.status_code == 401
 
-def test_expired_report_rejects_vote(client, db_session):
+def test_expired_active_report_accepts_vote(client, db_session):
     from datetime import datetime, timedelta, timezone
     from sqlalchemy import update
     from backend.app.models import Report
@@ -540,9 +540,9 @@ def test_expired_report_rejects_vote(client, db_session):
         headers=voter_headers,
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 200
 
-def test_vote_rejects_report_with_no_expiry(client, db_session):
+def test_active_report_without_expiry_accepts_vote(client, db_session):
     from sqlalchemy import update
     from backend.app.models import Report
 
@@ -579,7 +579,7 @@ def test_vote_rejects_report_with_no_expiry(client, db_session):
         headers=voter_headers,
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 200
 
 def test_inactive_report_rejects_vote(client, db_session):
     from sqlalchemy import update
@@ -620,7 +620,7 @@ def test_inactive_report_rejects_vote(client, db_session):
 
     assert response.status_code == 400
 
-def test_three_clear_votes_clear_report(client):
+def test_three_clear_votes_do_not_clear_report(client):
     owner_headers = get_report_auth_headers(
         client, "threshold-owner@example.com"
     )
@@ -655,11 +655,9 @@ def test_three_clear_votes_clear_report(client):
     )
 
     assert response.status_code == 200
-    assert all(item["id"] != report_id for item in response.json())
+    assert any(item["id"] == report_id and item["status"] == "active" for item in response.json())
 
-def test_confirm_vote_extends_report_expiry(client):
-    from datetime import datetime
-
+def test_confirm_vote_does_not_add_report_expiry(client):
     owner_headers = get_report_auth_headers(
         client, "expiry-extension-owner@example.com"
     )
@@ -673,16 +671,14 @@ def test_confirm_vote_extends_report_expiry(client):
         json={
             "type": "landslide",
             "severity": 2,
-            "description": "Expiry extension test",
+            "description": "No expiry extension test",
             "latitude": 12.9716,
             "longitude": 77.5946,
         },
     )
     assert created.status_code == 201
     report_id = created.json()["id"]
-    original_expiry = datetime.fromisoformat(
-        created.json()["expires_at"]
-    )
+    assert created.json()["expires_at"] is None
 
     response = client.post(
         f"/reports/{report_id}/confirm",
@@ -694,9 +690,7 @@ def test_confirm_vote_extends_report_expiry(client):
     report = next(
         item for item in listed.json() if item["id"] == report_id
     )
-    extended_expiry = datetime.fromisoformat(report["expires_at"])
-
-    assert extended_expiry > original_expiry
+    assert report["expires_at"] is None
 
 def test_create_report_rate_limit(client, monkeypatch):
     from backend.app.core.config import settings
@@ -801,7 +795,7 @@ def test_normal_report_is_not_suspicious(client, db_session):
 
     assert is_suspicious_report(db_session, report) is False
 
-def test_author_with_repeated_rejected_reports_is_suspicious(
+def test_author_with_repeated_rejected_reports_is_not_suspicious(
     client, db_session
 ):
     from backend.app.models import Report, User
@@ -820,9 +814,7 @@ def test_author_with_repeated_rejected_reports_is_suspicious(
 
     report_ids = []
     for _ in range(3):
-        response = client.post(
-            "/reports", headers=headers, json=payload
-        )
+        response = client.post("/reports", headers=headers, json=payload)
         assert response.status_code == 201
         report_ids.append(response.json()["id"])
 
@@ -836,7 +828,7 @@ def test_author_with_repeated_rejected_reports_is_suspicious(
 
     report = db_session.get(Report, report_ids[0])
     assert report.user_id == author.id
-    assert is_suspicious_report(db_session, report) is True
+    assert is_suspicious_report(db_session, report) is False
 
 def test_report_with_no_clear_votes_is_not_suspicious(
     client, db_session
@@ -1033,7 +1025,7 @@ def test_report_list_filters_by_type(client):
         for item in response.json()
     )
 
-def test_suspicious_helper_flags_repeated_rejections(
+def test_suspicious_helper_does_not_flag_repeated_rejections(
     client, db_session
 ):
     from backend.app.models import Report, User
@@ -1069,7 +1061,7 @@ def test_suspicious_helper_flags_repeated_rejections(
 
     report = db_session.get(Report, report_ids[0])
     assert report.user_id == author.id
-    assert is_suspicious_report(db_session, report) is True
+    assert is_suspicious_report(db_session, report) is False
 
 def test_cast_vote_reraises_unrelated_integrity_error():
     from datetime import datetime, timedelta, timezone

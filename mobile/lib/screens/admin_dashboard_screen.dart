@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 import '../services/admin_api_service.dart';
 import '../services/auth_service.dart';
 
@@ -76,24 +78,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Future<void> _rejectReport(int id) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reject report?'),
-        content: const Text(
-          'This will mark the selected report as rejected. Continue?',
-        ),
+        title: Text(l10n.rejectReportQuestion),
+        content: Text(l10n.rejectReportConfirmation),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
             ),
-            child: const Text('Reject'),
+            child: Text(l10n.reject),
           ),
         ],
       ),
@@ -108,7 +109,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report rejected successfully.')),
+        SnackBar(content: Text(l10n.reportRejectedSuccessfully)),
       );
 
       await _loadDashboard();
@@ -286,7 +287,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.delete_outline),
-                label: Text(busy ? 'Processing' : 'Reject report'),
+                label: Text(busy
+                    ? AppLocalizations.of(context).processing
+                    : AppLocalizations.of(context).rejectReport),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.redAccent,
                 ),
@@ -354,6 +357,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0F172A),
       appBar: AppBar(
@@ -364,12 +368,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         backgroundColor: const Color(0xFF0F172A),
         actions: [
           IconButton(
-            tooltip: 'Refresh dashboard',
+            tooltip: l10n.refreshDashboard,
             onPressed: _loading ? null : _loadDashboard,
             icon: const Icon(Icons.refresh, color: Colors.cyanAccent),
           ),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: l10n.logout,
             onPressed: () async => AuthService.logout(),
             icon: const Icon(Icons.logout, color: Colors.white),
           ),
@@ -401,7 +405,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ElevatedButton.icon(
                           onPressed: _loadDashboard,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Retry'),
+                          label: Text(l10n.retry),
                         ),
                       ],
                     ),
@@ -413,9 +417,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     children: [
-                      const Text(
-                        'Platform overview',
-                        style: TextStyle(color: Colors.white70),
+                      Text(
+                        l10n.platformOverview,
+                        style: const TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 12),
                       GridView.count(

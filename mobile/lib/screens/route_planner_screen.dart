@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../services/geocoding_service.dart';
@@ -171,6 +172,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   }
 
   Future<void> _useCurrentLocation() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _locatingOrigin = true;
       _error = null;
@@ -179,7 +181,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        throw Exception('Please enable your device location service.');
+        throw Exception(l10n.enableDeviceLocationService);
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
@@ -190,7 +192,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        throw Exception('Location permission denied.');
+        throw Exception(l10n.locationPermissionDenied);
       }
 
       final position = await Geolocator.getCurrentPosition(
@@ -216,7 +218,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       if (!mounted) return;
 
       final selectedPlace = PlaceSuggestion(
-        address: address?.address ?? 'Current location',
+        address: address?.address ?? l10n.currentLocation,
         latitude: position.latitude,
         longitude: position.longitude,
       );
@@ -241,6 +243,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   }
 
   Future<void> _calculate() async {
+    final l10n = AppLocalizations.of(context);
     _originDebounce?.cancel();
     _destinationDebounce?.cancel();
 
@@ -264,14 +267,14 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
     if (originLatitude == null || originLongitude == null) {
       setState(() {
-        _error = 'Select an origin from the address suggestions or use GPS.';
+        _error = l10n.selectOriginOrUseGps;
       });
       return;
     }
 
     if (destinationLatitude == null || destinationLongitude == null) {
       setState(() {
-        _error = 'Select a destination from the address suggestions.';
+        _error = l10n.selectDestinationFromSuggestions;
       });
       return;
     }
@@ -315,7 +318,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     }
   }
 
-  Widget _buildRouteCard(RouteOption route, int index) {
+  Widget _buildRouteCard(AppLocalizations l10n, RouteOption route, int index) {
     final riskLevel = route.overallRiskLevel;
     final color = _riskColor(riskLevel);
 
@@ -335,7 +338,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               Icon(Icons.alt_route, color: color, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Route ${index + 1}',
+                l10n.routeNumber(index + 1),
                 style: TextStyle(
                   color: color,
                   fontWeight: FontWeight.bold,
@@ -366,18 +369,18 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
           const SizedBox(height: 10),
           _infoRow(
             Icons.straighten,
-            'Distance',
+            l10n.distance,
             '${(route.distanceM / 1000).toStringAsFixed(2)} km',
           ),
           const SizedBox(height: 4),
-          _infoRow(Icons.assessment, 'Assessment', route.riskAssessment),
+          _infoRow(Icons.assessment, l10n.assessment, route.riskAssessment),
           if (route.overallRiskScore != null) ...[
             const SizedBox(height: 4),
             _infoRow(
               Icons.speed,
               route.riskAssessment == 'complete'
-                  ? 'Risk score'
-                  : 'Partial risk score',
+                  ? l10n.riskScore
+                  : l10n.partialRiskScore,
               route.overallRiskScore!.toStringAsFixed(2),
             ),
           ],
@@ -385,7 +388,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             const SizedBox(height: 4),
             _infoRow(
               Icons.data_usage,
-              'Score coverage',
+              l10n.scoreCoverage,
               '${route.overallRiskCoveragePercent!.toStringAsFixed(1)}%',
             ),
           ],
@@ -393,7 +396,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             const SizedBox(height: 4),
             _infoRow(
               Icons.straighten,
-              'Scored distance',
+              l10n.scoredDistance,
               '${(route.overallRiskCoveredDistanceM! / 1000).toStringAsFixed(2)} km',
             ),
           ],
@@ -444,10 +447,11 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     List<PlaceSuggestion> suggestions,
     bool searching,
     ValueChanged<PlaceSuggestion> onSelected,
+    String searchingLabel,
   ) {
     if (searching) {
-      return const Padding(
-        padding: EdgeInsets.all(10),
+      return Padding(
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
             SizedBox(
@@ -457,7 +461,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             ),
             SizedBox(width: 10),
             Text(
-              'Searching addresses...',
+              searchingLabel,
               style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
@@ -516,6 +520,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: const PharosAppBar(),
       body: SingleChildScrollView(
@@ -523,8 +528,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Route Planner',
+            Text(
+              l10n.routePlanner,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -532,8 +537,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Search for an address, street, area or landmark.',
+            Text(
+              l10n.routePlannerDescription,
               style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
             const SizedBox(height: 20),
@@ -543,8 +548,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               children: [
                 const Icon(Icons.trip_origin, color: Colors.green, size: 18),
                 const SizedBox(width: 8),
-                const Text(
-                  'Origin',
+                Text(
+                  l10n.origin,
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const Spacer(),
@@ -557,7 +562,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.my_location, size: 14),
-                  label: const Text('Use GPS', style: TextStyle(fontSize: 12)),
+                  label:
+                      Text(l10n.useGps, style: const TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.cyanAccent,
                     padding: EdgeInsets.zero,
@@ -572,7 +578,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               keyboardType: TextInputType.streetAddress,
               onChanged: _searchOrigin,
               decoration: _inputDecoration(
-                'Search origin address or landmark',
+                l10n.searchOriginAddress,
                 suffixIcon: _searchingOrigin
                     ? const Padding(
                         padding: EdgeInsets.all(12),
@@ -589,18 +595,20 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               _originSuggestions,
               _searchingOrigin,
               _selectOrigin,
+              l10n.searchingAddresses,
             ),
 
             const SizedBox(height: 14),
 
             // Destination
-            const Row(
+            Row(
               children: [
-                Icon(Icons.location_on, color: Colors.redAccent, size: 18),
-                SizedBox(width: 8),
+                const Icon(Icons.location_on,
+                    color: Colors.redAccent, size: 18),
+                const SizedBox(width: 8),
                 Text(
-                  'Destination',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  l10n.destination,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
             ),
@@ -611,7 +619,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               keyboardType: TextInputType.streetAddress,
               onChanged: _searchDestination,
               decoration: _inputDecoration(
-                'Search destination address or landmark',
+                l10n.searchDestinationAddress,
                 suffixIcon: _searchingDestination
                     ? const Padding(
                         padding: EdgeInsets.all(12),
@@ -628,11 +636,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               _destinationSuggestions,
               _searchingDestination,
               _selectDestination,
+              l10n.searchingAddresses,
             ),
 
             const SizedBox(height: 8),
-            const Text(
-              'Address search powered by OpenStreetMap contributors.',
+            Text(
+              l10n.addressSearchAttribution,
               style: TextStyle(color: Colors.grey, fontSize: 10),
             ),
 
@@ -668,7 +677,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                       )
                     : const Icon(Icons.directions),
                 label: Text(
-                  _calculating ? 'Calculating...' : 'Calculate Route',
+                  _calculating ? l10n.calculating : l10n.calculateRoute,
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0055FF),
@@ -684,8 +693,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
             if (_result != null) ...[
               const SizedBox(height: 24),
-              const Text(
-                'Results',
+              Text(
+                l10n.results,
                 style: TextStyle(
                   color: Colors.white70,
                   fontWeight: FontWeight.w600,
@@ -696,12 +705,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
               ..._result!.routes
                   .asMap()
                   .entries
-                  .map((e) => _buildRouteCard(e.value, e.key)),
+                  .map((e) => _buildRouteCard(l10n, e.value, e.key)),
               const SizedBox(height: 8),
-              const Center(
+              Center(
                 child: Text(
-                  'Open the Map tab to see the route overlay.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  l10n.openMapToSeeRoute,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ),
             ],
