@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/localization/locale_controller.dart';
+import '../core/localization/language_selector.dart';
+import '../l10n/generated/app_localizations.dart';
+
 import '../services/auth_service.dart';
 import 'admin_shell_screen.dart';
 import 'main_navigation.dart';
@@ -51,6 +55,8 @@ class WelcomePortalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -73,6 +79,11 @@ class WelcomePortalScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: const [LanguageSelector()],
+                    ),
+                    const SizedBox(height: 8),
                     Container(
                       height: 82,
                       width: 82,
@@ -118,7 +129,7 @@ class WelcomePortalScreen extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Choose how you want to continue',
+                        l10n.chooseContinue,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 19,
@@ -129,19 +140,17 @@ class WelcomePortalScreen extends StatelessWidget {
                     SizedBox(height: 16),
                     _PortalChoiceCard(
                       icon: Icons.directions_car_outlined,
-                      title: 'Continue as User',
-                      description:
-                          'Plan routes, report road hazards and receive safety alerts.',
-                      buttonLabel: 'User Login',
+                      title: l10n.continueAsUser,
+                      description: l10n.userPortalDescription,
+                      buttonLabel: l10n.userLogin,
                       onTap: () => _openLogin(context, 'driver'),
                     ),
                     SizedBox(height: 14),
                     _PortalChoiceCard(
                       icon: Icons.admin_panel_settings_outlined,
-                      title: 'Administrator Portal',
-                      description:
-                          'Access platform monitoring and administrative tools.',
-                      buttonLabel: 'Admin Login',
+                      title: l10n.administratorPortal,
+                      description: l10n.adminPortalDescription,
+                      buttonLabel: l10n.adminLogin,
                       onTap: () => _openLogin(context, 'admin'),
                       admin: true,
                     ),
@@ -264,6 +273,12 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
   bool get _isAdmin => widget.role == 'admin';
 
   @override
+  void initState() {
+    super.initState();
+    _language = LocaleController.currentLocale.languageCode;
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
@@ -354,7 +369,8 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isAdmin ? 'Administrator Login' : 'User Login';
+    final l10n = AppLocalizations.of(context);
+    final title = _isAdmin ? l10n.administratorLogin : l10n.userLogin;
 
     return Scaffold(
       appBar: AppBar(
@@ -448,8 +464,10 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                           DropdownMenuItem(value: 'hi', child: Text('Hindi')),
                           DropdownMenuItem(value: 'kn', child: Text('Kannada')),
                         ],
-                        onChanged: (value) {
-                          if (value != null) setState(() => _language = value);
+                        onChanged: (value) async {
+                          if (value == null) return;
+                          setState(() => _language = value);
+                          await LocaleController.setLanguageCode(value);
                         },
                       ),
                     ],

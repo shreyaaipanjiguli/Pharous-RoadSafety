@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 import '../models/community_report.dart';
 import '../services/report_api_service.dart';
 import '../services/auth_service.dart';
@@ -30,6 +32,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> _loadReports() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -41,8 +44,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       if (_nearbyOnly) {
         final enabled = await Geolocator.isLocationServiceEnabled();
         if (!enabled) {
-          throw Exception(
-              'Please enable location services for Nearby reports.');
+          throw Exception(l10n.enableLocationServicesNearbyReports);
         }
 
         var permission = await Geolocator.checkPermission();
@@ -52,8 +54,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
         if (permission == LocationPermission.denied ||
             permission == LocationPermission.deniedForever) {
-          throw Exception(
-              'Location permission is required for Nearby reports.');
+          throw Exception(l10n.locationPermissionNearbyReports);
         }
 
         position = await Geolocator.getCurrentPosition();
@@ -98,14 +99,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Colors.greenAccent;
   }
 
-  String _title(String type) {
+  String _title(String type, AppLocalizations l10n) {
     switch (type) {
       case 'falling_rock':
-        return 'Falling rocks';
+        return l10n.fallingRock;
       case 'blockage':
-        return 'Road blockage';
+        return l10n.roadBlockage;
       case 'landslide':
-        return 'Landslide';
+        return l10n.landslide;
       default:
         return type.replaceAll('_', ' ');
     }
@@ -113,6 +114,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final visibleReports = _nearbyOnly && _position != null
@@ -189,13 +191,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 labelText: 'Filter by hazard',
                 prefixIcon: Icon(Icons.filter_list_rounded),
               ),
-              items: const [
-                DropdownMenuItem(value: 'all', child: Text('All types')),
-                DropdownMenuItem(value: 'landslide', child: Text('Landslides')),
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(l10n.allTypes)),
                 DropdownMenuItem(
-                    value: 'falling_rock', child: Text('Falling rocks')),
+                    value: 'landslide', child: Text(l10n.landslides)),
                 DropdownMenuItem(
-                    value: 'blockage', child: Text('Road blockages')),
+                    value: 'falling_rock', child: Text(l10n.fallingRock)),
+                DropdownMenuItem(
+                    value: 'blockage', child: Text(l10n.roadBlockages)),
               ],
               onChanged: (value) {
                 if (value == null) return;
@@ -220,8 +223,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               _message(
                 Icons.verified_user_outlined,
                 _nearbyOnly
-                    ? 'No active reports found within 25 km.'
-                    : 'No active community reports found.',
+                    ? l10n.noActiveReportsWithin25Km
+                    : l10n.noActiveCommunityReports,
               )
             else ...[
               Row(
@@ -265,9 +268,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> _castVote(CommunityReport report, String vote) async {
+    final l10n = AppLocalizations.of(context);
     if (!AuthService.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please log in to vote on reports.')),
+        SnackBar(content: Text(l10n.pleaseLoginToVote)),
       );
       return;
     }
@@ -283,8 +287,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
         SnackBar(
           content: Text(
             vote == 'confirm'
-                ? 'Hazard confirmed successfully.'
-                : 'Hazard marked as cleared.',
+                ? l10n.hazardConfirmedSuccessfully
+                : l10n.hazardMarkedCleared,
           ),
         ),
       );
@@ -305,6 +309,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Widget _reportCard(CommunityReport report) {
+    final l10n = AppLocalizations.of(context);
     final color = _severityColor(report.severity);
     final distance = _distanceKm(report);
 
@@ -324,7 +329,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    _title(report.type),
+                    _title(report.type, l10n),
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
@@ -332,7 +337,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   ),
                 ),
                 Text(
-                  'SEVERITY ${report.severity}',
+                  '${l10n.severity.toUpperCase()} ${report.severity}',
                   style: TextStyle(
                     color: color,
                     fontWeight: FontWeight.bold,
@@ -367,7 +372,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ),
                 if (distance != null)
                   Text(
-                    '${distance.toStringAsFixed(1)} km away',
+                    l10n.kmAway(distance.toStringAsFixed(1)),
                     style: const TextStyle(
                       color: Colors.cyanAccent,
                       fontSize: 12,
@@ -381,12 +386,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 const Icon(Icons.thumb_up_alt_outlined,
                     size: 16, color: Colors.greenAccent),
                 const SizedBox(width: 5),
-                Text('${report.confirmVotes} confirmed'),
+                Text(l10n.confirmedVotes(report.confirmVotes)),
                 const SizedBox(width: 16),
                 const Icon(Icons.check_circle_outline,
                     size: 16, color: Colors.orangeAccent),
                 const SizedBox(width: 5),
-                Text('${report.clearVotes} cleared'),
+                Text(l10n.clearedVotes(report.clearVotes)),
               ],
             ),
             const SizedBox(height: 8),
@@ -399,7 +404,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         ? null
                         : () => _castVote(report, 'confirm'),
                     icon: const Icon(Icons.thumb_up_alt_outlined),
-                    label: const Text('Confirm hazard'),
+                    label: Text(l10n.confirmHazard),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -409,7 +414,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         ? null
                         : () => _castVote(report, 'clear'),
                     icon: const Icon(Icons.check_circle_outline),
-                    label: const Text('Mark cleared'),
+                    label: Text(l10n.markCleared),
                   ),
                 ),
               ],

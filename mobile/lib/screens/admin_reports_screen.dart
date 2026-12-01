@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 import '../services/admin_api_service.dart';
 import '../services/auth_service.dart';
 
@@ -64,14 +66,15 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   }
 
   Future<void> _rejectReport(Map<String, dynamic> report) async {
+    final l10n = AppLocalizations.of(context);
     final reportId = int.tryParse('${report['id']}');
     if (reportId == null) {
-      _showMessage('Invalid report ID.');
+      _showMessage(l10n.invalidReportId);
       return;
     }
 
     if (report['status'] != 'active') {
-      _showMessage('Only active reports can be rejected.');
+      _showMessage(l10n.onlyActiveReportsCanBeRejected);
       return;
     }
 
@@ -109,7 +112,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     try {
       await AdminApiService.rejectReport(reportId);
       if (!mounted) return;
-      _showMessage('Report rejected.');
+      _showMessage(l10n.reportRejected);
       await _loadReports();
     } catch (e) {
       if (!mounted) return;
@@ -118,14 +121,15 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   }
 
   Future<void> _clearReport(Map<String, dynamic> report) async {
+    final l10n = AppLocalizations.of(context);
     final reportId = int.tryParse('${report['id']}');
     if (reportId == null) {
-      _showMessage('Invalid report ID.');
+      _showMessage(l10n.invalidReportId);
       return;
     }
 
     if (report['status'] != 'active') {
-      _showMessage('Only active reports can be cleared.');
+      _showMessage(l10n.onlyActiveReportsCanBeCleared);
       return;
     }
 
@@ -163,7 +167,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     try {
       await AdminApiService.clearReport(reportId);
       if (!mounted) return;
-      _showMessage('Report cleared.');
+      _showMessage(l10n.reportCleared);
       await _loadReports();
     } catch (e) {
       if (!mounted) return;
@@ -217,6 +221,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: _background,
       appBar: AppBar(
@@ -228,12 +234,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Refresh reports',
+            tooltip: l10n.refreshReports,
             onPressed: _loadReports,
             icon: Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: l10n.logout,
             onPressed: () async => AuthService.logout(),
             icon: Icon(Icons.logout),
           ),
@@ -272,7 +278,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _filterChip('All status', 'all', _statusFilter, (v) {
+                _filterChip(l10n.allStatus, 'all', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
@@ -296,7 +302,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _filterChip('All types', 'all', _typeFilter, (v) {
+                _filterChip(l10n.allTypes, 'all', _typeFilter, (v) {
                   setState(() => _typeFilter = v);
                 }),
                 SizedBox(width: 8),
@@ -327,9 +333,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                         action: _loadReports,
                       )
                     : _reports.isEmpty
-                        ? const _ReportStateMessage(
+                        ? _ReportStateMessage(
                             icon: Icons.assignment_outlined,
-                            message: 'No reports match these filters.',
+                            message: l10n.noReportsMatchFilters,
                           )
                         : RefreshIndicator(
                             onRefresh: _loadReports,
@@ -387,11 +393,12 @@ class _ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final type = report['type']?.toString() ?? 'unknown';
     final status = report['status']?.toString() ?? 'unknown';
     final severity = report['severity']?.toString() ?? 'unknown';
     final photoUrl = report['photo_url']?.toString();
-    final author = report['author']?.toString() ?? 'Unknown reporter';
+    final author = report['author']?.toString() ?? l10n.unknownReporter;
     final latitude = report['latitude'];
     final longitude = report['longitude'];
 
@@ -472,7 +479,7 @@ class _ReportCard extends StatelessWidget {
             SizedBox(height: 14),
             _ReportDetail(
               icon: Icons.person_outline,
-              text: 'Reported by $author',
+              text: l10n.reportedBy(author),
             ),
             SizedBox(height: 7),
             _ReportDetail(

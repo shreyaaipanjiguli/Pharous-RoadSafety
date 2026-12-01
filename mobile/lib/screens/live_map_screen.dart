@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -22,6 +23,7 @@ class LiveMapScreen extends StatefulWidget {
 }
 
 class _LiveMapScreenState extends State<LiveMapScreen> {
+  AppLocalizations get _l10n => AppLocalizations.of(context);
   final MapController _mapController = MapController();
   bool _routeCameraFitted = false;
 
@@ -82,7 +84,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       if (mounted && _activeTripId != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Active trip #$_activeTripId restored.'),
+            content: Text(_l10n.liveMapTripRestored(_activeTripId.toString())),
           ),
         );
       }
@@ -90,9 +92,9 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not verify trip status: $e'),
+            content: Text(_l10n.liveMapVerifyTripError(e.toString())),
             action: SnackBarAction(
-              label: 'RETRY',
+              label: _l10n.retry.toUpperCase(),
               onPressed: _restoreActiveTrip,
             ),
           ),
@@ -110,7 +112,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
-        throw Exception('Please enable your device location service.');
+        throw Exception(_l10n.liveMapEnableLocation);
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
@@ -121,7 +123,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        throw Exception('Location permission was not granted.');
+        throw Exception(_l10n.liveMapLocationPermission);
       }
 
       const settings = LocationSettings(
@@ -154,7 +156,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
         onError: (error) {
           if (mounted) {
             setState(() {
-              _locationError = 'Location updates failed: $error';
+              _locationError =
+                  _l10n.liveMapLocationUpdateError(error.toString());
             });
           }
         },
@@ -241,7 +244,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       if (!mounted || requestId != _addressRequestId) return;
 
       setState(() {
-        _currentAddress = result?.address ?? 'Address unavailable';
+        _currentAddress = result?.address ?? _l10n.liveMapAddressUnavailable;
         _resolvingAddress = false;
       });
     } catch (e) {
@@ -250,7 +253,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       debugPrint('ADDRESS LOOKUP ERROR: $e');
 
       setState(() {
-        _currentAddress = 'Address unavailable';
+        _currentAddress = _l10n.liveMapAddressUnavailable;
         _resolvingAddress = false;
       });
     }
@@ -369,7 +372,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Severity: ${report.severity}/3',
+                  '${_l10n.severity}: ${report.severity}/3',
                   style: TextStyle(color: color, fontWeight: FontWeight.bold),
                 ),
                 if (report.description != null &&
@@ -396,7 +399,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Coordinates: ${report.latitude.toStringAsFixed(5)}, '
+                  '${_l10n.liveMapCoordinates}: ${report.latitude.toStringAsFixed(5)}, '
                   '${report.longitude.toStringAsFixed(5)}',
                   style: TextStyle(
                     color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
@@ -456,7 +459,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not start trip: $e')),
+          SnackBar(content: Text(_l10n.liveMapTripStartError(e.toString()))),
         );
       }
     } finally {
@@ -505,12 +508,12 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trip ended successfully.')),
+        SnackBar(content: Text(_l10n.liveMapTripEnded)),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not end trip: $e')),
+          SnackBar(content: Text(_l10n.liveMapTripEndError(e.toString()))),
         );
       }
     } finally {
@@ -702,8 +705,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'LIVE LOCATION RISK',
+                      Text(
+                        _l10n.liveRoadRisk.toUpperCase(),
                         style: TextStyle(
                           color: Colors.orangeAccent,
                           fontWeight: FontWeight.bold,
@@ -730,8 +733,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                       ),
                       if (!assessmentComplete && flags.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        const Text(
-                          'PROVISIONAL ASSESSMENT',
+                        Text(
+                          _l10n.provisionalAssessment.toUpperCase(),
                           style: TextStyle(
                             color: Colors.orangeAccent,
                             fontWeight: FontWeight.bold,
@@ -755,7 +758,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                       ],
                       if (gaps.isNotEmpty)
                         Text(
-                          'Data gaps: ${gaps.join(', ')}',
+                          _l10n.liveMapDataGaps(gaps.join(', ')),
                           style: const TextStyle(
                             color: Colors.orangeAccent,
                             fontSize: 11,
@@ -899,8 +902,10 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                             : Icons.stop),
                     label: Text(
                       _tripRestoring || !_tripStateLoaded
-                          ? 'PLEASE WAIT...'
-                          : (_activeTripId == null ? 'START TRIP' : 'END TRIP'),
+                          ? _l10n.liveMapPleaseWait
+                          : (_activeTripId == null
+                              ? _l10n.liveMapStartTrip
+                              : _l10n.liveMapEndTrip),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _activeTripId == null
@@ -927,7 +932,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
               heroTag: 'refresh_community_hazards',
               onPressed:
                   _loadingCommunityReports ? null : _loadCommunityReports,
-              tooltip: 'Refresh community hazards',
+              tooltip: _l10n.liveMapRefreshHazards,
               child: _loadingCommunityReports
                   ? const SizedBox(
                       width: 18,
@@ -949,7 +954,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Hazards unavailable: $_communityReportsError',
+                  _l10n.liveMapHazardsUnavailable(_communityReportsError ?? ''),
                   style: const TextStyle(color: Colors.white, fontSize: 11),
                 ),
               ),

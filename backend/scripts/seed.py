@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 import bcrypt
@@ -178,7 +178,7 @@ def seed() -> None:
                     ),
                     status="active",
                     created_at=now,
-                    expires_at=now + timedelta(hours=24),
+                    expires_at=None,
                 )
             )
 

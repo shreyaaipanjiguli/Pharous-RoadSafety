@@ -14,6 +14,9 @@ from ..schemas.notification import (
     NotificationActionResponse,
 )
 from ..security.deps import get_current_user
+from ..services.notification_localization import (
+    localize_legacy_hazard_notification,
+)
 
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -50,8 +53,28 @@ def get_notifications(
         )
     ) or 0
 
+    localized_notifications = []
+    language = current_user.preferred_language
+
+    for notification in notifications:
+        title, body = localize_legacy_hazard_notification(
+            notification,
+            language,
+        )
+        localized_notifications.append(
+            {
+                "id": notification.id,
+                "title": title,
+                "body": body,
+                "type": notification.type,
+                "trip_id": notification.trip_id,
+                "is_read": notification.is_read,
+                "created_at": notification.created_at,
+            }
+        )
+
     return {
-        "notifications": notifications,
+        "notifications": localized_notifications,
         "unread_count": unread_count,
     }
 

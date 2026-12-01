@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -47,9 +47,7 @@ class NotificationService {
           .getToken(vapidKey: _vapidKey)
           .timeout(const Duration(seconds: 30));
     } else {
-      token = await messaging
-          .getToken()
-          .timeout(const Duration(seconds: 30));
+      token = await messaging.getToken().timeout(const Duration(seconds: 30));
     }
 
     if (token == null || token.isEmpty) {

@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -429,8 +428,6 @@ def get_active_hazards(
     db: DbSession,
     admin: AdminUser,
 ):
-    now = datetime.now(timezone.utc)
-
     rows = db.execute(
         select(
             Report.id,
@@ -447,10 +444,6 @@ def get_active_hazards(
         .where(
             Report.status == "active",
             Report.geom.is_not(None),
-            or_(
-                Report.expires_at.is_(None),
-                Report.expires_at > now,
-            ),
         )
         .order_by(Report.created_at.desc())
     ).all()
@@ -463,8 +456,6 @@ def get_admin_stats(
     db: DbSession,
     admin: AdminUser,
 ):
-    now = datetime.now(timezone.utc)
-
     total_users = db.scalar(
         select(func.count(User.id))
     ) or 0
@@ -480,10 +471,6 @@ def get_admin_stats(
     active_reports = db.scalar(
         select(func.count(Report.id)).where(
             Report.status == "active",
-            or_(
-                Report.expires_at.is_(None),
-                Report.expires_at > now,
-            ),
         )
     ) or 0
 
@@ -492,10 +479,6 @@ def get_admin_stats(
         select(func.count(Report.id)).where(
             Report.status == "active",
             Report.geom.is_not(None),
-            or_(
-                Report.expires_at.is_(None),
-                Report.expires_at > now,
-            ),
         )
     ) or 0
 

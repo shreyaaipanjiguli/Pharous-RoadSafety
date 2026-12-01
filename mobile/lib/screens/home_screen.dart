@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'dart:math' as math;
 
 import '../services/notification_service.dart';
@@ -120,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 6),
             ...values.map((value) => Padding(
                   padding: const EdgeInsets.only(bottom: 5),
-                  child: Text('â€¢ $value',
+                  child: Text('• $value',
                       style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12)),
@@ -132,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _riskPanel(Map<String, dynamic>? risk) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final complete = risk?['risk_assessment'] == 'complete';
@@ -199,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('LIVE ROAD INTELLIGENCE',
+                    Text(l10n.liveRoadRisk,
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1,
@@ -240,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        complete ? 'RISK SCORE' : 'PROVISIONAL SCORE',
+                        complete ? l10n.riskScore : l10n.partialRiskScore,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           letterSpacing: 1.2,
@@ -274,8 +276,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Text(
                   complete
-                      ? '${level?.toUpperCase() ?? 'UNKNOWN'} RISK'
-                      : 'PARTIAL SCORE ? NO RISK LEVEL',
+                      ? (level == null
+                          ? l10n.riskLevelUnavailable
+                          : '${level.toUpperCase()} RISK')
+                      : l10n.partialScoreNoRiskLevel,
                   style: TextStyle(
                     color: complete ? color : Colors.orange,
                     fontWeight: FontWeight.w800,
@@ -294,8 +298,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 12),
                   Text(
                     risk == null
-                        ? 'Ready to assess your location'
-                        : 'Risk score unavailable',
+                        ? l10n.riskAssessmentNotStarted
+                        : l10n.riskScoreUnavailable,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -326,10 +330,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Text(
                   risk == null
-                      ? 'No assessment yet'
+                      ? l10n.noAssessmentYet
                       : complete
-                          ? 'Assessment complete'
-                          : 'Assessment incomplete ? missing data is not treated as safe',
+                          ? l10n.assessmentComplete
+                          : l10n.assessmentIncomplete,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -386,8 +390,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _loading ? 'Assessing location...' : 'Assess My Location'),
             ),
           ),
-          _items('Assessment reasons', reasons),
-          _items('Data unavailable', gaps),
+          _items(l10n.assessmentReasons, reasons),
+          _items(l10n.dataUnavailable, gaps),
         ],
       ),
     );

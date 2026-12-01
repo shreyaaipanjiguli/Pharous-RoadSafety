@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 import '../services/admin_api_service.dart';
 import '../services/auth_service.dart';
 
@@ -372,6 +374,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -380,12 +383,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         title: Text('Admin dashboard'),
         actions: [
           IconButton(
-            tooltip: 'Refresh dashboard',
+            tooltip: l10n.refreshDashboard,
             onPressed: _loading ? null : _loadDashboard,
             icon: Icon(Icons.refresh_rounded),
           ),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: l10n.logout,
             onPressed: () async => AuthService.logout(),
             icon: Icon(Icons.logout_rounded),
           ),

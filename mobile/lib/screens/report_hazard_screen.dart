@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
 import '../services/geocoding_service.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'main_navigation.dart';
 
 class ReportHazardScreen extends StatefulWidget {
@@ -23,16 +24,16 @@ class ReportHazardScreen extends StatefulWidget {
 }
 
 class _ReportHazardScreenState extends State<ReportHazardScreen> {
-  static const List<Map<String, String>> _hazardSuggestions = [
-    {'value': 'landslide', 'label': 'Landslide'},
-    {'value': 'falling_rock', 'label': 'Falling Rock'},
-    {'value': 'blockage', 'label': 'Road Blockage'},
-    {'value': 'flooding', 'label': 'Flooding'},
-    {'value': 'fallen_tree', 'label': 'Fallen Tree'},
-    {'value': 'road_cracks', 'label': 'Road Cracks'},
-    {'value': 'waterlogging', 'label': 'Waterlogging'},
-    {'value': 'damaged_road', 'label': 'Damaged Road'},
-    {'value': 'other', 'label': 'Other'},
+  List<Map<String, String>> _hazardSuggestions(AppLocalizations l10n) => [
+    {'value': 'landslide', 'label': l10n.landslideHazard},
+    {'value': 'falling_rock', 'label': l10n.fallingRockHazard},
+    {'value': 'blockage', 'label': l10n.roadBlockageHazard},
+    {'value': 'flooding', 'label': l10n.floodingHazard},
+    {'value': 'fallen_tree', 'label': l10n.fallenTreeHazard},
+    {'value': 'road_cracks', 'label': l10n.roadCracksHazard},
+    {'value': 'waterlogging', 'label': l10n.waterloggingHazard},
+    {'value': 'damaged_road', 'label': l10n.damagedRoadHazard},
+    {'value': 'other', 'label': l10n.otherHazard},
   ];
 
   final _descController = TextEditingController();
@@ -77,6 +78,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
   Future<void> _fetchLocation() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _locating = true;
       _locationError = null;
@@ -85,7 +87,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        throw Exception('Location service is disabled.');
+        throw Exception(l10n.locationServiceDisabled);
       }
 
       LocationPermission perm = await Geolocator.checkPermission();
@@ -94,7 +96,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        throw Exception('Location permission denied.');
+        throw Exception(l10n.locationPermissionDenied);
       }
 
       final position = await Geolocator.getCurrentPosition(
@@ -139,6 +141,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
   void _searchManualAddress(String query) {
+    final l10n = AppLocalizations.of(context);
     _addressSearchTimer?.cancel();
     final requestId = ++_addressSearchRequestId;
 
@@ -167,14 +170,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
           _manualSuggestions = results;
           _searchingAddress = false;
           if (results.isEmpty) {
-            _addressSearchError = 'No matching addresses found.';
+            _addressSearchError = l10n.noMatchingAddresses;
           }
         });
       } catch (_) {
         if (!mounted || requestId != _addressSearchRequestId) return;
         setState(() {
           _searchingAddress = false;
-          _addressSearchError = 'Address search failed. Please try again.';
+          _addressSearchError = l10n.addressSearchFailed;
         });
       }
     });
@@ -196,7 +199,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
   String get _normalizedHazardType {
     final entered = _hazardTypeController.text.trim();
-    for (final item in _hazardSuggestions) {
+    for (final item in _hazardSuggestions(AppLocalizations.of(context))) {
       if (entered.toLowerCase() == item['label']!.toLowerCase() ||
           entered.toLowerCase() == item['value']!.toLowerCase()) {
         return item['value']!;
@@ -206,6 +209,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
+    final l10n = AppLocalizations.of(context);
     try {
       final photo = await _imagePicker.pickImage(
         source: source,
@@ -228,7 +232,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       if (jpegBytes == null || jpegBytes.isEmpty) {
         setState(() {
-          _submitError = 'Could not convert the selected photo to JPEG.';
+          _submitError = l10n.photoConversionFailed;
         });
         return;
       }
@@ -249,15 +253,16 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submitError = 'Could not prepare photo: $e';
+        _submitError = '${l10n.photoPrepareFailed}: $e';
       });
     }
   }
 
   Future<String?> _uploadReportPhoto(int reportId) async {
+    final l10n = AppLocalizations.of(context);
     final photo = _selectedPhoto;
     if (photo == null) {
-      return 'Choose a photo to retry the upload.';
+      return l10n.choosePhotoRetry;
     }
 
     try {
@@ -273,7 +278,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       final jpegBytes = _selectedPhotoBytes;
       if (jpegBytes == null || jpegBytes.isEmpty) {
-        return 'Photo conversion is missing. Please select the photo again.';
+        return l10n.photoConversionMissing;
       }
 
       request.files.add(
@@ -294,7 +299,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       if (response.statusCode == 401) {
         await AuthService.handleUnauthorized();
-        return 'Session expired. Log in again, then retry the photo upload.';
+        return l10n.photoSessionExpired;
       }
 
       String detail = 'HTTP ${response.statusCode}';
@@ -305,13 +310,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
         }
       } catch (_) {}
 
-      return 'Photo upload failed: $detail';
+      return '${l10n.photoUploadFailed}: $detail';
     } catch (e) {
-      return 'Photo upload failed. Check your connection and retry. ($e)';
+      return '${l10n.photoUploadConnectionFailed} ($e)';
     }
   }
 
   void _finishSuccessfulSubmission() {
+    final l10n = AppLocalizations.of(context);
     _descController.clear();
     _hazardTypeController.clear();
 
@@ -325,16 +331,17 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Hazard report submitted successfully.'),
+      SnackBar(
+        content: Text(l10n.hazardReportedSuccessfully),
         backgroundColor: Colors.green,
       ),
     );
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!AuthService.isLoggedIn) {
-      setState(() => _submitError = 'Please log in to submit a hazard report.');
+      setState(() => _submitError = l10n.loginToSubmitHazard);
       return;
     }
 
@@ -342,7 +349,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
     final hazardType = _normalizedHazardType;
     if (hazardType.isEmpty) {
-      setState(() => _submitError = 'Please enter a hazard type.');
+      setState(() => _submitError = l10n.enterHazardType);
       return;
     }
     if (hazardType.length > 50) {
@@ -362,7 +369,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       if (_selectedPhoto == null) {
         setState(() {
           _submitError =
-              'The report is already saved. Select a photo to retry its upload.';
+              '${l10n.reportSavedSelectPhoto}';
           _submitting = false;
         });
         return;
@@ -389,8 +396,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       final place = _manualPlace;
       if (place == null) {
         setState(() {
-          _submitError =
-              'Please search and select an address from the suggestions.';
+          _submitError = l10n.selectAddressSuggestion;
           _submitting = false;
         });
         return;
@@ -401,8 +407,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       final pos = _currentPosition;
       if (pos == null) {
         setState(() {
-          _submitError =
-              'GPS location is unavailable. Use manual location instead.';
+          _submitError = l10n.gpsUnavailableManual;
           _submitting = false;
         });
         return;
@@ -444,8 +449,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
           if (error != null) {
             setState(() {
               _submitError =
-                  'Report #$reportId was saved, but its photo was not uploaded. '
-                  '$error Tap Submit to retry without creating another report.';
+                  '${l10n.reportSavedPhotoFailed} #$reportId $error';
               _submitting = false;
             });
             return;
@@ -457,12 +461,12 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
         await AuthService.handleUnauthorized();
         if (!mounted) return;
         setState(() {
-          _submitError = 'Session expired. Please log in again.';
+          _submitError = l10n.sessionExpiredLoginAgain;
           _submitting = false;
         });
       } else if (response.statusCode == 429) {
         setState(() {
-          _submitError = 'Report limit reached. Try again later.';
+          _submitError = l10n.reportLimitReached;
           _submitting = false;
         });
       } else {
@@ -481,7 +485,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submitError = e.toString().replaceFirst('Exception: ', '');
+        _submitError = '${l10n.networkErrorTryAgain} ($e)';
         _submitting = false;
       });
     }
@@ -890,7 +894,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _hazardSuggestions.map((item) {
+              children: _hazardSuggestions(AppLocalizations.of(context)).map((item) {
                 final selected = _hazardTypeController.text.toLowerCase() ==
                         item['label']!.toLowerCase() ||
                     _hazardTypeController.text.toLowerCase() ==

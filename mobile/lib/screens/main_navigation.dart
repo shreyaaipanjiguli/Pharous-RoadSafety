@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 import '../services/auth_service.dart';
 import '../services/notification_api_service.dart';
 import '../theme/pharos_theme.dart';
@@ -163,6 +165,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
   }
 
   void _showNotificationsModal() {
+    final l10n = AppLocalizations.of(context);
     if (!AuthService.isLoggedIn) {
       showModalBottomSheet<void>(
         context: context,
@@ -246,7 +249,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Notifications',
+                              l10n.notifications,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 20,
@@ -299,7 +302,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                     ),
                                     SizedBox(height: 12),
                                     Text(
-                                      snapshot.error.toString(),
+                                      l10n.notificationLoadError,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         color: Theme.of(context)
@@ -350,7 +353,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                 .showSnackBar(
                                               SnackBar(
                                                 content: Text(
-                                                  'Could not update notifications: $e',
+                                                  l10n.notificationUpdateError,
                                                 ),
                                               ),
                                             );
@@ -376,7 +379,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               ),
                                               SizedBox(height: 12),
                                               Text(
-                                                'No notifications yet.',
+                                                l10n.notificationEmpty,
                                                 style: TextStyle(
                                                   color: Theme.of(context)
                                                       .colorScheme
@@ -387,7 +390,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               ),
                                               SizedBox(height: 6),
                                               Text(
-                                                'Safety alerts will appear here.',
+                                                l10n.notificationSafetyAlerts,
                                                 style: TextStyle(
                                                   color: Theme.of(context)
                                                       .colorScheme
@@ -513,7 +516,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                           ).showSnackBar(
                                                             SnackBar(
                                                               content: Text(
-                                                                'Could not update notification: $e',
+                                                                l10n.notificationUpdateError,
                                                               ),
                                                             ),
                                                           );
@@ -565,7 +568,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Pharos',
+                AppLocalizations.of(context).appName,
                 style: TextStyle(
                   color: colors.onSurface,
                   fontSize: 18,
