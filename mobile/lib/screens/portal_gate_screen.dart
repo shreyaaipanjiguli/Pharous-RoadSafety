@@ -15,19 +15,19 @@ class PortalGate extends StatelessWidget {
         return ValueListenableBuilder<Map<String, dynamic>?>(
           valueListenable: AuthService.profileState,
           builder: (context, profile, child) {
-            if (!loggedIn) return const WelcomePortalScreen();
+            if (!loggedIn) return WelcomePortalScreen();
 
             if (profile == null) {
-              return const SessionVerificationScreen();
+              return SessionVerificationScreen();
             }
 
             switch (profile['role']) {
               case 'driver':
-                return const MainNavigation();
+                return MainNavigation();
               case 'admin':
-                return const AdminShellScreen();
+                return AdminShellScreen();
               default:
-                return const SessionVerificationScreen(
+                return SessionVerificationScreen(
                   invalidRole: true,
                 );
             }
@@ -53,23 +53,23 @@ class WelcomePortalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF0F172A),
-              Color(0xFF13263A),
-              Color(0xFF0F172A),
+              Theme.of(context).scaffoldBackgroundColor,
+              Theme.of(context).colorScheme.surfaceContainerHighest,
+              Theme.of(context).scaffoldBackgroundColor,
             ],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
+                constraints: BoxConstraints(maxWidth: 620),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -77,50 +77,56 @@ class WelcomePortalScreen extends StatelessWidget {
                       height: 82,
                       width: 82,
                       decoration: BoxDecoration(
-                        color: Colors.cyanAccent.withValues(alpha: 0.10),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: Colors.cyanAccent.withValues(alpha: 0.35),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.explore_outlined,
                         size: 46,
-                        color: Colors.cyanAccent,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22),
+                    Text(
                       'PHAROS',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 32,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 5,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
+                    SizedBox(height: 10),
+                    Text(
                       'Safer journeys. Smarter roads.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 16,
                       ),
                     ),
-                    const SizedBox(height: 42),
-                    const Align(
+                    SizedBox(height: 42),
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'Choose how you want to continue',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _PortalChoiceCard(
                       icon: Icons.directions_car_outlined,
                       title: 'Continue as User',
@@ -129,7 +135,7 @@ class WelcomePortalScreen extends StatelessWidget {
                       buttonLabel: 'User Login',
                       onTap: () => _openLogin(context, 'driver'),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     _PortalChoiceCard(
                       icon: Icons.admin_panel_settings_outlined,
                       title: 'Administrator Portal',
@@ -139,11 +145,11 @@ class WelcomePortalScreen extends StatelessWidget {
                       onTap: () => _openLogin(context, 'admin'),
                       admin: true,
                     ),
-                    const SizedBox(height: 26),
-                    const Text(
+                    SizedBox(height: 26),
+                    Text(
                       'PHAROS  ?  ROAD SAFETY PLATFORM',
                       style: TextStyle(
-                        color: Colors.white38,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 10,
                         letterSpacing: 1.6,
                       ),
@@ -179,53 +185,53 @@ class _PortalChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF16263A),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: admin
-              ? Colors.cyanAccent.withValues(alpha: 0.30)
-              : Colors.white12,
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.30)
+              : Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.cyanAccent, size: 30),
-          const SizedBox(height: 13),
+          Icon(icon, color: Theme.of(context).colorScheme.primary, size: 30),
+          SizedBox(height: 13),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 7),
+          SizedBox(height: 7),
           Text(
             description,
-            style: const TextStyle(
-              color: Colors.white60,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: onTap,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.cyanAccent,
-                foregroundColor: const Color(0xFF0F172A),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).scaffoldBackgroundColor,
+                padding: EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(11),
                 ),
               ),
               child: Text(
                 buttonLabel,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -304,7 +310,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Account created. Please log in.'),
           ),
         );
@@ -329,22 +335,19 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
   }
 
   InputDecoration _decoration(String label) {
+    final colors = Theme.of(context).colorScheme;
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54),
       filled: true,
-      fillColor: const Color(0xFF0F172A),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
-      ),
+      fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.white12),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.cyanAccent),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
     );
   }
@@ -356,21 +359,22 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
+            constraints: BoxConstraints(maxWidth: 430),
             child: Card(
-              color: const Color(0xFF16263A),
+              color: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: Colors.white12),
+                side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -378,41 +382,44 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                       _isAdmin
                           ? Icons.admin_panel_settings_outlined
                           : Icons.person_outline,
-                      color: Colors.cyanAccent,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 42,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     Text(
                       _registering ? 'Create your account' : title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                     if (_registering) ...[
                       TextField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                         decoration: _decoration('Full name'),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                     ],
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       autocorrect: false,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface),
                       decoration: _decoration('Email address'),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface),
                       decoration: _decoration('Password').copyWith(
                         suffixIcon: IconButton(
                           onPressed: () => setState(
@@ -422,17 +429,19 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                             _obscurePassword
                                 ? Icons.visibility_outlined
                                 : Icons.visibility_off_outlined,
-                            color: Colors.white54,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                     ),
                     if (_registering) ...[
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       DropdownButtonFormField<String>(
                         initialValue: _language,
-                        dropdownColor: const Color(0xFF16263A),
-                        style: const TextStyle(color: Colors.white),
+                        dropdownColor: Theme.of(context).colorScheme.surface,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                         decoration: _decoration('Preferred language'),
                         items: const [
                           DropdownMenuItem(value: 'en', child: Text('English')),
@@ -445,40 +454,43 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                       ),
                     ],
                     if (_error != null) ...[
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       Text(
                         _error!,
-                        style: const TextStyle(color: Colors.redAccent),
+                        style: TextStyle(color: Colors.redAccent),
                       ),
                     ],
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     SizedBox(
                       height: 48,
                       child: ElevatedButton(
                         onPressed: _loading ? null : _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.cyanAccent,
-                          foregroundColor: const Color(0xFF0F172A),
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          foregroundColor:
+                              Theme.of(context).scaffoldBackgroundColor,
                         ),
                         child: _loading
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Color(0xFF0F172A),
+                                  color:
+                                      Theme.of(context).scaffoldBackgroundColor,
                                 ),
                               )
                             : Text(
                                 _registering ? 'Create account' : 'Sign in',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                       ),
                     ),
                     if (!_isAdmin) ...[
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       TextButton(
                         onPressed: _loading
                             ? null
@@ -490,19 +502,21 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                           _registering
                               ? 'Already registered? Sign in'
                               : 'New to Pharos? Create an account',
-                          style: const TextStyle(color: Colors.cyanAccent),
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary),
                         ),
                       ),
                     ],
                     if (_isAdmin)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 12),
                         child: Text(
                           'Administrator access is granted by the server. '
                           'User registration cannot create an admin account.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white38,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 11,
                             height: 1.4,
                           ),
@@ -560,55 +574,57 @@ class _SessionVerificationScreenState extends State<SessionVerificationScreen> {
     return Scaffold(
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(28),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: BoxConstraints(maxWidth: 420),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.verified_user_outlined,
                   size: 52,
-                  color: Colors.cyanAccent,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 Text(
                   widget.invalidRole
                       ? 'Account role not recognized'
                       : 'Verifying your session',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 10),
-                const Text(
+                SizedBox(height: 10),
+                Text(
                   'Pharos needs to verify your account with the backend '
                   'before opening a portal.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white60, height: 1.5),
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.5),
                 ),
                 if (_message != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Text(
                     _message!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.orangeAccent),
+                    style: TextStyle(color: Colors.orangeAccent),
                   ),
                 ],
-                const SizedBox(height: 22),
+                SizedBox(height: 22),
                 if (!widget.invalidRole)
                   ElevatedButton.icon(
                     onPressed: _checking ? null : _retry,
                     icon: _checking
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.refresh),
-                    label: const Text('Retry verification'),
+                        : Icon(Icons.refresh),
+                    label: Text('Retry verification'),
                   ),
                 TextButton(
                   onPressed: _checking
@@ -616,9 +632,10 @@ class _SessionVerificationScreenState extends State<SessionVerificationScreen> {
                       : () async {
                           await AuthService.logout();
                         },
-                  child: const Text(
+                  child: Text(
                     'Log out',
-                    style: TextStyle(color: Colors.cyanAccent),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.primary),
                   ),
                 ),
               ],

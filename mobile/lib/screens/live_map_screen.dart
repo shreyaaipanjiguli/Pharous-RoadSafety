@@ -332,7 +332,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF162032),
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -351,8 +351,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     Expanded(
                       child: Text(
                         report.type.replaceAll('_', ' ').toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Theme.of(sheetContext).colorScheme.onSurface,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -360,7 +360,10 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(sheetContext),
-                      icon: const Icon(Icons.close, color: Colors.white70),
+                      icon: Icon(Icons.close,
+                          color: Theme.of(sheetContext)
+                              .colorScheme
+                              .onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -374,21 +377,31 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                   const SizedBox(height: 10),
                   Text(
                     report.description!,
-                    style: const TextStyle(color: Colors.white70),
+                    style: TextStyle(
+                        color: Theme.of(sheetContext)
+                            .colorScheme
+                            .onSurfaceVariant),
                   ),
                 ],
                 const SizedBox(height: 12),
-                ReportPhoto(reportId: report.id, photoUrl: report.photoUrl, height: 170),
+                ReportPhoto(
+                    reportId: report.id,
+                    photoUrl: report.photoUrl,
+                    height: 170),
                 const SizedBox(height: 12),
                 Text(
                   'Confirmed: ${report.confirmVotes}   ?   Cleared: ${report.clearVotes}',
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(
+                      color: Theme.of(sheetContext).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Coordinates: ${report.latitude.toStringAsFixed(5)}, '
                   '${report.longitude.toStringAsFixed(5)}',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -522,8 +535,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              center: _defaultCenter,
-              zoom: 13,
+              initialCenter: _defaultCenter,
+              initialZoom: 13,
               minZoom: 3,
               maxZoom: 19,
             ),
@@ -668,9 +681,22 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF162032).withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.orangeAccent),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surface
+                        .withValues(alpha: 0.97),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.35)),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6))
+                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -688,15 +714,19 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         assessmentComplete
                             ? 'Risk level: ${risk?['risk_level'] ?? 'Not available'}'
                             : 'Risk level: Unavailable (incomplete assessment)',
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                       ),
                       Text(
                         '${assessmentComplete ? 'Risk score' : 'Partial risk score'}: ${liveScore ?? 'Not available'}',
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                       ),
                       Text(
                         'Assessment: ${risk?['risk_assessment'] ?? 'Loading'}',
-                        style: const TextStyle(color: Colors.white70),
+                        style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       if (!assessmentComplete && flags.isNotEmpty) ...[
                         const SizedBox(height: 4),
@@ -710,13 +740,15 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         ),
                         if (liveScore is num && possibleMax != null)
                           Text(
-                            'Possible score: ${liveScore.toInt()}–$possibleMax',
-                            style: const TextStyle(color: Colors.white),
+                            'Possible score: ${liveScore.toInt()}â€“$possibleMax',
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface),
                           ),
                         Text(
                           'Data coverage: $knownFactors/6 factors',
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 11,
                           ),
                         ),
@@ -755,7 +787,8 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     ),
                     child: Text(
                       _locationError!,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ),
                 if (_currentPosition != null)
@@ -763,16 +796,26 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF162032).withOpacity(0.95),
-                      borderRadius: BorderRadius.circular(12),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface
+                          .withValues(alpha: 0.97),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6))
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'CURRENT LOCATION',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 11,
                           ),
                         ),
@@ -782,9 +825,9 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                               (_resolvingAddress
                                   ? 'Finding your address...'
                                   : 'Address unavailable'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -792,8 +835,9 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                           _tracking
                               ? 'Live location tracking active'
                               : 'Location available',
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 11,
                           ),
                         ),
@@ -814,16 +858,24 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF162032).withOpacity(0.95),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.cyanAccent),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surface
+                            .withValues(alpha: 0.97),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         'CALCULATED ROUTE\n'
                         'Distance: ${(route.distanceM / 1000).toStringAsFixed(2)} km\n'
                         'Risk: ${route.overallRiskLevel ?? 'Not available'}\n'
                         'Assessment: ${route.riskAssessment}',
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface),
                       ),
                     );
                   },
@@ -831,7 +883,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton.icon(
+                  child: FilledButton.icon(
                     onPressed:
                         (_tripBusy || _tripRestoring || !_tripStateLoaded)
                             ? null
@@ -851,10 +903,13 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                           : (_activeTripId == null ? 'START TRIP' : 'END TRIP'),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          _activeTripId == null ? Colors.green : Colors.red,
+                      backgroundColor: _activeTripId == null
+                          ? Colors.green.shade700
+                          : Theme.of(context).colorScheme.error,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15)),
                     ),
                   ),
                 ),
@@ -912,7 +967,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
             left: 8,
             top: 155,
             child: Text(
-              '© OpenStreetMap contributors',
+              'Â© OpenStreetMap contributors',
               style: TextStyle(
                 fontSize: 10,
                 color: Colors.black87,

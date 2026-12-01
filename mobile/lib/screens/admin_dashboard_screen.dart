@@ -79,21 +79,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reject report?'),
-        content: const Text(
+        title: Text('Reject report?'),
+        content: Text(
           'This will mark the selected report as rejected. Continue?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
             ),
-            child: const Text('Reject'),
+            child: Text('Reject'),
           ),
         ],
       ),
@@ -108,7 +108,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report rejected successfully.')),
+        SnackBar(content: Text('Report rejected successfully.')),
       );
 
       await _loadDashboard();
@@ -131,31 +131,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _sectionTitle(String title, int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 22, 0, 12),
+      padding: EdgeInsets.fromLTRB(0, 22, 0, 12),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
+            padding: EdgeInsets.symmetric(
               horizontal: 10,
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: Colors.cyanAccent.withValues(alpha: 0.12),
+              color: Theme.of(context).colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               '$count',
-              style: const TextStyle(color: Colors.cyanAccent),
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
           ),
         ],
@@ -165,28 +165,30 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _statCard(String title, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF162032),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, color: Colors.cyanAccent, size: 23),
+          Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 23,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             title,
-            style: const TextStyle(color: Colors.white60, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
         ],
       ),
@@ -196,15 +198,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget _emptyMessage(String message) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF162032),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white54),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
     );
   }
@@ -215,77 +217,88 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final busy = id != null && _processingReports.contains(id);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF162032),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.report_gmailerrorred,
                 color: Colors.orangeAccent,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
                   report['type']?.toString() ?? 'Unknown report',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               Text(
                 report['severity']?.toString() ?? '',
-                style: const TextStyle(color: Colors.orangeAccent),
+                style: TextStyle(color: Colors.orangeAccent),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             report['description']?.toString() ?? 'No description',
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             'Status: ${report['status'] ?? 'Unknown'}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           Text(
             'Reporter: ${report['author'] ?? report['user_id'] ?? 'Unknown'}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           Text(
             'Reported: ${_dateLabel(report['created_at'])}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           Text(
             'Confirm votes: ${report['confirm_votes'] ?? 0}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           Text(
             'Clear votes: ${report['clear_votes'] ?? 0}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           if (id != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
                 onPressed: busy ? null : () => _rejectReport(id),
                 icon: busy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.delete_outline),
+                    : Icon(Icons.delete_outline),
                 label: Text(busy ? 'Processing' : 'Reject report'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.redAccent,
@@ -300,52 +313,57 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _hazardCard(Map<String, dynamic> hazard) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF162032),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
                 color: Colors.orangeAccent,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
                   hazard['type']?.toString() ?? 'Road hazard',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               Text(
                 hazard['severity']?.toString() ?? '',
-                style: const TextStyle(color: Colors.orangeAccent),
+                style: TextStyle(color: Colors.orangeAccent),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             hazard['description']?.toString() ?? 'No description',
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             'Coordinates: ${hazard['latitude'] ?? '-'}, '
             '${hazard['longitude'] ?? '-'}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
           Text(
             'Reported: ${_dateLabel(hazard['created_at'])}',
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
           ),
         ],
       ),
@@ -354,54 +372,43 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
       appBar: AppBar(
-        title: const Text(
-          'Admin Dashboard',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: const Color(0xFF0F172A),
+        title: Text('Admin dashboard'),
         actions: [
           IconButton(
             tooltip: 'Refresh dashboard',
             onPressed: _loading ? null : _loadDashboard,
-            icon: const Icon(Icons.refresh, color: Colors.cyanAccent),
+            icon: Icon(Icons.refresh_rounded),
           ),
           IconButton(
             tooltip: 'Log out',
             onPressed: () async => AuthService.logout(),
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: Icon(Icons.logout_rounded),
           ),
         ],
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.cyanAccent),
-            )
+          ? Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.cloud_off_outlined,
-                          color: Colors.orangeAccent,
-                          size: 44,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _error!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton.icon(
+                        Icon(Icons.cloud_off_outlined,
+                            size: 46, color: colors.error),
+                        SizedBox(height: 12),
+                        Text(_error!, textAlign: TextAlign.center),
+                        SizedBox(height: 14),
+                        FilledButton.icon(
                           onPressed: _loadDashboard,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Retry'),
+                          icon: Icon(Icons.refresh),
+                          label: Text('Retry'),
                         ),
                       ],
                     ),
@@ -409,53 +416,82 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 )
               : RefreshIndicator(
                   onRefresh: _loadDashboard,
-                  color: Colors.cyanAccent,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                    padding: EdgeInsets.fromLTRB(18, 12, 18, 30),
                     children: [
-                      const Text(
-                        'Platform overview',
-                        style: TextStyle(color: Colors.white70),
+                      Container(
+                        padding: EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [colors.primary, colors.tertiary],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.admin_panel_settings_rounded,
+                                color: Theme.of(context).colorScheme.onSurface,
+                                size: 28),
+                            SizedBox(height: 14),
+                            Text(
+                              'Platform overview',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'Monitor users, reports and active road hazards.',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.88),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 20),
+                      Text('Platform metrics',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      SizedBox(height: 12),
                       GridView.count(
                         crossAxisCount: 2,
                         shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: 1.35,
+                        physics: NeverScrollableScrollPhysics(),
+                        crossAxisSpacing: 11,
+                        mainAxisSpacing: 11,
+                        childAspectRatio: 1.42,
                         children: [
+                          _statCard('Total users', '${_number('total_users')}',
+                              Icons.people_outline),
                           _statCard(
-                            'Total users',
-                            '${_number('total_users')}',
-                            Icons.people_outline,
-                          ),
+                              'Blocked users',
+                              '${_number('blocked_users')}',
+                              Icons.person_off_outlined),
                           _statCard(
-                            'Blocked users',
-                            '${_number('blocked_users')}',
-                            Icons.person_off_outlined,
-                          ),
+                              'Total reports',
+                              '${_number('total_reports')}',
+                              Icons.description_outlined),
                           _statCard(
-                            'Total reports',
-                            '${_number('total_reports')}',
-                            Icons.description_outlined,
-                          ),
+                              'Active reports',
+                              '${_number('active_reports')}',
+                              Icons.report_outlined),
                           _statCard(
-                            'Active reports',
-                            '${_number('active_reports')}',
-                            Icons.report_outlined,
-                          ),
+                              'Cleared reports',
+                              '${_number('cleared_reports')}',
+                              Icons.task_alt_rounded),
                           _statCard(
-                            'Cleared reports',
-                            '${_number('cleared_reports')}',
-                            Icons.check_circle_outline,
-                          ),
-                          _statCard(
-                            'Active hazards',
-                            '${_number('active_hazards')}',
-                            Icons.warning_amber_outlined,
-                          ),
+                              'Active hazards',
+                              '${_number('active_hazards')}',
+                              Icons.warning_amber_rounded),
                         ],
                       ),
                       _sectionTitle('Suspicious reports', _reports.length),

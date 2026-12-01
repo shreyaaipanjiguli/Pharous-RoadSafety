@@ -138,7 +138,6 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     }
   }
 
-
   void _searchManualAddress(String query) {
     _addressSearchTimer?.cancel();
     final requestId = ++_addressSearchRequestId;
@@ -195,7 +194,6 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     FocusScope.of(context).unfocus();
   }
 
-
   String get _normalizedHazardType {
     final entered = _hazardTypeController.text.trim();
     for (final item in _hazardSuggestions) {
@@ -237,7 +235,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       if (jpegBytes.length > 5 * 1024 * 1024) {
         setState(() {
-          _submitError = 'Photo is larger than 5 MB after conversion. Choose a smaller image.';
+          _submitError =
+              'Photo is larger than 5 MB after conversion. Choose a smaller image.';
         });
         return;
       }
@@ -254,6 +253,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       });
     }
   }
+
   Future<String?> _uploadReportPhoto(int reportId) async {
     final photo = _selectedPhoto;
     if (photo == null) {
@@ -286,8 +286,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       );
 
       final streamed = await request.send().timeout(
-        const Duration(seconds: 45),
-      );
+            const Duration(seconds: 45),
+          );
       final response = await http.Response.fromStream(streamed);
 
       if (response.statusCode == 200) return null;
@@ -346,7 +346,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       return;
     }
     if (hazardType.length > 50) {
-      setState(() => _submitError = 'Hazard type must be 50 characters or fewer.');
+      setState(
+          () => _submitError = 'Hazard type must be 50 characters or fewer.');
       return;
     }
 
@@ -465,7 +466,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
           _submitting = false;
         });
       } else {
-        String detail = 'Failed to submit report (HTTP ${response.statusCode}).';
+        String detail =
+            'Failed to submit report (HTTP ${response.statusCode}).';
         try {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
           detail = (body['detail'] as String?) ?? detail;
@@ -487,140 +489,261 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
   Widget _buildSeverityChip(int value, String label, Color color) {
     final selected = _severity == value;
-    return GestureDetector(
-      onTap: () => setState(() => _severity = value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.25) : const Color(0xFF0F172A),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? color : Colors.white24,
-            width: selected ? 2 : 1,
+    final colors = Theme.of(context).colorScheme;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _severity = value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(
+            color: selected ? color.withValues(alpha: 0.13) : colors.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: selected ? color : colors.outlineVariant,
+              width: selected ? 1.7 : 1,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? color : Colors.white54,
-            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-            fontSize: 13,
+          child: Column(
+            children: [
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: color,
+                size: 19,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? color : colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
+  Widget _sectionLabel(String title, String subtitle) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  InputDecoration _fieldDecoration({
+    required String hint,
+    Widget? prefix,
+    Widget? suffix,
+    String? counterText,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: prefix,
+      suffixIcon: suffix,
+      counterText: counterText,
+      filled: true,
+      fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+      contentPadding: const EdgeInsets.all(16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
       appBar: const PharosAppBar(),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Report Road Hazard',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.tertiary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.campaign_rounded,
+                      color: Colors.white,
+                      size: 25,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'See something unsafe?\nReport it.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    'Your report helps other travellers make safer decisions.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      height: 1.45,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Report a hazard using GPS or manually entered coordinates.',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+            const SizedBox(height: 22),
+            _sectionLabel(
+              '01  Hazard location',
+              'Choose GPS or search for the exact location.',
             ),
-            const SizedBox(height: 20),
-
-            // GPS status
+            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: const Color(0xFF162032),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _currentPosition != null
-                      ? Colors.green.withOpacity(0.5)
-                      : Colors.orange.withOpacity(0.5),
-                ),
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: colors.outlineVariant),
               ),
               child: Row(
                 children: [
-                  Icon(
-                    _currentPosition != null
-                        ? Icons.location_on
-                        : (_locating
-                            ? Icons.gps_not_fixed
-                            : Icons.location_off),
-                    color: _currentPosition != null
-                        ? Colors.greenAccent
-                        : Colors.orange,
-                    size: 20,
+                  Container(
+                    width: 43,
+                    height: 43,
+                    decoration: BoxDecoration(
+                      color: (_currentPosition != null
+                              ? Colors.green
+                              : Colors.orange)
+                          .withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      _currentPosition != null
+                          ? Icons.gps_fixed_rounded
+                          : Icons.location_searching_rounded,
+                      color: _currentPosition != null
+                          ? Colors.green
+                          : Colors.orange,
+                    ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: _locating
-                        ? const Text(
-                            'Obtaining GPS location...',
-                            style:
-                                TextStyle(color: Colors.orange, fontSize: 12),
-                          )
-                        : _currentPosition != null
-                            ? Text(
-                                _currentAddress ??
-                                    (_resolvingAddress
-                                        ? 'GPS acquired - finding address...'
-                                        : 'Address unavailable - GPS coordinates retained'),
-                                style: const TextStyle(
-                                    color: Colors.greenAccent, fontSize: 12),
-                              )
-                            : Text(
-                                _locationError ?? 'Location unavailable.',
-                                style: const TextStyle(
-                                    color: Colors.orange, fontSize: 12),
-                              ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _locating
+                              ? 'Getting your location'
+                              : _currentPosition != null
+                                  ? 'GPS location acquired'
+                                  : 'GPS location unavailable',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _locating
+                              ? 'Please wait...'
+                              : _currentAddress ??
+                                  (_resolvingAddress
+                                      ? 'Finding readable address...'
+                                      : _locationError ??
+                                          'You can search manually instead.'),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  if (!_locating)
+                  if (_locating)
+                    const SizedBox(
+                      width: 19,
+                      height: 19,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  else
                     IconButton(
-                      icon: const Icon(Icons.refresh,
-                          color: Colors.grey, size: 18),
+                      tooltip: 'Refresh GPS',
                       onPressed: _fetchLocation,
-                      tooltip: 'Refresh location',
+                      icon: const Icon(Icons.refresh_rounded),
                     ),
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
-
-            // Location selection
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: _locationModeButton(
+                    label: 'Use GPS',
+                    icon: Icons.my_location_rounded,
+                    selected: !_useManualLocation,
                     onPressed: () {
                       setState(() {
                         _useManualLocation = false;
                         _submitError = null;
                       });
                     },
-                    icon: const Icon(Icons.gps_fixed, size: 18),
-                    label: const Text('Use GPS'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: !_useManualLocation
-                          ? Colors.teal
-                          : const Color(0xFF162032),
-                      foregroundColor: Colors.white,
-                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: _locationModeButton(
+                    label: 'Search address',
+                    icon: Icons.edit_location_alt_rounded,
+                    selected: _useManualLocation,
                     onPressed: () {
                       setState(() {
                         _useManualLocation = true;
@@ -637,46 +760,29 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                         }
                       });
                     },
-                    icon: const Icon(Icons.edit_location_alt, size: 18),
-                    label: const Text('Search address'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _useManualLocation
-                          ? Colors.teal
-                          : const Color(0xFF162032),
-                      foregroundColor: Colors.white,
-                    ),
                   ),
                 ),
               ],
             ),
-
-
             if (_useManualLocation) ...[
               const SizedBox(height: 14),
-              const Text(
-                'Search hazard address',
-                style: TextStyle(color: Colors.white70, fontSize: 13,
-                    fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
               TextField(
                 controller: _addressController,
                 onChanged: _searchManualAddress,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Enter road, area or location...',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  prefixIcon: const Icon(Icons.location_on,
-                      color: Colors.tealAccent),
-                  suffixIcon: _searchingAddress
+                decoration: _fieldDecoration(
+                  hint: 'Search road, area or landmark...',
+                  prefix: const Icon(Icons.search_rounded),
+                  suffix: _searchingAddress
                       ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(width: 18, height: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2)),
+                          padding: EdgeInsets.all(13),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
                         )
                       : IconButton(
-                          icon: const Icon(Icons.clear, color: Colors.grey),
+                          tooltip: 'Clear address',
                           onPressed: () {
                             _addressSearchTimer?.cancel();
                             _addressSearchRequestId++;
@@ -688,92 +794,91 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                               _searchingAddress = false;
                             });
                           },
+                          icon: const Icon(Icons.close_rounded),
                         ),
-                  filled: true,
-                  fillColor: const Color(0xFF162032),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
               ),
-              if (_manualPlace != null) ...[
-                const SizedBox(height: 8),
-                const Row(children: [
-                  Icon(Icons.check_circle, color: Colors.greenAccent, size: 17),
-                  SizedBox(width: 6),
-                  Text('Address selected',
-                      style: TextStyle(color: Colors.greenAccent, fontSize: 12)),
-                ]),
-              ],
-              if (_addressSearchError != null) ...[
-                const SizedBox(height: 8),
-                Text(_addressSearchError!,
-                    style: const TextStyle(
-                        color: Colors.orangeAccent, fontSize: 12)),
-              ],
-              if (_manualSuggestions.isNotEmpty) ...[
-                const SizedBox(height: 6),
+              if (_manualPlace != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 9),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Colors.green,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        'Address selected',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.green,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (_addressSearchError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    _addressSearchError!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                    ),
+                  ),
+                ),
+              if (_manualSuggestions.isNotEmpty)
                 Container(
+                  margin: const EdgeInsets.only(top: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF162032),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white12),
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colors.outlineVariant),
                   ),
                   child: ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: _manualSuggestions.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: Colors.white12),
+                        Divider(height: 1, color: colors.outlineVariant),
                     itemBuilder: (context, index) {
                       final place = _manualSuggestions[index];
                       return ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.place_outlined,
-                            color: Colors.tealAccent),
-                        title: Text(place.address,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 13)),
+                        leading: Icon(
+                          Icons.location_on_outlined,
+                          color: colors.primary,
+                        ),
+                        title: Text(
+                          place.address,
+                          style: theme.textTheme.bodyMedium,
+                        ),
                         onTap: () => _selectManualPlace(place),
                       );
                     },
                   ),
                 ),
-              ],
               const SizedBox(height: 6),
-              const Text(
-                'Type at least 3 characters and select a suggested address.',
-                style: TextStyle(color: Colors.white54, fontSize: 11),
+              Text(
+                'Enter at least 3 characters and select a suggested address.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
-
-            const SizedBox(height: 20),
-
-            // Hazard type
-            const Text(
-              'Hazard Type',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600),
+            const SizedBox(height: 26),
+            _sectionLabel(
+              '02  Identify the hazard',
+              'Choose a suggested type or enter your own.',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             TextField(
               controller: _hazardTypeController,
               maxLength: 50,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Enter hazard (e.g. pothole, flooding...)',
-                hintStyle: const TextStyle(color: Colors.grey),
-                filled: true,
-                fillColor: const Color(0xFF162032),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-                counterStyle: const TextStyle(color: Colors.grey),
+              decoration: _fieldDecoration(
+                hint: 'e.g. pothole, flooding, fallen tree',
               ),
               onChanged: (_) {
                 if (_submitError != null) {
@@ -781,26 +886,23 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 }
               },
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Suggestions ? or enter your own hazard type:',
-              style: TextStyle(color: Colors.white54, fontSize: 11),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
-              runSpacing: 4,
+              runSpacing: 8,
               children: _hazardSuggestions.map((item) {
-                return ActionChip(
+                final selected = _hazardTypeController.text.toLowerCase() ==
+                        item['label']!.toLowerCase() ||
+                    _hazardTypeController.text.toLowerCase() ==
+                        item['value']!.toLowerCase();
+
+                return ChoiceChip(
                   label: Text(item['label']!),
-                  backgroundColor: const Color(0xFF162032),
-                  labelStyle: const TextStyle(color: Colors.tealAccent),
-                  side: const BorderSide(color: Colors.white12),
-                  onPressed: () {
+                  selected: selected,
+                  onSelected: (_) {
                     setState(() {
                       _hazardTypeController.text = item['label']!;
-                      _hazardTypeController.selection =
-                          TextSelection.collapsed(
+                      _hazardTypeController.selection = TextSelection.collapsed(
                         offset: _hazardTypeController.text.length,
                       );
                       _submitError = null;
@@ -809,111 +911,74 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 );
               }).toList(),
             ),
-
-            const SizedBox(height: 20),
-
-            // Severity
-            const Text(
-              'Severity',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600),
+            const SizedBox(height: 26),
+            _sectionLabel(
+              '03  How serious is it?',
+              'Select the severity that best describes the situation.',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildSeverityChip(1, 'Low', Colors.green),
+                const SizedBox(width: 9),
                 _buildSeverityChip(2, 'Medium', Colors.orange),
+                const SizedBox(width: 9),
                 _buildSeverityChip(3, 'High', Colors.red),
               ],
             ),
-
-            const SizedBox(height: 20),
-
-            // Description
-            const Text(
-              'Description (optional)',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600),
+            const SizedBox(height: 26),
+            _sectionLabel(
+              '04  Add more details',
+              'A short description can help other road users.',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             TextField(
               controller: _descController,
-              maxLines: 3,
+              maxLines: 4,
               maxLength: 500,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText:
-                    'Describe the hazard (e.g., fallen tree at km 42)...',
-                hintStyle: const TextStyle(color: Colors.grey),
-                filled: true,
-                fillColor: const Color(0xFF162032),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-                counterStyle: const TextStyle(color: Colors.grey),
+              decoration: _fieldDecoration(
+                hint: 'Describe what happened and any road impact...',
               ),
             ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              'Photo (optional)',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: 24),
+            _sectionLabel(
+              '05  Add a photo',
+              'A photo is optional but can help verify the hazard.',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 10,
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: _submitting
-                      ? null
-                      : () => _pickPhoto(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt),
-                  label: const Text('Take Photo'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.tealAccent,
-                  ),
+                  onPressed:
+                      _submitting ? null : () => _pickPhoto(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt_outlined),
+                  label: const Text('Camera'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _submitting
                       ? null
                       : () => _pickPhoto(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library),
+                  icon: const Icon(Icons.photo_library_outlined),
                   label: const Text('Gallery'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.tealAccent,
-                  ),
                 ),
               ],
             ),
             if (_selectedPhoto != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 13),
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(18),
                 child: Image.file(
                   File(_selectedPhoto!.path),
                   height: 190,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox(
-                    height: 80,
-                    child: Center(
-                      child: Text(
-                        'Could not preview selected photo.',
-                        style: TextStyle(color: Colors.orangeAccent),
-                      ),
-                    ),
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 90,
+                    color: colors.surfaceContainerHighest,
+                    alignment: Alignment.center,
+                    child: const Text('Could not preview selected photo.'),
                   ),
                 ),
               ),
@@ -923,69 +988,98 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   onPressed: _submitting
                       ? null
                       : () => setState(() {
-                          _selectedPhoto = null;
-                          _selectedPhotoBytes = null;
-                        }),
-                  icon: const Icon(Icons.delete_outline),
+                            _selectedPhoto = null;
+                            _selectedPhotoBytes = null;
+                          }),
+                  icon: const Icon(Icons.delete_outline_rounded),
                   label: const Text('Remove photo'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
+                ),
+              ),
+            ],
+            if (_submitError != null) ...[
+              const SizedBox(height: 18),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.error_outline, color: colors.onErrorContainer),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _submitError!,
+                        style: TextStyle(color: colors.onErrorContainer),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: FilledButton.icon(
+                onPressed: (_submitting || _locating) ? null : _submit,
+                icon: _submitting
+                    ? const SizedBox(
+                        width: 19,
+                        height: 19,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded),
+                label: Text(
+                  _submitting ? 'Submitting report...' : 'Submit hazard report',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            if (!AuthService.isLoggedIn) ...[
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  'Log in to submit a hazard report.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ),
             ],
-
-            if (_submitError != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade900.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _submitError!,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 13),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: (_submitting || _locating) ? null : _submit,
-                icon: _submitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.warning_amber_rounded),
-                label: Text(
-                    _submitting ? 'Submitting...' : 'Submit Hazard Report'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orangeAccent,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-              ),
-            ),
-
-            if (!AuthService.isLoggedIn) ...[
-              const SizedBox(height: 10),
-              const Center(
-                child: Text(
-                  'You must be logged in to submit a report.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ),
-            ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _locationModeButton({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onPressed,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 17),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        foregroundColor: selected ? colors.primary : colors.onSurfaceVariant,
+        backgroundColor:
+            selected ? colors.primary.withValues(alpha: 0.09) : colors.surface,
+        side: BorderSide(
+          color: selected ? colors.primary : colors.outlineVariant,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     );

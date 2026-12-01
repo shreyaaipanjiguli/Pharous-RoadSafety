@@ -113,10 +113,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final visibleReports = _nearbyOnly && _position != null
-        ? _reports
-            .where((report) => (_distanceKm(report) ?? 999) <= 25)
-            .toList()
+        ? _reports.where((r) => (_distanceKm(r) ?? 999) <= 25).toList()
         : _reports;
 
     return Scaffold(
@@ -124,22 +124,57 @@ class _CommunityScreenState extends State<CommunityScreen> {
       body: RefreshIndicator(
         onRefresh: _loadReports,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
           children: [
-            const Text(
-              'Community Reports',
-              style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+            Container(
+              padding: const EdgeInsets.all(21),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.tertiary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(23),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.groups_rounded,
+                      color: Colors.white, size: 30),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Roads are safer\nwhen we share.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 25,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Community-verified road updates from Pharos users.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Road hazards reported by the Pharos community.',
-              style: TextStyle(color: Colors.white60),
-            ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
+            Text('Explore reports',
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
             SegmentedButton<bool>(
               segments: const [
-                ButtonSegment(value: false, label: Text('All Reports')),
-                ButtonSegment(value: true, label: Text('Nearby 25 km')),
+                ButtonSegment(
+                    value: false, icon: Icon(Icons.public), label: Text('All')),
+                ButtonSegment(
+                    value: true,
+                    icon: Icon(Icons.near_me),
+                    label: Text('Nearby 25 km')),
               ],
               selected: {_nearbyOnly},
               onSelectionChanged: (selection) {
@@ -151,8 +186,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
             DropdownButtonFormField<String>(
               initialValue: _filter,
               decoration: const InputDecoration(
-                labelText: 'Filter hazard type',
-                border: OutlineInputBorder(),
+                labelText: 'Filter by hazard',
+                prefixIcon: Icon(Icons.filter_list_rounded),
               ),
               items: const [
                 DropdownMenuItem(value: 'all', child: Text('All types')),
@@ -168,21 +203,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 _loadReports();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             if (_loading)
               const Padding(
-                padding: EdgeInsets.all(32),
+                padding: EdgeInsets.all(36),
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (_error != null)
-              _message(
-                Icons.error_outline,
-                _error!,
-                action: TextButton(
-                  onPressed: _loadReports,
-                  child: const Text('Retry'),
-                ),
-              )
+              _message(Icons.cloud_off_outlined, _error!,
+                  action: FilledButton.icon(
+                    onPressed: _loadReports,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Try again'),
+                  ))
             else if (visibleReports.isEmpty)
               _message(
                 Icons.verified_user_outlined,
@@ -191,14 +224,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     : 'No active community reports found.',
               )
             else ...[
-              Text(
-                '${visibleReports.length} active report(s)',
-                style: const TextStyle(
-                  color: Colors.cyanAccent,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Active reports',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Chip(
+                    avatar:
+                        Icon(Icons.sensors, size: 16, color: colors.primary),
+                    label: Text('${visibleReports.length}'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               ...visibleReports.map(_reportCard),
             ],
           ],
@@ -212,7 +254,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 42, color: Colors.white54),
+          Icon(icon,
+              size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           if (action != null) action,
@@ -266,7 +309,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final distance = _distanceKm(report);
 
     return Card(
-      color: const Color(0xFF1E293B),
+      color: Theme.of(context).colorScheme.surface,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
@@ -302,7 +345,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               report.description?.isNotEmpty == true
                   ? report.description!
                   : 'No additional description provided.',
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             ReportPhoto(reportId: report.id, photoUrl: report.photoUrl),
@@ -316,7 +360,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   child: Text(
                     '${report.latitude.toStringAsFixed(4)}, '
                     '${report.longitude.toStringAsFixed(4)}',
-                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12),
                   ),
                 ),
                 if (distance != null)
@@ -371,7 +417,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 8),
             Text(
               'Reported ${report.createdAt.toLocal()}',
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 11),
             ),
           ],
         ),

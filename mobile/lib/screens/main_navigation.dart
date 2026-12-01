@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../services/notification_api_service.dart';
+import '../theme/pharos_theme.dart';
 import 'home_screen.dart';
 import 'route_planner_screen.dart';
 import 'live_map_screen.dart';
@@ -35,42 +36,42 @@ class _MainNavigationState extends State<MainNavigation> {
         index: _currentIndex,
         children: _driverScreens,
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        backgroundColor: const Color(0xFF1E293B),
-        selectedItemColor: Colors.cyanAccent,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        height: 72,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        indicatorColor:
+            Theme.of(context).colorScheme.secondary.withValues(alpha: 0.16),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: const [
+          NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.alt_route),
-            activeIcon: Icon(Icons.alt_route),
+          NavigationDestination(
+            icon: Icon(Icons.alt_route_rounded),
             label: 'Route',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.map_outlined),
-            activeIcon: Icon(Icons.map),
+            selectedIcon: Icon(Icons.map_rounded),
             label: 'Map',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.local_hospital_outlined),
-            activeIcon: Icon(Icons.local_hospital),
+            selectedIcon: Icon(Icons.local_hospital_rounded),
             label: 'Safe',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.warning_amber_rounded),
-            activeIcon: Icon(Icons.warning),
+            selectedIcon: Icon(Icons.warning_rounded),
             label: 'Report',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.groups_outlined),
-            activeIcon: Icon(Icons.groups),
+            selectedIcon: Icon(Icons.groups_rounded),
             label: 'Community',
           ),
         ],
@@ -83,7 +84,7 @@ class PharosAppBar extends StatefulWidget implements PreferredSizeWidget {
   const PharosAppBar({super.key});
 
   @override
-  Size get preferredSize => const Size.fromHeight(60);
+  Size get preferredSize => Size.fromHeight(60);
 
   @override
   State<PharosAppBar> createState() => _PharosAppBarState();
@@ -102,29 +103,31 @@ class _PharosAppBarState extends State<PharosAppBar> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF162032),
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text(
+          title: Text(
             'Pharos Profile',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
-          content: const Text(
+          content: Text(
             'You are logged in to your Pharos account.',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text(
+              child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0055FF),
+                backgroundColor: Theme.of(context).colorScheme.primary,
               ),
               onPressed: () async {
                 try {
@@ -135,7 +138,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                   Navigator.pop(dialogContext);
 
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('You have been logged out.'),
                     ),
                   );
@@ -147,9 +150,10 @@ class _PharosAppBarState extends State<PharosAppBar> {
                   );
                 }
               },
-              child: const Text(
+              child: Text(
                 'Logout',
-                style: TextStyle(color: Colors.white),
+                style:
+                    TextStyle(color: Theme.of(context).colorScheme.onSurface),
               ),
             ),
           ],
@@ -162,19 +166,20 @@ class _PharosAppBarState extends State<PharosAppBar> {
     if (!AuthService.isLoggedIn) {
       showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF162032),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         builder: (sheetContext) => Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: ValueListenableBuilder<bool>(
             valueListenable: AuthService.authState,
             builder: (context, loggedIn, child) {
               if (loggedIn) {
-                return const SizedBox(
+                return SizedBox(
                   height: 120,
                   child: Center(
                     child: Text(
                       'Please reopen notifications.',
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ),
                 );
@@ -183,23 +188,24 @@ class _PharosAppBarState extends State<PharosAppBar> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notifications_off_outlined,
                     size: 48,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  SizedBox(height: 12),
+                  Text(
                     'Login to access your notifications.',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
                       Navigator.pop(sheetContext);
                       _showAuthDialog();
                     },
-                    child: const Text('Login Now'),
+                    child: Text('Login Now'),
                   ),
                 ],
               );
@@ -216,8 +222,8 @@ class _PharosAppBarState extends State<PharosAppBar> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF162032),
-      shape: const RoundedRectangleBorder(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
@@ -231,49 +237,52 @@ class _PharosAppBarState extends State<PharosAppBar> {
 
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 20),
                 child: SizedBox(
                   height: MediaQuery.of(context).size.height * 0.65,
                   child: Column(
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Notifications',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.refresh,
-                              color: Colors.cyanAccent,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             onPressed: refreshNotifications,
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close,
-                              color: Colors.grey,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                             onPressed: () => Navigator.pop(sheetContext),
                           ),
                         ],
                       ),
-                      const Divider(color: Colors.white12),
+                      Divider(
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       Expanded(
                         child: FutureBuilder<Map<String, dynamic>>(
                           future: notificationsFuture,
                           builder: (context, snapshot) {
                             if (snapshot.connectionState ==
                                 ConnectionState.waiting) {
-                              return const Center(
+                              return Center(
                                 child: CircularProgressIndicator(
-                                  color: Colors.cyanAccent,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               );
                             }
@@ -283,23 +292,25 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.error_outline,
                                       color: Colors.redAccent,
                                       size: 40,
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     Text(
                                       snapshot.error.toString(),
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: Colors.white70,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     TextButton(
                                       onPressed: refreshNotifications,
-                                      child: const Text('Retry'),
+                                      child: Text('Retry'),
                                     ),
                                   ],
                                 ),
@@ -318,12 +329,14 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                   children: [
                                     Text(
                                       '$unreadCount unread',
-                                      style: const TextStyle(
-                                        color: Colors.cyanAccent,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    const Spacer(),
+                                    Spacer(),
                                     if (unreadCount > 0)
                                       TextButton(
                                         onPressed: () async {
@@ -343,27 +356,31 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                             );
                                           }
                                         },
-                                        child: const Text('Mark all as read'),
+                                        child: Text('Mark all as read'),
                                       ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: 8),
                                 Expanded(
                                   child: items.isEmpty
-                                      ? const Center(
+                                      ? Center(
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Icon(
                                                 Icons.notifications_none,
                                                 size: 52,
-                                                color: Colors.grey,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
                                               ),
                                               SizedBox(height: 12),
                                               Text(
                                                 'No notifications yet.',
                                                 style: TextStyle(
-                                                  color: Colors.white,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface,
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -372,7 +389,9 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               Text(
                                                 'Safety alerts will appear here.',
                                                 style: TextStyle(
-                                                  color: Colors.grey,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
                                                 ),
                                               ),
                                             ],
@@ -381,8 +400,10 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                       : ListView.separated(
                                           itemCount: items.length,
                                           separatorBuilder: (context, index) =>
-                                              const Divider(
-                                            color: Colors.white12,
+                                              Divider(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .outlineVariant,
                                             height: 1,
                                           ),
                                           itemBuilder: (context, index) {
@@ -400,7 +421,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
 
                                             return ListTile(
                                               contentPadding:
-                                                  const EdgeInsets.symmetric(
+                                                  EdgeInsets.symmetric(
                                                 horizontal: 4,
                                                 vertical: 6,
                                               ),
@@ -413,13 +434,19 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                         ? Icons.trending_up
                                                         : Icons.notifications,
                                                 color: isRead
-                                                    ? Colors.grey
-                                                    : Colors.cyanAccent,
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .primary,
                                               ),
                                               title: Text(
                                                 item['title']?.toString() ?? '',
                                                 style: TextStyle(
-                                                  color: Colors.white,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface,
                                                   fontWeight: isRead
                                                       ? FontWeight.normal
                                                       : FontWeight.bold,
@@ -429,22 +456,26 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  const SizedBox(height: 4),
+                                                  SizedBox(height: 4),
                                                   Text(
                                                     item['body']?.toString() ??
                                                         '',
-                                                    style: const TextStyle(
-                                                      color: Colors.white70,
+                                                    style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
                                                     ),
                                                   ),
                                                   if (createdAt != null) ...[
-                                                    const SizedBox(height: 5),
+                                                    SizedBox(height: 5),
                                                     Text(
                                                       createdAt
                                                           .toString()
                                                           .substring(0, 16),
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
+                                                      style: TextStyle(
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .onSurfaceVariant,
                                                         fontSize: 11,
                                                       ),
                                                     ),
@@ -452,17 +483,20 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                 ],
                                               ),
                                               trailing: isRead
-                                                  ? const Icon(
+                                                  ? Icon(
                                                       Icons.done,
-                                                      color: Colors.grey,
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
                                                     )
                                                   : IconButton(
                                                       tooltip: 'Mark as read',
-                                                      icon: const Icon(
+                                                      icon: Icon(
                                                         Icons
                                                             .mark_email_read_outlined,
-                                                        color:
-                                                            Colors.cyanAccent,
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .primary,
                                                       ),
                                                       onPressed: () async {
                                                         try {
@@ -508,38 +542,39 @@ class _PharosAppBarState extends State<PharosAppBar> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      foregroundColor: colors.onSurface,
       elevation: 0,
       title: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: Colors.cyan.withValues(alpha: 0.2),
+              color: colors.secondary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.shield,
-              color: Colors.cyanAccent,
-              size: 20,
-            ),
+            child: Icon(Icons.shield, color: colors.secondary, size: 20),
           ),
-          const SizedBox(width: 10),
-          const Column(
+          SizedBox(width: 10),
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Pharos',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: colors.onSurface,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
                 'Safer Roads, Brighter Tomorrows.',
-                style: TextStyle(color: Colors.grey, fontSize: 10),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
               ),
             ],
           ),
@@ -547,14 +582,20 @@ class _PharosAppBarState extends State<PharosAppBar> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(
-            Icons.notifications_outlined,
-            color: Colors.white70,
+          tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+          onPressed: PharosTheme.toggleMode,
+          icon: Icon(
+            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            color: colors.onSurfaceVariant,
           ),
+        ),
+        IconButton(
+          tooltip: 'Notifications',
+          icon: Icon(Icons.notifications_outlined, color: colors.onSurface),
           onPressed: _showNotificationsModal,
         ),
         Padding(
-          padding: const EdgeInsets.only(right: 12),
+          padding: EdgeInsets.only(right: 12),
           child: ValueListenableBuilder<bool>(
             valueListenable: AuthService.authState,
             builder: (context, loggedIn, child) {
@@ -562,12 +603,10 @@ class _PharosAppBarState extends State<PharosAppBar> {
                 onTap: loggedIn ? _showProfileDialog : _showAuthDialog,
                 child: CircleAvatar(
                   radius: 16,
-                  backgroundColor: loggedIn
-                      ? Colors.green.withValues(alpha: 0.3)
-                      : Colors.cyan.withValues(alpha: 0.3),
+                  backgroundColor: colors.secondary.withValues(alpha: 0.16),
                   child: Icon(
                     loggedIn ? Icons.person : Icons.person_outline,
-                    color: loggedIn ? Colors.greenAccent : Colors.cyanAccent,
+                    color: colors.secondary,
                     size: 20,
                   ),
                 ),
@@ -683,9 +722,10 @@ class _AuthDialogState extends State<_AuthDialog> {
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Colors.grey),
+      hintStyle:
+          TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       filled: true,
-      fillColor: const Color(0xFF0F172A),
+      fillColor: Theme.of(context).scaffoldBackgroundColor,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,
@@ -696,18 +736,19 @@ class _AuthDialogState extends State<_AuthDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF162032),
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       title: Row(
         children: [
-          const Icon(Icons.lock_outline, color: Colors.cyanAccent),
-          const SizedBox(width: 10),
+          Icon(Icons.lock_outline,
+              color: Theme.of(context).colorScheme.primary),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               _isRegistering ? 'Create Account' : 'Sign In to Pharos',
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
         ],
@@ -722,23 +763,25 @@ class _AuthDialogState extends State<_AuthDialog> {
                 _isRegistering
                     ? 'Create your Pharos account.'
                     : 'Sign in to access your Pharos account.',
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 13),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               if (_isRegistering) ...[
                 TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
                   decoration: _inputDecoration('Full Name'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
               ],
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: _inputDecoration('Email Address'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               TextField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -748,7 +791,7 @@ class _AuthDialogState extends State<_AuthDialog> {
                       _obscurePassword
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      color: Colors.grey,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     onPressed: () {
                       setState(() {
@@ -759,12 +802,13 @@ class _AuthDialogState extends State<_AuthDialog> {
                 ),
               ),
               if (_isRegistering) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _preferredLanguage,
-                  dropdownColor: const Color(0xFF162032),
+                  dropdownColor: Theme.of(context).colorScheme.surface,
                   decoration: _inputDecoration('Preferred Language'),
-                  style: const TextStyle(color: Colors.white),
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   items: const [
                     DropdownMenuItem(
                       value: 'en',
@@ -787,20 +831,20 @@ class _AuthDialogState extends State<_AuthDialog> {
                 ),
               ],
               if (_errorMessage != null) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   _errorMessage!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.redAccent,
                     fontSize: 12,
                   ),
                 ),
               ],
               if (_successMessage != null) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   _successMessage!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.greenAccent,
                     fontSize: 12,
                   ),
@@ -824,33 +868,35 @@ class _AuthDialogState extends State<_AuthDialog> {
                 },
           child: Text(
             _isRegistering ? 'Already have an account? Login' : 'Register',
-            style: const TextStyle(color: Colors.cyanAccent),
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ),
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.pop(context),
-          child: const Text(
+          child: Text(
             'Cancel',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0055FF),
+            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
           onPressed: _isLoading ? null : _submit,
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   height: 18,
                   width: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 )
               : Text(
                   _isRegistering ? 'Register' : 'Login',
-                  style: const TextStyle(color: Colors.white),
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 ),
         ),
       ],
