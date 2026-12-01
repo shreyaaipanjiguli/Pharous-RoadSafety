@@ -2,7 +2,7 @@ HAZARD_LABELS = {
     "en": {
         "landslide": "Landslide",
         "falling_rock": "Falling rock",
-        "blockage": "Road blockage",
+        "blockage": "Road Blockage",
     },
     "hi": {
         "landslide": "भूस्खलन",
