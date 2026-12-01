@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../core/localization/language_selector.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../services/notification_api_service.dart';
 import 'home_screen.dart';
 import 'route_planner_screen.dart';
@@ -30,6 +32,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
@@ -42,36 +46,36 @@ class _MainNavigationState extends State<MainNavigation> {
         selectedItemColor: Colors.cyanAccent,
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            activeIcon: const Icon(Icons.home),
+            label: l10n.home,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.alt_route),
-            activeIcon: Icon(Icons.alt_route),
-            label: 'Route',
+            icon: const Icon(Icons.alt_route),
+            activeIcon: const Icon(Icons.alt_route),
+            label: l10n.route,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.map_outlined),
-            activeIcon: Icon(Icons.map),
-            label: 'Map',
+            icon: const Icon(Icons.map_outlined),
+            activeIcon: const Icon(Icons.map),
+            label: l10n.map,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.local_hospital_outlined),
-            activeIcon: Icon(Icons.local_hospital),
-            label: 'Safe',
+            icon: const Icon(Icons.local_hospital_outlined),
+            activeIcon: const Icon(Icons.local_hospital),
+            label: l10n.safe,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.warning_amber_rounded),
-            activeIcon: Icon(Icons.warning),
-            label: 'Report',
+            icon: const Icon(Icons.warning_amber_rounded),
+            activeIcon: const Icon(Icons.warning),
+            label: l10n.report,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.groups_outlined),
-            activeIcon: Icon(Icons.groups),
-            label: 'Community',
+            icon: const Icon(Icons.groups_outlined),
+            activeIcon: const Icon(Icons.groups),
+            label: l10n.community,
           ),
         ],
       ),
@@ -110,9 +114,21 @@ class _PharosAppBarState extends State<PharosAppBar> {
             'Pharos Profile',
             style: TextStyle(color: Colors.white),
           ),
-          content: const Text(
-            'You are logged in to your Pharos account.',
-            style: TextStyle(color: Colors.grey),
+          content: const Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'You are logged in to your Pharos account.',
+                style: TextStyle(color: Colors.grey),
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Language',
+                style: TextStyle(color: Colors.white70),
+              ),
+              LanguageSelector(),
+            ],
           ),
           actions: [
             TextButton(
@@ -526,11 +542,11 @@ class _PharosAppBarState extends State<PharosAppBar> {
             ),
           ),
           const SizedBox(width: 10),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Pharos',
+                AppLocalizations.of(context)!.appName,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -538,7 +554,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                 ),
               ),
               Text(
-                'Safer Roads, Brighter Tomorrows.',
+                AppLocalizations.of(context)!.appTagline,
                 style: TextStyle(color: Colors.grey, fontSize: 10),
               ),
             ],

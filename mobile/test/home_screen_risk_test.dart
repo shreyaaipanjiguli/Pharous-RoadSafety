@@ -1,5 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:road_safe/l10n/generated/app_localizations.dart';
 import 'package:road_safe/screens/home_screen.dart';
 import 'package:road_safe/services/risk_api_service.dart';
 
@@ -12,10 +13,17 @@ void main() {
     RiskApiService.latestRisk.value = null;
   });
 
-  testWidgets('does not invent a score before assessment', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
+  Widget buildTestApp() {
+    return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      home: const HomeScreen(),
     );
+  }
+
+  testWidgets('does not invent a score before assessment', (tester) async {
+    await tester.pumpWidget(buildTestApp());
 
     expect(find.text('Risk assessment not started'), findsOneWidget);
     expect(find.text('32'), findsNothing);
@@ -23,7 +31,9 @@ void main() {
     expect(find.text('Accidents'), findsNothing);
   });
 
-  testWidgets('shows partial score without a risk level for incomplete assessment', (tester) async {
+  testWidgets(
+      'shows partial score without a risk level for incomplete assessment',
+      (tester) async {
     RiskApiService.latestRisk.value = {
       'risk_assessment': 'incomplete',
       'risk_score': 32,
@@ -32,12 +42,10 @@ void main() {
       'reasons': [],
     };
 
-    await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
-    );
+    await tester.pumpWidget(buildTestApp());
 
     expect(find.text('32'), findsOneWidget);
-    expect(find.text('PARTIAL RISK SCORE'), findsOneWidget);
+    expect(find.text('Partial risk score'), findsOneWidget);
     expect(find.text('PARTIAL SCORE - NO RISK LEVEL'), findsOneWidget);
     expect(find.text('LOW RISK'), findsNothing);
     expect(find.text('Risk score unavailable'), findsNothing);
@@ -54,18 +62,17 @@ void main() {
       'reasons': [],
     };
 
-    await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
-    );
+    await tester.pumpWidget(buildTestApp());
 
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('PARTIAL RISK SCORE'), findsOneWidget);
+    expect(find.text('Partial risk score'), findsOneWidget);
     expect(find.text('PARTIAL SCORE - NO RISK LEVEL'), findsOneWidget);
     expect(find.text('Assessment incomplete'), findsOneWidget);
     expect(find.text('LOW RISK'), findsNothing);
   });
 
-  testWidgets('shows score when complete assessment has no risk level', (tester) async {
+  testWidgets('shows score when complete assessment has no risk level',
+      (tester) async {
     RiskApiService.latestRisk.value = {
       'risk_assessment': 'complete',
       'risk_score': 24.0,
@@ -74,9 +81,7 @@ void main() {
       'reasons': [],
     };
 
-    await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
-    );
+    await tester.pumpWidget(buildTestApp());
 
     expect(find.text('24'), findsOneWidget);
     expect(find.text('RISK LEVEL UNAVAILABLE'), findsOneWidget);
@@ -93,9 +98,7 @@ void main() {
       'reasons': ['Low slope risk'],
     };
 
-    await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
-    );
+    await tester.pumpWidget(buildTestApp());
 
     expect(find.text('24'), findsOneWidget);
     expect(find.text('LOW RISK'), findsOneWidget);
@@ -103,5 +106,3 @@ void main() {
     expect(find.text('• Low slope risk'), findsOneWidget);
   });
 }
-
-

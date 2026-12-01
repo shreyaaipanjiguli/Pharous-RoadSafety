@@ -1,4 +1,4 @@
-﻿from urllib.parse import urlsplit
+from urllib.parse import urlsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict

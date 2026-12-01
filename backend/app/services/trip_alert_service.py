@@ -110,16 +110,10 @@ def check_trip_hazards(
             )
         )
 
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-
     report_query = select(Report).where(
         Report.status == "active",
         Report.type.in_(ALERTABLE_TYPES),
         Report.severity >= 2,
-        or_(
-            Report.expires_at.is_(None),
-            Report.expires_at > now,
-        ),
         Report.geom.is_not(None),
         or_(*hazard_conditions),
     )

@@ -130,7 +130,7 @@ def test_nearby_active_report_is_detected(db_session):
     assert result["risk_flags"]["recent_hazard_report"] is True
 
 
-def test_expired_report_is_ignored(db_session):
+def test_expired_active_report_still_affects_risk(db_session):
     add_report(
         db_session,
         75.005,
@@ -140,7 +140,7 @@ def test_expired_report_is_ignored(db_session):
 
     result = assess(db_session)
 
-    assert result["risk_flags"]["recent_hazard_report"] is False
+    assert result["risk_flags"]["recent_hazard_report"] is True
 
 
 def test_distant_active_report_is_ignored(db_session):

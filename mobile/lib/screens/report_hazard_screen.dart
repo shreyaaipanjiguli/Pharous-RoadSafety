@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
 import '../services/geocoding_service.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'main_navigation.dart';
 
 class ReportHazardScreen extends StatefulWidget {
@@ -23,16 +24,16 @@ class ReportHazardScreen extends StatefulWidget {
 }
 
 class _ReportHazardScreenState extends State<ReportHazardScreen> {
-  static const List<Map<String, String>> _hazardSuggestions = [
-    {'value': 'landslide', 'label': 'Landslide'},
-    {'value': 'falling_rock', 'label': 'Falling Rock'},
-    {'value': 'blockage', 'label': 'Road Blockage'},
-    {'value': 'flooding', 'label': 'Flooding'},
-    {'value': 'fallen_tree', 'label': 'Fallen Tree'},
-    {'value': 'road_cracks', 'label': 'Road Cracks'},
-    {'value': 'waterlogging', 'label': 'Waterlogging'},
-    {'value': 'damaged_road', 'label': 'Damaged Road'},
-    {'value': 'other', 'label': 'Other'},
+  List<Map<String, String>> _hazardSuggestions(AppLocalizations l10n) => [
+    {'value': 'landslide', 'label': l10n.landslideHazard},
+    {'value': 'falling_rock', 'label': l10n.fallingRockHazard},
+    {'value': 'blockage', 'label': l10n.roadBlockageHazard},
+    {'value': 'flooding', 'label': l10n.floodingHazard},
+    {'value': 'fallen_tree', 'label': l10n.fallenTreeHazard},
+    {'value': 'road_cracks', 'label': l10n.roadCracksHazard},
+    {'value': 'waterlogging', 'label': l10n.waterloggingHazard},
+    {'value': 'damaged_road', 'label': l10n.damagedRoadHazard},
+    {'value': 'other', 'label': l10n.otherHazard},
   ];
 
   final _descController = TextEditingController();
@@ -77,6 +78,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
   Future<void> _fetchLocation() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _locating = true;
       _locationError = null;
@@ -85,7 +87,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        throw Exception('Location service is disabled.');
+        throw Exception(l10n.locationServiceDisabled);
       }
 
       LocationPermission perm = await Geolocator.checkPermission();
@@ -94,7 +96,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        throw Exception('Location permission denied.');
+        throw Exception(l10n.locationPermissionDenied);
       }
 
       final position = await Geolocator.getCurrentPosition(
@@ -140,6 +142,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
 
   void _searchManualAddress(String query) {
+    final l10n = AppLocalizations.of(context);
     _addressSearchTimer?.cancel();
     final requestId = ++_addressSearchRequestId;
 
@@ -168,14 +171,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
           _manualSuggestions = results;
           _searchingAddress = false;
           if (results.isEmpty) {
-            _addressSearchError = 'No matching addresses found.';
+            _addressSearchError = l10n.noMatchingAddresses;
           }
         });
       } catch (_) {
         if (!mounted || requestId != _addressSearchRequestId) return;
         setState(() {
           _searchingAddress = false;
-          _addressSearchError = 'Address search failed. Please try again.';
+          _addressSearchError = l10n.addressSearchFailed;
         });
       }
     });
@@ -196,9 +199,9 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
 
-  String get _normalizedHazardType {
+  String _normalizedHazardType(AppLocalizations l10n) {
     final entered = _hazardTypeController.text.trim();
-    for (final item in _hazardSuggestions) {
+    for (final item in _hazardSuggestions(l10n)) {
       if (entered.toLowerCase() == item['label']!.toLowerCase() ||
           entered.toLowerCase() == item['value']!.toLowerCase()) {
         return item['value']!;
@@ -208,6 +211,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
+    final l10n = AppLocalizations.of(context);
     try {
       final photo = await _imagePicker.pickImage(
         source: source,
@@ -230,14 +234,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       if (jpegBytes == null || jpegBytes.isEmpty) {
         setState(() {
-          _submitError = 'Could not convert the selected photo to JPEG.';
+          _submitError = l10n.photoConversionFailed;
         });
         return;
       }
 
       if (jpegBytes.length > 5 * 1024 * 1024) {
         setState(() {
-          _submitError = 'Photo is larger than 5 MB after conversion. Choose a smaller image.';
+          _submitError = l10n.photoTooLarge;
         });
         return;
       }
@@ -250,14 +254,15 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submitError = 'Could not prepare photo: $e';
+        _submitError = '${l10n.photoPrepareFailed}: $e';
       });
     }
   }
   Future<String?> _uploadReportPhoto(int reportId) async {
+    final l10n = AppLocalizations.of(context);
     final photo = _selectedPhoto;
     if (photo == null) {
-      return 'Choose a photo to retry the upload.';
+      return l10n.choosePhotoRetry;
     }
 
     try {
@@ -273,7 +278,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       final jpegBytes = _selectedPhotoBytes;
       if (jpegBytes == null || jpegBytes.isEmpty) {
-        return 'Photo conversion is missing. Please select the photo again.';
+        return l10n.photoConversionMissing;
       }
 
       request.files.add(
@@ -294,7 +299,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
       if (response.statusCode == 401) {
         await AuthService.handleUnauthorized();
-        return 'Session expired. Log in again, then retry the photo upload.';
+        return l10n.photoSessionExpired;
       }
 
       String detail = 'HTTP ${response.statusCode}';
@@ -305,13 +310,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
         }
       } catch (_) {}
 
-      return 'Photo upload failed: $detail';
+      return '${l10n.photoUploadFailed}: $detail';
     } catch (e) {
-      return 'Photo upload failed. Check your connection and retry. ($e)';
+      return '${l10n.photoUploadConnectionFailed} ($e)';
     }
   }
 
   void _finishSuccessfulSubmission() {
+    final l10n = AppLocalizations.of(context);
     _descController.clear();
     _hazardTypeController.clear();
 
@@ -325,28 +331,29 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Hazard report submitted successfully.'),
+      SnackBar(
+        content: Text(l10n.hazardReportedSuccessfully),
         backgroundColor: Colors.green,
       ),
     );
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!AuthService.isLoggedIn) {
-      setState(() => _submitError = 'Please log in to submit a hazard report.');
+      setState(() => _submitError = l10n.loginToSubmitHazard);
       return;
     }
 
     if (_submitting) return;
 
-    final hazardType = _normalizedHazardType;
+    final hazardType = _normalizedHazardType(l10n);
     if (hazardType.isEmpty) {
-      setState(() => _submitError = 'Please enter a hazard type.');
+      setState(() => _submitError = l10n.enterHazardType);
       return;
     }
     if (hazardType.length > 50) {
-      setState(() => _submitError = 'Hazard type must be 50 characters or fewer.');
+      setState(() => _submitError = l10n.hazardTypeTooLong);
       return;
     }
 
@@ -361,7 +368,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       if (_selectedPhoto == null) {
         setState(() {
           _submitError =
-              'The report is already saved. Select a photo to retry its upload.';
+              '${l10n.reportSavedSelectPhoto}';
           _submitting = false;
         });
         return;
@@ -388,8 +395,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       final place = _manualPlace;
       if (place == null) {
         setState(() {
-          _submitError =
-              'Please search and select an address from the suggestions.';
+          _submitError = l10n.selectAddressSuggestion;
           _submitting = false;
         });
         return;
@@ -400,8 +406,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
       final pos = _currentPosition;
       if (pos == null) {
         setState(() {
-          _submitError =
-              'GPS location is unavailable. Use manual location instead.';
+          _submitError = l10n.gpsUnavailableManual;
           _submitting = false;
         });
         return;
@@ -443,8 +448,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
           if (error != null) {
             setState(() {
               _submitError =
-                  'Report #$reportId was saved, but its photo was not uploaded. '
-                  '$error Tap Submit to retry without creating another report.';
+                  '${l10n.reportSavedPhotoFailed} #$reportId $error';
               _submitting = false;
             });
             return;
@@ -456,16 +460,16 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
         await AuthService.handleUnauthorized();
         if (!mounted) return;
         setState(() {
-          _submitError = 'Session expired. Please log in again.';
+          _submitError = l10n.sessionExpiredLoginAgain;
           _submitting = false;
         });
       } else if (response.statusCode == 429) {
         setState(() {
-          _submitError = 'Report limit reached. Try again later.';
+          _submitError = l10n.reportLimitReached;
           _submitting = false;
         });
       } else {
-        String detail = 'Failed to submit report (HTTP ${response.statusCode}).';
+        String detail = l10n.failedSubmitReport(response.statusCode);
         try {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
           detail = (body['detail'] as String?) ?? detail;
@@ -479,7 +483,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submitError = e.toString().replaceFirst('Exception: ', '');
+        _submitError = '${l10n.networkErrorTryAgain} ($e)';
         _submitting = false;
       });
     }
@@ -514,6 +518,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: const PharosAppBar(),
       body: SingleChildScrollView(
@@ -521,8 +526,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Report Road Hazard',
+            Text(
+              l10n.reportRoadHazard,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -530,8 +535,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Report a hazard using GPS or manually entered coordinates.',
+            Text(
+              l10n.reportHazardDescription,
               style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
             const SizedBox(height: 20),
@@ -564,8 +569,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _locating
-                        ? const Text(
-                            'Obtaining GPS location...',
+                        ? Text(
+                            l10n.obtainingGpsLocation,
                             style:
                                 TextStyle(color: Colors.orange, fontSize: 12),
                           )
@@ -573,13 +578,13 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                             ? Text(
                                 _currentAddress ??
                                     (_resolvingAddress
-                                        ? 'GPS acquired - finding address...'
-                                        : 'Address unavailable - GPS coordinates retained'),
+                                        ? l10n.gpsAcquiredFindingAddress
+                                        : l10n.addressUnavailableGpsRetained),
                                 style: const TextStyle(
                                     color: Colors.greenAccent, fontSize: 12),
                               )
                             : Text(
-                                _locationError ?? 'Location unavailable.',
+                                _locationError ?? l10n.locationUnavailable,
                                 style: const TextStyle(
                                     color: Colors.orange, fontSize: 12),
                               ),
@@ -589,7 +594,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       icon: const Icon(Icons.refresh,
                           color: Colors.grey, size: 18),
                       onPressed: _fetchLocation,
-                      tooltip: 'Refresh location',
+                      tooltip: l10n.refreshLocation,
                     ),
                 ],
               ),
@@ -609,7 +614,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       });
                     },
                     icon: const Icon(Icons.gps_fixed, size: 18),
-                    label: const Text('Use GPS'),
+                    label: Text(l10n.useGps),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: !_useManualLocation
                           ? Colors.teal
@@ -638,7 +643,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       });
                     },
                     icon: const Icon(Icons.edit_location_alt, size: 18),
-                    label: const Text('Search address'),
+                    label: Text(l10n.searchAddress),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _useManualLocation
                           ? Colors.teal
@@ -653,8 +658,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
             if (_useManualLocation) ...[
               const SizedBox(height: 14),
-              const Text(
-                'Search hazard address',
+              Text(
+                l10n.searchHazardAddress,
                 style: TextStyle(color: Colors.white70, fontSize: 13,
                     fontWeight: FontWeight.w600),
               ),
@@ -664,7 +669,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 onChanged: _searchManualAddress,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Enter road, area or location...',
+                  hintText: l10n.enterRoadAreaLocation,
                   hintStyle: const TextStyle(color: Colors.white38),
                   prefixIcon: const Icon(Icons.location_on,
                       color: Colors.tealAccent),
@@ -699,10 +704,10 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               ),
               if (_manualPlace != null) ...[
                 const SizedBox(height: 8),
-                const Row(children: [
+                Row(children: [
                   Icon(Icons.check_circle, color: Colors.greenAccent, size: 17),
                   SizedBox(width: 6),
-                  Text('Address selected',
+                  Text(l10n.addressSelected,
                       style: TextStyle(color: Colors.greenAccent, fontSize: 12)),
                 ]),
               ],
@@ -742,8 +747,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 ),
               ],
               const SizedBox(height: 6),
-              const Text(
-                'Type at least 3 characters and select a suggested address.',
+              Text(
+                l10n.typeAtLeast3Characters,
                 style: TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ],
@@ -751,8 +756,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             const SizedBox(height: 20),
 
             // Hazard type
-            const Text(
-              'Hazard Type',
+            Text(
+              l10n.hazardType,
               style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
@@ -765,7 +770,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Enter hazard (e.g. pothole, flooding...)',
+                hintText: l10n.enterHazardHint,
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: const Color(0xFF162032),
@@ -782,15 +787,15 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               },
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Suggestions ? or enter your own hazard type:',
+            Text(
+              l10n.hazardSuggestionsHint,
               style: TextStyle(color: Colors.white54, fontSize: 11),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 4,
-              children: _hazardSuggestions.map((item) {
+              children: _hazardSuggestions(l10n).map((item) {
                 return ActionChip(
                   label: Text(item['label']!),
                   backgroundColor: const Color(0xFF162032),
@@ -813,8 +818,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             const SizedBox(height: 20),
 
             // Severity
-            const Text(
-              'Severity',
+            Text(
+              l10n.severity,
               style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
@@ -824,17 +829,17 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildSeverityChip(1, 'Low', Colors.green),
-                _buildSeverityChip(2, 'Medium', Colors.orange),
-                _buildSeverityChip(3, 'High', Colors.red),
+                _buildSeverityChip(1, l10n.lowSeverity, Colors.green),
+                _buildSeverityChip(2, l10n.mediumSeverity, Colors.orange),
+                _buildSeverityChip(3, l10n.highSeverity, Colors.red),
               ],
             ),
 
             const SizedBox(height: 20),
 
             // Description
-            const Text(
-              'Description (optional)',
+            Text(
+              l10n.descriptionOptional,
               style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
@@ -848,7 +853,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText:
-                    'Describe the hazard (e.g., fallen tree at km 42)...',
+                    l10n.describeHazardHint,
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
                 fillColor: const Color(0xFF162032),
@@ -862,8 +867,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
             const SizedBox(height: 20),
 
-            const Text(
-              'Photo (optional)',
+            Text(
+              l10n.photoOptional,
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 13,
@@ -880,7 +885,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       ? null
                       : () => _pickPhoto(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt),
-                  label: const Text('Take Photo'),
+                  label: Text(l10n.takePhoto),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.tealAccent,
                   ),
@@ -890,7 +895,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       ? null
                       : () => _pickPhoto(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library),
-                  label: const Text('Gallery'),
+                  label: Text(l10n.gallery),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.tealAccent,
                   ),
@@ -906,11 +911,11 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   height: 190,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox(
+                  errorBuilder: (_, __, ___) => SizedBox(
                     height: 80,
                     child: Center(
                       child: Text(
-                        'Could not preview selected photo.',
+                        l10n.couldNotPreviewPhoto,
                         style: TextStyle(color: Colors.orangeAccent),
                       ),
                     ),
@@ -927,7 +932,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                           _selectedPhotoBytes = null;
                         }),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Remove photo'),
+                  label: Text(l10n.removePhoto),
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.redAccent,
                   ),
@@ -965,7 +970,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       )
                     : const Icon(Icons.warning_amber_rounded),
                 label: Text(
-                    _submitting ? 'Submitting...' : 'Submit Hazard Report'),
+                    _submitting ? l10n.submitting : l10n.submitHazardReport),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orangeAccent,
                   foregroundColor: Colors.black,
@@ -978,9 +983,9 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
             if (!AuthService.isLoggedIn) ...[
               const SizedBox(height: 10),
-              const Center(
+              Center(
                 child: Text(
-                  'You must be logged in to submit a report.',
+                  l10n.mustBeLoggedInToSubmit,
                   style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ),
