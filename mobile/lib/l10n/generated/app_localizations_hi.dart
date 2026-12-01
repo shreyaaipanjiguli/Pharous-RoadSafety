@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appName => '?????';
+  String get appName => 'Pharos';
 
   @override
   String get language => 'भाषा';
@@ -733,5 +733,142 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिपोर्ट सहेज ली गई है, लेकिन फ़ोटो अपलोड नहीं हुई। डुप्लिकेट रिपोर्ट बनाए बिना फ़ोटो अपलोड फिर से करें।';
 
   @override
-  String get appTagline => '?? ???? ?? ??? ?? ????????????';
+  String get appTagline => 'हर यात्रा के लिए एक प्रकाशस्तंभ।';
+
+  @override
+  String liveMapTripRestored(Object tripId) {
+    return 'सक्रिय यात्रा #$tripId फिर से शुरू की गई।';
+  }
+
+  @override
+  String liveMapVerifyTripError(Object error) {
+    return 'यात्रा की स्थिति सत्यापित नहीं हो सकी: $error';
+  }
+
+  @override
+  String get liveMapEnableLocation =>
+      'कृपया अपने डिवाइस की लोकेशन सेवा चालू करें।';
+
+  @override
+  String get liveMapLocationPermission => 'लोकेशन की अनुमति नहीं दी गई।';
+
+  @override
+  String liveMapLocationUpdateError(Object error) {
+    return 'लोकेशन अपडेट विफल हुआ: $error';
+  }
+
+  @override
+  String get liveMapAddressUnavailable => 'पता उपलब्ध नहीं';
+
+  @override
+  String liveMapTripStartError(Object error) {
+    return 'यात्रा शुरू नहीं हो सकी: $error';
+  }
+
+  @override
+  String liveMapTripStarted(Object tripId) {
+    return 'यात्रा #$tripId शुरू हो गई।';
+  }
+
+  @override
+  String get liveMapTripEnded => 'यात्रा सफलतापूर्वक समाप्त हो गई।';
+
+  @override
+  String liveMapTripEndError(Object error) {
+    return 'यात्रा समाप्त नहीं हो सकी: $error';
+  }
+
+  @override
+  String liveMapRiskLevel(Object value) {
+    return 'जोखिम स्तर: $value';
+  }
+
+  @override
+  String get liveMapRiskUnavailable => 'जोखिम स्तर: उपलब्ध नहीं (अधूरा आकलन)';
+
+  @override
+  String liveMapAssessmentStatus(Object value) {
+    return 'आकलन की स्थिति: $value';
+  }
+
+  @override
+  String liveMapDataGaps(Object gaps) {
+    return 'डेटा की कमियाँ: $gaps';
+  }
+
+  @override
+  String get liveMapFindingAddress => 'आपका पता खोजा जा रहा है...';
+
+  @override
+  String get liveMapTrackingActive => 'लाइव लोकेशन ट्रैकिंग सक्रिय है';
+
+  @override
+  String get liveMapLocationAvailable => 'लोकेशन उपलब्ध है';
+
+  @override
+  String get liveMapCalculatedRoute => 'गणना किया गया मार्ग';
+
+  @override
+  String get liveMapDistance => 'दूरी';
+
+  @override
+  String get liveMapRouteRisk => 'जोखिम';
+
+  @override
+  String get liveMapStartTrip => 'यात्रा शुरू करें';
+
+  @override
+  String get liveMapEndTrip => 'यात्रा समाप्त करें';
+
+  @override
+  String get liveMapPleaseWait => 'कृपया प्रतीक्षा करें...';
+
+  @override
+  String get liveMapRefreshHazards => 'सामुदायिक खतरों को फिर से लोड करें';
+
+  @override
+  String liveMapHazardsUnavailable(Object error) {
+    return 'खतरे उपलब्ध नहीं हैं: $error';
+  }
+
+  @override
+  String get liveMapCoordinates => 'निर्देशांक';
+
+  @override
+  String get notificationLoginPrompt =>
+      'अपनी सूचनाएँ देखने के लिए लॉग इन करें।';
+
+  @override
+  String get notificationLoginNow => 'अभी लॉग इन करें';
+
+  @override
+  String get notificationReopenHint => 'कृपया सूचनाएँ फिर से खोलें।';
+
+  @override
+  String get notifications => 'सूचनाएँ';
+
+  @override
+  String notificationUnread(int count) {
+    return '$count अपठित';
+  }
+
+  @override
+  String get notificationMarkAllRead => 'सभी को पढ़ा हुआ चिह्नित करें';
+
+  @override
+  String get notificationEmpty => 'अभी कोई सूचना नहीं है।';
+
+  @override
+  String get notificationSafetyAlerts => 'सुरक्षा अलर्ट यहाँ दिखाई देंगे।';
+
+  @override
+  String get notificationMarkRead => 'पढ़ा हुआ चिह्नित करें';
+
+  @override
+  String get notificationUpdateError =>
+      'सूचनाएँ अपडेट नहीं हो सकीं। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get notificationLoadError =>
+      'सूचनाएँ लोड नहीं हो सकीं। कृपया फिर से कोशिश करें।';
 }

@@ -724,4 +724,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTagline => 'A Lighthouse for Every Journey.';
+
+  @override
+  String liveMapTripRestored(Object tripId) {
+    return 'Active trip #$tripId restored.';
+  }
+
+  @override
+  String liveMapVerifyTripError(Object error) {
+    return 'Could not verify trip status: $error';
+  }
+
+  @override
+  String get liveMapEnableLocation =>
+      'Please enable your device location service.';
+
+  @override
+  String get liveMapLocationPermission =>
+      'Location permission was not granted.';
+
+  @override
+  String liveMapLocationUpdateError(Object error) {
+    return 'Location updates failed: $error';
+  }
+
+  @override
+  String get liveMapAddressUnavailable => 'Address unavailable';
+
+  @override
+  String liveMapTripStartError(Object error) {
+    return 'Could not start trip: $error';
+  }
+
+  @override
+  String liveMapTripStarted(Object tripId) {
+    return 'Trip #$tripId started.';
+  }
+
+  @override
+  String get liveMapTripEnded => 'Trip ended successfully.';
+
+  @override
+  String liveMapTripEndError(Object error) {
+    return 'Could not end trip: $error';
+  }
+
+  @override
+  String liveMapRiskLevel(Object value) {
+    return 'Risk level: $value';
+  }
+
+  @override
+  String get liveMapRiskUnavailable =>
+      'Risk level: Unavailable (incomplete assessment)';
+
+  @override
+  String liveMapAssessmentStatus(Object value) {
+    return 'Assessment: $value';
+  }
+
+  @override
+  String liveMapDataGaps(Object gaps) {
+    return 'Data gaps: $gaps';
+  }
+
+  @override
+  String get liveMapFindingAddress => 'Finding your address...';
+
+  @override
+  String get liveMapTrackingActive => 'Live location tracking active';
+
+  @override
+  String get liveMapLocationAvailable => 'Location available';
+
+  @override
+  String get liveMapCalculatedRoute => 'CALCULATED ROUTE';
+
+  @override
+  String get liveMapDistance => 'Distance';
+
+  @override
+  String get liveMapRouteRisk => 'Risk';
+
+  @override
+  String get liveMapStartTrip => 'START TRIP';
+
+  @override
+  String get liveMapEndTrip => 'END TRIP';
+
+  @override
+  String get liveMapPleaseWait => 'PLEASE WAIT...';
+
+  @override
+  String get liveMapRefreshHazards => 'Refresh community hazards';
+
+  @override
+  String liveMapHazardsUnavailable(Object error) {
+    return 'Hazards unavailable: $error';
+  }
+
+  @override
+  String get liveMapCoordinates => 'Coordinates';
+
+  @override
+  String get notificationLoginPrompt => 'Login to access your notifications.';
+
+  @override
+  String get notificationLoginNow => 'Login Now';
+
+  @override
+  String get notificationReopenHint => 'Please reopen notifications.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String notificationUnread(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get notificationMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationEmpty => 'No notifications yet.';
+
+  @override
+  String get notificationSafetyAlerts => 'Safety alerts will appear here.';
+
+  @override
+  String get notificationMarkRead => 'Mark as read';
+
+  @override
+  String get notificationUpdateError =>
+      'Could not update notifications. Please try again.';
+
+  @override
+  String get notificationLoadError =>
+      'Could not load notifications. Please try again.';
 }

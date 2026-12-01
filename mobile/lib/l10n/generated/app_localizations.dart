@@ -1419,6 +1419,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A Lighthouse for Every Journey.'**
   String get appTagline;
+
+  /// No description provided for @liveMapTripRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Active trip #{tripId} restored.'**
+  String liveMapTripRestored(Object tripId);
+
+  /// No description provided for @liveMapVerifyTripError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify trip status: {error}'**
+  String liveMapVerifyTripError(Object error);
+
+  /// No description provided for @liveMapEnableLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enable your device location service.'**
+  String get liveMapEnableLocation;
+
+  /// No description provided for @liveMapLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not granted.'**
+  String get liveMapLocationPermission;
+
+  /// No description provided for @liveMapLocationUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Location updates failed: {error}'**
+  String liveMapLocationUpdateError(Object error);
+
+  /// No description provided for @liveMapAddressUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get liveMapAddressUnavailable;
+
+  /// No description provided for @liveMapTripStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start trip: {error}'**
+  String liveMapTripStartError(Object error);
+
+  /// No description provided for @liveMapTripStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip #{tripId} started.'**
+  String liveMapTripStarted(Object tripId);
+
+  /// No description provided for @liveMapTripEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ended successfully.'**
+  String get liveMapTripEnded;
+
+  /// No description provided for @liveMapTripEndError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not end trip: {error}'**
+  String liveMapTripEndError(Object error);
+
+  /// No description provided for @liveMapRiskLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk level: {value}'**
+  String liveMapRiskLevel(Object value);
+
+  /// No description provided for @liveMapRiskUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk level: Unavailable (incomplete assessment)'**
+  String get liveMapRiskUnavailable;
+
+  /// No description provided for @liveMapAssessmentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessment: {value}'**
+  String liveMapAssessmentStatus(Object value);
+
+  /// No description provided for @liveMapDataGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Data gaps: {gaps}'**
+  String liveMapDataGaps(Object gaps);
+
+  /// No description provided for @liveMapFindingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your address...'**
+  String get liveMapFindingAddress;
+
+  /// No description provided for @liveMapTrackingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location tracking active'**
+  String get liveMapTrackingActive;
+
+  /// No description provided for @liveMapLocationAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location available'**
+  String get liveMapLocationAvailable;
+
+  /// No description provided for @liveMapCalculatedRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'CALCULATED ROUTE'**
+  String get liveMapCalculatedRoute;
+
+  /// No description provided for @liveMapDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get liveMapDistance;
+
+  /// No description provided for @liveMapRouteRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk'**
+  String get liveMapRouteRisk;
+
+  /// No description provided for @liveMapStartTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'START TRIP'**
+  String get liveMapStartTrip;
+
+  /// No description provided for @liveMapEndTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'END TRIP'**
+  String get liveMapEndTrip;
+
+  /// No description provided for @liveMapPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'PLEASE WAIT...'**
+  String get liveMapPleaseWait;
+
+  /// No description provided for @liveMapRefreshHazards.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh community hazards'**
+  String get liveMapRefreshHazards;
+
+  /// No description provided for @liveMapHazardsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Hazards unavailable: {error}'**
+  String liveMapHazardsUnavailable(Object error);
+
+  /// No description provided for @liveMapCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get liveMapCoordinates;
+
+  /// No description provided for @notificationLoginPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Login to access your notifications.'**
+  String get notificationLoginPrompt;
+
+  /// No description provided for @notificationLoginNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Now'**
+  String get notificationLoginNow;
+
+  /// No description provided for @notificationReopenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please reopen notifications.'**
+  String get notificationReopenHint;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notificationUnread(int count);
+
+  /// No description provided for @notificationMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationMarkAllRead;
+
+  /// No description provided for @notificationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get notificationEmpty;
+
+  /// No description provided for @notificationSafetyAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety alerts will appear here.'**
+  String get notificationSafetyAlerts;
+
+  /// No description provided for @notificationMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notificationMarkRead;
+
+  /// No description provided for @notificationUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notifications. Please try again.'**
+  String get notificationUpdateError;
+
+  /// No description provided for @notificationLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications. Please try again.'**
+  String get notificationLoadError;
 }
 
 class _AppLocalizationsDelegate

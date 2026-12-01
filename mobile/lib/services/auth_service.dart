@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import '../core/localization/locale_controller.dart';
 
 class AuthService {
   AuthService._();
@@ -40,7 +41,8 @@ class AuthService {
 
     if (isLoggedIn) {
       try {
-        await getProfile(refresh: true);
+        final profile = await getProfile(refresh: true);
+        await _applyPreferredLanguage(profile);
       } catch (_) {
         // Keep the session if the backend is temporarily unavailable.
       }
@@ -129,6 +131,7 @@ class AuthService {
 
       // A login is not complete until the backend confirms the account profile.
       final profile = await getProfile(refresh: true);
+      await _applyPreferredLanguage(profile);
       final actualRole = profile['role'];
 
       if (actualRole != 'driver' && actualRole != 'admin') {
@@ -207,6 +210,62 @@ class AuthService {
     return Map<String, dynamic>.from(data);
   }
 
+
+  static Future<void> updatePreferredLanguage(String languageCode) async {
+    const supportedLanguages = {'en', 'hi', 'kn'};
+
+    if (!supportedLanguages.contains(languageCode)) {
+      throw ArgumentError('Unsupported language: $languageCode');
+    }
+
+    if (!isLoggedIn) return;
+
+    final profile = await getProfile();
+    final name = profile['name']?.toString().trim() ?? '';
+
+    if (name.isEmpty) {
+      throw Exception('Unable to update language: profile name is missing.');
+    }
+
+    final response = await http
+        .put(
+          Uri.parse('${ApiConfig.baseUrl}/user/profile'),
+          headers: authenticatedHeaders,
+          body: jsonEncode({
+            'name': name,
+            'preferred_language': languageCode,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 401) {
+      await handleUnauthorized();
+      throw Exception('Your session expired. Please log in again.');
+    }
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Unable to update language (${response.statusCode}).',
+      );
+    }
+
+    await getProfile(refresh: true);
+  }
+
+  static Future<void> _applyPreferredLanguage(
+    Map<String, dynamic> profile,
+  ) async {
+    const supportedLanguages = {'en', 'hi', 'kn'};
+
+    final languageCode = profile['preferred_language']?.toString();
+
+    if (languageCode == null ||
+        !supportedLanguages.contains(languageCode)) {
+      return;
+    }
+
+    await LocaleController.setLanguageCode(languageCode);
+  }
   static bool get isAdmin => _profile?['role'] == 'admin';
 
   static Map<String, dynamic>? get cachedProfile =>

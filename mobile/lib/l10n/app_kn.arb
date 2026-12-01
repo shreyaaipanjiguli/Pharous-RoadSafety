@@ -1,6 +1,6 @@
 {
   "@@locale": "kn",
-  "appName": "??????",
+  "appName": "Pharos",
   "language": "ಭಾಷೆ",
   "selectLanguage": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "english": "ಇಂಗ್ಲಿಷ್",
@@ -233,5 +233,49 @@
   "reportSavedSelectPhoto": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
   "selectAddressSuggestion": "ದಯವಿಟ್ಟು ವಿಳಾಸವನ್ನು ಹುಡುಕಿ ಸೂಚಿಸಿದ ವಿಳಾಸಗಳಲ್ಲಿ ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "reportSavedPhotoFailed": "ವರದಿ ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಮತ್ತೊಂದು ವರದಿ ರಚಿಸದೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  "appTagline": "????? ?????????? ???? ???????."
+  "appTagline": "ಪ್ರತಿ ಪ್ರಯಾಣಕ್ಕೂ ಒಂದು ದಾರಿದೀಪ.",
+  "liveMapTripRestored": "ಸಕ್ರಿಯ ಪ್ರಯಾಣ #{tripId} ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ.",
+  "liveMapVerifyTripError": "ಪ್ರಯಾಣದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ: {error}",
+  "liveMapEnableLocation": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಾಧನದ ಸ್ಥಳ ಸೇವೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "liveMapLocationPermission": "ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನೀಡಲಾಗಿಲ್ಲ.",
+  "liveMapLocationUpdateError": "ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ: {error}",
+  "liveMapAddressUnavailable": "ವಿಳಾಸ ಲಭ್ಯವಿಲ್ಲ",
+  "liveMapTripStartError": "ಪ್ರಯಾಣವನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ: {error}",
+  "liveMapTripStarted": "ಪ್ರಯಾಣ #{tripId} ಪ್ರಾರಂಭವಾಗಿದೆ.",
+  "liveMapTripEnded": "ಪ್ರಯಾಣ ಯಶಸ್ವಿಯಾಗಿ ಮುಗಿದಿದೆ.",
+  "liveMapTripEndError": "ಪ್ರಯಾಣವನ್ನು ಮುಗಿಸಲಾಗಲಿಲ್ಲ: {error}",
+  "liveMapRiskLevel": "ಅಪಾಯದ ಮಟ್ಟ: {value}",
+  "liveMapRiskUnavailable": "ಅಪಾಯದ ಮಟ್ಟ: ಲಭ್ಯವಿಲ್ಲ (ಅಪೂರ್ಣ ಮೌಲ್ಯಮಾಪನ)",
+  "liveMapAssessmentStatus": "ಮೌಲ್ಯಮಾಪನದ ಸ್ಥಿತಿ: {value}",
+  "liveMapDataGaps": "ಡೇಟಾದ ಕೊರತೆಗಳು: {gaps}",
+  "liveMapFindingAddress": "ನಿಮ್ಮ ವಿಳಾಸವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
+  "liveMapTrackingActive": "ಲೈವ್ ಸ್ಥಳ ಟ್ರ್ಯಾಕಿಂಗ್ ಸಕ್ರಿಯವಾಗಿದೆ",
+  "liveMapLocationAvailable": "ಸ್ಥಳ ಲಭ್ಯವಿದೆ",
+  "liveMapCalculatedRoute": "ಲೆಕ್ಕ ಹಾಕಿದ ಮಾರ್ಗ",
+  "liveMapDistance": "ದೂರ",
+  "liveMapRouteRisk": "ಅಪಾಯ",
+  "liveMapStartTrip": "ಪ್ರಯಾಣ ಪ್ರಾರಂಭಿಸಿ",
+  "liveMapEndTrip": "ಪ್ರಯಾಣ ಮುಗಿಸಿ",
+  "liveMapPleaseWait": "ದಯವಿಟ್ಟು ಕಾಯಿರಿ...",
+  "liveMapRefreshHazards": "ಸಮುದಾಯದ ಅಪಾಯಗಳನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ",
+  "liveMapHazardsUnavailable": "ಅಪಾಯಗಳು ಲಭ್ಯವಿಲ್ಲ: {error}",
+  "liveMapCoordinates": "ನಿರ್ದೇಶಾಂಕಗಳು",
+  "notificationLoginPrompt": "ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳನ್ನು ನೋಡಲು ಲಾಗಿನ್ ಆಗಿ.",
+  "notificationLoginNow": "ಈಗ ಲಾಗಿನ್ ಆಗಿ",
+  "notificationReopenHint": "ದಯವಿಟ್ಟು ಅಧಿಸೂಚನೆಗಳನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+  "notifications": "ಅಧಿಸೂಚನೆಗಳು",
+  "notificationUnread": "{count} ಓದದಿರುವ",
+  "notificationMarkAllRead": "ಎಲ್ಲವನ್ನೂ ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+  "notificationEmpty": "ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ.",
+  "notificationSafetyAlerts": "ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  "notificationMarkRead": "ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+  "notificationUpdateError": "ಅಧಿಸೂಚನೆಗಳನ್ನು ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "notificationLoadError": "ಅಧಿಸೂಚನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "@notificationUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

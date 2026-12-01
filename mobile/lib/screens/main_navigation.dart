@@ -175,6 +175,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
   }
 
   void _showNotificationsModal() {
+    final l10n = AppLocalizations.of(context);
     if (!AuthService.isLoggedIn) {
       showModalBottomSheet<void>(
         context: context,
@@ -185,11 +186,11 @@ class _PharosAppBarState extends State<PharosAppBar> {
             valueListenable: AuthService.authState,
             builder: (context, loggedIn, child) {
               if (loggedIn) {
-                return const SizedBox(
+                return SizedBox(
                   height: 120,
                   child: Center(
                     child: Text(
-                      'Please reopen notifications.',
+                      l10n.notificationReopenHint,
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
@@ -205,8 +206,8 @@ class _PharosAppBarState extends State<PharosAppBar> {
                     color: Colors.grey,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Login to access your notifications.',
+                  Text(
+                    l10n.notificationLoginPrompt,
                     style: TextStyle(color: Colors.white),
                   ),
                   const SizedBox(height: 16),
@@ -215,7 +216,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                       Navigator.pop(sheetContext);
                       _showAuthDialog();
                     },
-                    child: const Text('Login Now'),
+                    child: Text(l10n.notificationLoginNow),
                   ),
                 ],
               );
@@ -254,9 +255,9 @@ class _PharosAppBarState extends State<PharosAppBar> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'Notifications',
+                              l10n.notifications,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -306,7 +307,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
-                                      snapshot.error.toString(),
+                                      l10n.notificationLoadError,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: Colors.white70,
@@ -315,7 +316,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                     const SizedBox(height: 12),
                                     TextButton(
                                       onPressed: refreshNotifications,
-                                      child: const Text('Retry'),
+                                      child: Text(l10n.retry),
                                     ),
                                   ],
                                 ),
@@ -333,7 +334,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                 Row(
                                   children: [
                                     Text(
-                                      '$unreadCount unread',
+                                      l10n.notificationUnread(unreadCount),
                                       style: const TextStyle(
                                         color: Colors.cyanAccent,
                                         fontWeight: FontWeight.w600,
@@ -353,20 +354,20 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                 .showSnackBar(
                                               SnackBar(
                                                 content: Text(
-                                                  'Could not update notifications: $e',
+                                                  l10n.notificationUpdateError,
                                                 ),
                                               ),
                                             );
                                           }
                                         },
-                                        child: const Text('Mark all as read'),
+                                        child: Text(l10n.notificationMarkAllRead),
                                       ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Expanded(
                                   child: items.isEmpty
-                                      ? const Center(
+                                      ? Center(
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -377,7 +378,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               ),
                                               SizedBox(height: 12),
                                               Text(
-                                                'No notifications yet.',
+                                                l10n.notificationEmpty,
                                                 style: TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 16,
@@ -386,7 +387,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                               ),
                                               SizedBox(height: 6),
                                               Text(
-                                                'Safety alerts will appear here.',
+                                                l10n.notificationSafetyAlerts,
                                                 style: TextStyle(
                                                   color: Colors.grey,
                                                 ),
@@ -473,7 +474,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                       color: Colors.grey,
                                                     )
                                                   : IconButton(
-                                                      tooltip: 'Mark as read',
+                                                      tooltip: l10n.notificationMarkRead,
                                                       icon: const Icon(
                                                         Icons
                                                             .mark_email_read_outlined,
@@ -495,7 +496,7 @@ class _PharosAppBarState extends State<PharosAppBar> {
                                                           ).showSnackBar(
                                                             SnackBar(
                                                               content: Text(
-                                                                'Could not update notification: $e',
+                                                                l10n.notificationUpdateError,
                                                               ),
                                                             ),
                                                           );
