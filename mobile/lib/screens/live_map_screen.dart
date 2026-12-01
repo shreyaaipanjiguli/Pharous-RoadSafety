@@ -549,493 +549,540 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const PharosAppBar(),
-      body: Stack(
+      body: Column(
         children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _defaultCenter,
-              initialZoom: 13,
-              minZoom: 3,
-              maxZoom: 19,
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.road_safe',
-              ),
-              ValueListenableBuilder(
-                valueListenable: RouteApiService.latestRoute,
-                builder: (context, response, child) {
-                  if (response == null || response.routes.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-
-                  return ValueListenableBuilder<int?>(
-                    valueListenable: RouteApiService.selectedRouteIndex,
-                    builder: (context, requestedIndex, child) {
-                      final recommendedIndex = response.recommendedRouteIndex;
-
-                      final selectedIndex = requestedIndex != null &&
-                              requestedIndex >= 0 &&
-                              requestedIndex < response.routes.length
-                          ? requestedIndex
-                          : (recommendedIndex != null &&
-                                  recommendedIndex >= 0 &&
-                                  recommendedIndex < response.routes.length
-                              ? recommendedIndex
-                              : 0);
-
-                      final colors = Theme.of(context).colorScheme;
-                      final polylines = <Polyline>[];
-                      List<LatLng>? selectedPoints;
-
-                      for (var i = 0; i < response.routes.length; i++) {
-                        final coordinates =
-                            response.routes[i].geometry.coordinates;
-
-                        final points = coordinates
-                            .where((point) => point.length >= 2)
-                            .map((point) => LatLng(point[1], point[0]))
-                            .toList();
-
-                        if (points.length < 2) continue;
-
-                        if (i == selectedIndex) {
-                          selectedPoints = points;
-                          continue;
+          Expanded(
+            flex: 7,
+            child: Stack(
+              children: [
+                FlutterMap(
+                  mapController: _mapController,
+                  options: MapOptions(
+                    initialCenter: _defaultCenter,
+                    initialZoom: 13,
+                    minZoom: 3,
+                    maxZoom: 19,
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.example.road_safe',
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: RouteApiService.latestRoute,
+                      builder: (context, response, child) {
+                        if (response == null || response.routes.isEmpty) {
+                          return const SizedBox.shrink();
                         }
 
-                        polylines.add(
-                          Polyline(
-                            points: points,
-                            strokeWidth: 4,
-                            color: colors.onSurfaceVariant.withValues(
-                              alpha: 0.55,
-                            ),
-                          ),
-                        );
-                      }
+                        return ValueListenableBuilder<int?>(
+                          valueListenable: RouteApiService.selectedRouteIndex,
+                          builder: (context, requestedIndex, child) {
+                            final recommendedIndex =
+                                response.recommendedRouteIndex;
 
-                      if (selectedPoints != null) {
-                        polylines.add(
-                          Polyline(
-                            points: selectedPoints,
-                            strokeWidth: 7,
-                            color: colors.primary,
-                          ),
-                        );
+                            final selectedIndex = requestedIndex != null &&
+                                    requestedIndex >= 0 &&
+                                    requestedIndex < response.routes.length
+                                ? requestedIndex
+                                : (recommendedIndex != null &&
+                                        recommendedIndex >= 0 &&
+                                        recommendedIndex <
+                                            response.routes.length
+                                    ? recommendedIndex
+                                    : 0);
 
-                        if (!_routeCameraFitted ||
-                            _lastFittedRouteIndex != selectedIndex) {
-                          _routeCameraFitted = true;
-                          _lastFittedRouteIndex = selectedIndex;
+                            final colors = Theme.of(context).colorScheme;
+                            final polylines = <Polyline>[];
+                            List<LatLng>? selectedPoints;
 
-                          final pointsToFit = selectedPoints;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted &&
-                                pointsToFit.length >= 2) {
-                              _mapController.fitCamera(
-                                CameraFit.coordinates(
-                                  coordinates: pointsToFit,
-                                  padding: const EdgeInsets.all(65),
+                            for (var i = 0; i < response.routes.length; i++) {
+                              final coordinates =
+                                  response.routes[i].geometry.coordinates;
+
+                              final points = coordinates
+                                  .where((point) => point.length >= 2)
+                                  .map((point) => LatLng(point[1], point[0]))
+                                  .toList();
+
+                              if (points.length < 2) continue;
+
+                              if (i == selectedIndex) {
+                                selectedPoints = points;
+                                continue;
+                              }
+
+                              polylines.add(
+                                Polyline(
+                                  points: points,
+                                  strokeWidth: 4,
+                                  color: colors.onSurfaceVariant.withValues(
+                                    alpha: 0.55,
+                                  ),
                                 ),
                               );
                             }
-                          });
-                        }
-                      }
 
-                      if (polylines.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
+                            if (selectedPoints != null) {
+                              polylines.add(
+                                Polyline(
+                                  points: selectedPoints,
+                                  strokeWidth: 7,
+                                  color: colors.primary,
+                                ),
+                              );
 
-                      return PolylineLayer(polylines: polylines);
-                    },
-                  );
-                },
-              ),
-              MarkerLayer(
-                markers: [
-                  ..._communityReports.map(
-                    (report) => Marker(
-                      point: LatLng(report.latitude, report.longitude),
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.bottomCenter,
-                      child: GestureDetector(
-                        onTap: () => _showHazardDetails(report),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: _hazardColor(report.type),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black38,
-                                blurRadius: 5,
+                              if (!_routeCameraFitted ||
+                                  _lastFittedRouteIndex != selectedIndex) {
+                                _routeCameraFitted = true;
+                                _lastFittedRouteIndex = selectedIndex;
+
+                                final pointsToFit = selectedPoints;
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  if (mounted && pointsToFit.length >= 2) {
+                                    _mapController.fitCamera(
+                                      CameraFit.coordinates(
+                                        coordinates: pointsToFit,
+                                        padding: const EdgeInsets.all(65),
+                                      ),
+                                    );
+                                  }
+                                });
+                              }
+                            }
+
+                            if (polylines.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return PolylineLayer(polylines: polylines);
+                          },
+                        );
+                      },
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        ..._communityReports.map(
+                          (report) => Marker(
+                            point: LatLng(report.latitude, report.longitude),
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.bottomCenter,
+                            child: GestureDetector(
+                              onTap: () => _showHazardDetails(report),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: _hazardColor(report.type),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black38,
+                                      blurRadius: 5,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  _hazardIcon(report.type),
+                                  color: Colors.white,
+                                  size: 25,
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Icon(
-                            _hazardIcon(report.type),
-                            color: Colors.white,
-                            size: 25,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                  if (_currentPosition != null)
-                    Marker(
-                      point: LatLng(
-                        _currentPosition!.latitude,
-                        _currentPosition!.longitude,
-                      ),
-                      width: 55,
-                      height: 55,
-                      child: const Icon(
-                        Icons.my_location,
-                        color: Colors.blue,
-                        size: 38,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          Positioned(
-            top: 12,
-            left: 12,
-            right: 12,
-            child: ValueListenableBuilder<Map<String, dynamic>?>(
-              valueListenable: RiskApiService.latestRisk,
-              builder: (context, risk, child) {
-                final gaps = risk?['risk_data_gaps'] as List? ?? [];
-                final assessmentComplete =
-                    risk?['risk_assessment'] == 'complete';
-                final liveScore = risk?['risk_score'];
-                final rawFlags = risk?['risk_flags'];
-                final flags =
-                    rawFlags is Map ? rawFlags : const <String, dynamic>{};
-
-                const factorWeights = <String, int>{
-                  'heavy_rain': 30,
-                  'landslide_history': 25,
-                  'steep_slope': 20,
-                  'recent_hazard_report': 40,
-                  'heavy_traffic': 25,
-                  'low_visibility': 15,
-                };
-                final knownFactors = factorWeights.keys
-                    .where((key) => flags[key] != null)
-                    .length;
-                final unknownWeight = factorWeights.entries
-                    .where((entry) => flags[entry.key] == null)
-                    .fold<int>(0, (sum, entry) => sum + entry.value);
-                final possibleMax = liveScore is num && flags.isNotEmpty
-                    ? (liveScore.toInt() + unknownWeight).clamp(0, 100)
-                    : null;
-
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surface
-                        .withValues(alpha: 0.97),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.35)),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6))
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _l10n.liveRoadRisk.toUpperCase(),
-                        style: TextStyle(
-                          color: Colors.orangeAccent,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        assessmentComplete
-                            ? 'Risk level: ${risk?['risk_level'] ?? 'Not available'}'
-                            : 'Risk level: Unavailable (incomplete assessment)',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface),
-                      ),
-                      Text(
-                        '${assessmentComplete ? 'Risk score' : 'Partial risk score'}: ${liveScore ?? 'Not available'}',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface),
-                      ),
-                      Text(
-                        'Assessment: ${risk?['risk_assessment'] ?? 'Loading'}',
-                        style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                      if (!assessmentComplete && flags.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          _l10n.provisionalAssessment.toUpperCase(),
-                          style: TextStyle(
-                            color: Colors.orangeAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10,
+                        if (_currentPosition != null)
+                          Marker(
+                            point: LatLng(
+                              _currentPosition!.latitude,
+                              _currentPosition!.longitude,
+                            ),
+                            width: 55,
+                            height: 55,
+                            child: const Icon(
+                              Icons.my_location,
+                              color: Colors.blue,
+                              size: 38,
+                            ),
                           ),
-                        ),
-                        if (liveScore is num && possibleMax != null)
-                          Text(
-                            'Possible score: ${liveScore.toInt()}â€“$possibleMax',
-                            style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface),
-                          ),
-                        Text(
-                          'Data coverage: $knownFactors/6 factors',
-                          style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                      if (gaps.isNotEmpty)
-                        Text(
-                          _l10n.liveMapDataGaps(gaps.join(', ')),
-                          style: const TextStyle(
-                            color: Colors.orangeAccent,
-                            fontSize: 11,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-          Positioned(
-            bottom: 30,
-            left: 12,
-            right: 12,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_locationError != null)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade900,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      _locationError!,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface),
-                    ),
-                  ),
-                if (_currentPosition != null)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surface
-                          .withValues(alpha: 0.97),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6))
                       ],
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CURRENT LOCATION',
-                          style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _currentAddress ??
-                              (_resolvingAddress
-                                  ? 'Finding your address...'
-                                  : 'Address unavailable'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _tracking
-                              ? 'Live location tracking active'
-                              : 'Location available',
-                          style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                ValueListenableBuilder(
-                  valueListenable: RouteApiService.latestRoute,
-                  builder: (context, response, child) {
-                    if (response == null || response.routes.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-
-                    final route = response.routes.first;
-
-                    return Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surface
-                            .withValues(alpha: 0.97),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.4)),
-                      ),
-                      child: Text(
-                        'CALCULATED ROUTE\n'
-                        'Distance: ${(route.distanceM / 1000).toStringAsFixed(2)} km\n'
-                        'Risk: ${route.overallRiskLevel ?? 'Not available'}\n'
-                        'Assessment: ${route.riskAssessment}',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface),
-                      ),
-                    );
-                  },
+                  ],
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
+                if (_loading)
+                  const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                Positioned(
+                  right: 14,
+                  top: 155,
+                  child: FloatingActionButton.small(
+                    heroTag: 'refresh_community_hazards',
                     onPressed:
-                        (_tripBusy || _tripRestoring || !_tripStateLoaded)
-                            ? null
-                            : (_activeTripId == null ? _startTrip : _endTrip),
-                    icon: (_tripBusy || _tripRestoring || !_tripStateLoaded)
+                        _loadingCommunityReports ? null : _loadCommunityReports,
+                    tooltip: _l10n.liveMapRefreshHazards,
+                    child: _loadingCommunityReports
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Icon(_activeTripId == null
-                            ? Icons.play_arrow
-                            : Icons.stop),
-                    label: Text(
-                      _tripRestoring || !_tripStateLoaded
-                          ? _l10n.liveMapPleaseWait
-                          : (_activeTripId == null
-                              ? _l10n.liveMapStartTrip
-                              : _l10n.liveMapEndTrip),
+                        : const Icon(Icons.refresh),
+                  ),
+                ),
+                if (_communityReportsError != null)
+                  Positioned(
+                    top: 155,
+                    left: 12,
+                    right: 70,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade900,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _l10n.liveMapHazardsUnavailable(
+                            _communityReportsError ?? ''),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 11),
+                      ),
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _activeTripId == null
-                          ? Colors.green.shade700
-                          : Theme.of(context).colorScheme.error,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15)),
+                  ),
+                Positioned(
+                  right: 14,
+                  bottom: 14,
+                  child: FloatingActionButton.small(
+                    heroTag: 'refresh_live_location',
+                    onPressed: _startTracking,
+                    child: const Icon(Icons.my_location),
+                  ),
+                ),
+                const Positioned(
+                  left: 8,
+                  top: 155,
+                  child: Text(
+                    'Â© OpenStreetMap contributors',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.black87,
+                      backgroundColor: Colors.white70,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          if (_loading)
-            const Center(
-              child: CircularProgressIndicator(),
-            ),
-          Positioned(
-            right: 14,
-            top: 155,
-            child: FloatingActionButton.small(
-              heroTag: 'refresh_community_hazards',
-              onPressed:
-                  _loadingCommunityReports ? null : _loadCommunityReports,
-              tooltip: _l10n.liveMapRefreshHazards,
-              child: _loadingCommunityReports
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.refresh),
-            ),
-          ),
-          if (_communityReportsError != null)
-            Positioned(
-              top: 155,
-              left: 12,
-              right: 70,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade900,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _l10n.liveMapHazardsUnavailable(_communityReportsError ?? ''),
-                  style: const TextStyle(color: Colors.white, fontSize: 11),
-                ),
+          Expanded(
+            flex: 3,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.48,
               ),
-            ),
-          Positioned(
-            right: 14,
-            bottom: 14,
-            child: FloatingActionButton.small(
-              heroTag: 'refresh_live_location',
-              onPressed: _startTracking,
-              child: const Icon(Icons.my_location),
-            ),
-          ),
-          const Positioned(
-            left: 8,
-            top: 155,
-            child: Text(
-              'Â© OpenStreetMap contributors',
-              style: TextStyle(
-                fontSize: 10,
-                color: Colors.black87,
-                backgroundColor: Colors.white70,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: (_tripBusy ||
+                                _tripRestoring ||
+                                !_tripStateLoaded)
+                            ? null
+                            : (_activeTripId == null ? _startTrip : _endTrip),
+                        icon: (_tripBusy || _tripRestoring || !_tripStateLoaded)
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Icon(_activeTripId == null
+                                ? Icons.play_arrow
+                                : Icons.stop),
+                        label: Text(
+                          _tripRestoring || !_tripStateLoaded
+                              ? _l10n.liveMapPleaseWait
+                              : (_activeTripId == null
+                                  ? _l10n.liveMapStartTrip
+                                  : _l10n.liveMapEndTrip),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _activeTripId == null
+                              ? Colors.green.shade700
+                              : Theme.of(context).colorScheme.error,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ValueListenableBuilder<Map<String, dynamic>?>(
+                            valueListenable: RiskApiService.latestRisk,
+                            builder: (context, risk, child) {
+                              final gaps =
+                                  risk?['risk_data_gaps'] as List? ?? [];
+                              final assessmentComplete =
+                                  risk?['risk_assessment'] == 'complete';
+                              final liveScore = risk?['risk_score'];
+                              final rawFlags = risk?['risk_flags'];
+                              final flags = rawFlags is Map
+                                  ? rawFlags
+                                  : const <String, dynamic>{};
+
+                              const factorWeights = <String, int>{
+                                'heavy_rain': 30,
+                                'landslide_history': 25,
+                                'steep_slope': 20,
+                                'recent_hazard_report': 40,
+                                'heavy_traffic': 25,
+                                'low_visibility': 15,
+                              };
+                              final knownFactors = factorWeights.keys
+                                  .where((key) => flags[key] != null)
+                                  .length;
+                              final unknownWeight = factorWeights.entries
+                                  .where((entry) => flags[entry.key] == null)
+                                  .fold<int>(
+                                      0, (sum, entry) => sum + entry.value);
+                              final possibleMax =
+                                  liveScore is num && flags.isNotEmpty
+                                      ? (liveScore.toInt() + unknownWeight)
+                                          .clamp(0, 100)
+                                      : null;
+
+                              return Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surface
+                                      .withValues(alpha: 0.97),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.35)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.12),
+                                        blurRadius: 18,
+                                        offset: const Offset(0, 6))
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _l10n.liveRoadRisk.toUpperCase(),
+                                      style: TextStyle(
+                                        color: Colors.orangeAccent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      assessmentComplete
+                                          ? 'Risk level: ${risk?['risk_level'] ?? 'Not available'}'
+                                          : 'Risk level: Unavailable (incomplete assessment)',
+                                      style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface),
+                                    ),
+                                    Text(
+                                      '${assessmentComplete ? 'Risk score' : 'Partial risk score'}: ${liveScore ?? 'Not available'}',
+                                      style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface),
+                                    ),
+                                    Text(
+                                      'Assessment: ${risk?['risk_assessment'] ?? 'Loading'}',
+                                      style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant),
+                                    ),
+                                    if (!assessmentComplete &&
+                                        flags.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        _l10n.provisionalAssessment
+                                            .toUpperCase(),
+                                        style: TextStyle(
+                                          color: Colors.orangeAccent,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                      if (liveScore is num &&
+                                          possibleMax != null)
+                                        Text(
+                                          'Possible score: ${liveScore.toInt()}â€“$possibleMax',
+                                          style: TextStyle(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface),
+                                        ),
+                                      Text(
+                                        'Data coverage: $knownFactors/6 factors',
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                    if (gaps.isNotEmpty)
+                                      Text(
+                                        _l10n.liveMapDataGaps(gaps.join(', ')),
+                                        style: const TextStyle(
+                                          color: Colors.orangeAccent,
+                                          fontSize: 11,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ValueListenableBuilder(
+                            valueListenable: RouteApiService.latestRoute,
+                            builder: (context, response, child) {
+                              if (response == null || response.routes.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final route = response.routes.first;
+
+                              return Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surface
+                                      .withValues(alpha: 0.97),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.4)),
+                                ),
+                                child: Text(
+                                  'CALCULATED ROUTE\n'
+                                  'Distance: ${(route.distanceM / 1000).toStringAsFixed(2)} km\n'
+                                  'Risk: ${route.overallRiskLevel ?? 'Not available'}\n'
+                                  'Assessment: ${route.riskAssessment}',
+                                  style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (_locationError != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade900,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _locationError!,
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface),
+                        ),
+                      ),
+                    if (_currentPosition != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surface
+                              .withValues(alpha: 0.97),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6))
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CURRENT LOCATION',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                                fontSize: 11,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _currentAddress ??
+                                  (_resolvingAddress
+                                      ? 'Finding your address...'
+                                      : 'Address unavailable'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _tracking
+                                  ? 'Live location tracking active'
+                                  : 'Location available',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
+                ),
               ),
             ),
           ),
