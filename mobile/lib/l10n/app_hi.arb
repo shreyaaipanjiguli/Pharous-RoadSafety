@@ -1,6 +1,6 @@
 {
   "@@locale": "hi",
-  "appName": "?????",
+  "appName": "Pharos",
   "language": "भाषा",
   "selectLanguage": "अपनी भाषा चुनें",
   "english": "अंग्रेज़ी",
@@ -233,5 +233,49 @@
   "reportSavedSelectPhoto": "फ़ोटो अपलोड फिर से करने के लिए फ़ोटो चुनें।",
   "selectAddressSuggestion": "कृपया पता खोजें और सुझाए गए पतों में से एक चुनें।",
   "reportSavedPhotoFailed": "रिपोर्ट सहेज ली गई है, लेकिन फ़ोटो अपलोड नहीं हुई। डुप्लिकेट रिपोर्ट बनाए बिना फ़ोटो अपलोड फिर से करें।",
-  "appTagline": "?? ???? ?? ??? ?? ????????????"
+  "appTagline": "हर यात्रा के लिए एक प्रकाशस्तंभ।",
+  "liveMapTripRestored": "सक्रिय यात्रा #{tripId} फिर से शुरू की गई।",
+  "liveMapVerifyTripError": "यात्रा की स्थिति सत्यापित नहीं हो सकी: {error}",
+  "liveMapEnableLocation": "कृपया अपने डिवाइस की लोकेशन सेवा चालू करें।",
+  "liveMapLocationPermission": "लोकेशन की अनुमति नहीं दी गई।",
+  "liveMapLocationUpdateError": "लोकेशन अपडेट विफल हुआ: {error}",
+  "liveMapAddressUnavailable": "पता उपलब्ध नहीं",
+  "liveMapTripStartError": "यात्रा शुरू नहीं हो सकी: {error}",
+  "liveMapTripStarted": "यात्रा #{tripId} शुरू हो गई।",
+  "liveMapTripEnded": "यात्रा सफलतापूर्वक समाप्त हो गई।",
+  "liveMapTripEndError": "यात्रा समाप्त नहीं हो सकी: {error}",
+  "liveMapRiskLevel": "जोखिम स्तर: {value}",
+  "liveMapRiskUnavailable": "जोखिम स्तर: उपलब्ध नहीं (अधूरा आकलन)",
+  "liveMapAssessmentStatus": "आकलन की स्थिति: {value}",
+  "liveMapDataGaps": "डेटा की कमियाँ: {gaps}",
+  "liveMapFindingAddress": "आपका पता खोजा जा रहा है...",
+  "liveMapTrackingActive": "लाइव लोकेशन ट्रैकिंग सक्रिय है",
+  "liveMapLocationAvailable": "लोकेशन उपलब्ध है",
+  "liveMapCalculatedRoute": "गणना किया गया मार्ग",
+  "liveMapDistance": "दूरी",
+  "liveMapRouteRisk": "जोखिम",
+  "liveMapStartTrip": "यात्रा शुरू करें",
+  "liveMapEndTrip": "यात्रा समाप्त करें",
+  "liveMapPleaseWait": "कृपया प्रतीक्षा करें...",
+  "liveMapRefreshHazards": "सामुदायिक खतरों को फिर से लोड करें",
+  "liveMapHazardsUnavailable": "खतरे उपलब्ध नहीं हैं: {error}",
+  "liveMapCoordinates": "निर्देशांक",
+  "notificationLoginPrompt": "अपनी सूचनाएँ देखने के लिए लॉग इन करें।",
+  "notificationLoginNow": "अभी लॉग इन करें",
+  "notificationReopenHint": "कृपया सूचनाएँ फिर से खोलें।",
+  "notifications": "सूचनाएँ",
+  "notificationUnread": "{count} अपठित",
+  "notificationMarkAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+  "notificationEmpty": "अभी कोई सूचना नहीं है।",
+  "notificationSafetyAlerts": "सुरक्षा अलर्ट यहाँ दिखाई देंगे।",
+  "notificationMarkRead": "पढ़ा हुआ चिह्नित करें",
+  "notificationUpdateError": "सूचनाएँ अपडेट नहीं हो सकीं। कृपया फिर से कोशिश करें।",
+  "notificationLoadError": "सूचनाएँ लोड नहीं हो सकीं। कृपया फिर से कोशिश करें।",
+  "@notificationUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

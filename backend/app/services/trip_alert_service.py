@@ -12,6 +12,11 @@ from ..models.report import Report
 from ..models.trip import Trip
 from ..models.notification_outbox import NotificationOutbox
 from ..models.notification import Notification
+from ..models.user import User
+from .notification_localization import (
+    hazard_notification_text,
+    risk_notification_text,
+)
 
 
 
@@ -144,12 +149,9 @@ def check_trip_hazards(
     queued_reports = 0
 
     for report in new_reports:
-        title = "Hazard ahead"
-        body = (
-            f"{report.type.replace('_', ' ').title()} reported "
-            "within 500 metres of your upcoming route. "
-            "Please proceed carefully."
-        )
+        recipient = db.get(User, trip.user_id)
+        language = recipient.preferred_language if recipient else "en"
+        title, body = hazard_notification_text(language, report.type)
 
         event_key = f"hazard:report:{report.id}"
 
@@ -240,11 +242,12 @@ def check_trip_risk_escalation(
     if not tokens:
         return False
 
-    title = f"Route risk increased to {current_level}"
-    body = (
-        f"Risk on your selected route has increased "
-        f"from {previous_level} to {current_level}. "
-        "Please proceed carefully."
+    recipient = db.get(User, trip.user_id)
+    language = recipient.preferred_language if recipient else "en"
+    title, body = risk_notification_text(
+        language,
+        previous_level,
+        current_level,
     )
 
     for token in tokens:

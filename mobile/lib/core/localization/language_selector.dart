@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import 'locale_controller.dart';
+import '../../services/auth_service.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key});
@@ -16,6 +17,10 @@ class LanguageSelector extends StatelessWidget {
       onSelected: (code) async {
         try {
           await LocaleController.setLanguageCode(code);
+
+          if (AuthService.isLoggedIn) {
+            await AuthService.updatePreferredLanguage(code);
+          }
         } catch (error) {
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(

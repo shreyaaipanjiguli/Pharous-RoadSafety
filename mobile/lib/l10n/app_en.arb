@@ -233,5 +233,49 @@
   "reportSavedSelectPhoto": "Select a photo to retry its upload.",
   "selectAddressSuggestion": "Please search and select an address from the suggestions.",
   "reportSavedPhotoFailed": "Report photo upload failed. The report is saved; retry the photo upload without creating another report.",
-  "appTagline": "A Lighthouse for Every Journey."
+  "appTagline": "A Lighthouse for Every Journey.",
+  "liveMapTripRestored": "Active trip #{tripId} restored.",
+  "liveMapVerifyTripError": "Could not verify trip status: {error}",
+  "liveMapEnableLocation": "Please enable your device location service.",
+  "liveMapLocationPermission": "Location permission was not granted.",
+  "liveMapLocationUpdateError": "Location updates failed: {error}",
+  "liveMapAddressUnavailable": "Address unavailable",
+  "liveMapTripStartError": "Could not start trip: {error}",
+  "liveMapTripStarted": "Trip #{tripId} started.",
+  "liveMapTripEnded": "Trip ended successfully.",
+  "liveMapTripEndError": "Could not end trip: {error}",
+  "liveMapRiskLevel": "Risk level: {value}",
+  "liveMapRiskUnavailable": "Risk level: Unavailable (incomplete assessment)",
+  "liveMapAssessmentStatus": "Assessment: {value}",
+  "liveMapDataGaps": "Data gaps: {gaps}",
+  "liveMapFindingAddress": "Finding your address...",
+  "liveMapTrackingActive": "Live location tracking active",
+  "liveMapLocationAvailable": "Location available",
+  "liveMapCalculatedRoute": "CALCULATED ROUTE",
+  "liveMapDistance": "Distance",
+  "liveMapRouteRisk": "Risk",
+  "liveMapStartTrip": "START TRIP",
+  "liveMapEndTrip": "END TRIP",
+  "liveMapPleaseWait": "PLEASE WAIT...",
+  "liveMapRefreshHazards": "Refresh community hazards",
+  "liveMapHazardsUnavailable": "Hazards unavailable: {error}",
+  "liveMapCoordinates": "Coordinates",
+  "notificationLoginPrompt": "Login to access your notifications.",
+  "notificationLoginNow": "Login Now",
+  "notificationReopenHint": "Please reopen notifications.",
+  "notifications": "Notifications",
+  "notificationUnread": "{count} unread",
+  "notificationMarkAllRead": "Mark all as read",
+  "notificationEmpty": "No notifications yet.",
+  "notificationSafetyAlerts": "Safety alerts will appear here.",
+  "notificationMarkRead": "Mark as read",
+  "notificationUpdateError": "Could not update notifications. Please try again.",
+  "notificationLoadError": "Could not load notifications. Please try again.",
+  "@notificationUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
