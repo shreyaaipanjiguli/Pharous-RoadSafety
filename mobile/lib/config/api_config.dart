@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiConfig {
   static const String _configuredBaseUrl = String.fromEnvironment(
@@ -18,4 +18,3 @@ class ApiConfig {
     return 'http://10.72.208.79:8000';
   }
 }
-

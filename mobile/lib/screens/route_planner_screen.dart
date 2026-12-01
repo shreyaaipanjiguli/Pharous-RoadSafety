@@ -326,9 +326,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF162032),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.5)),
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,9 +351,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.15),
+                    color: color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: color.withOpacity(0.5)),
+                    border: Border.all(color: color.withValues(alpha: 0.5)),
                   ),
                   child: Text(
                     riskLevel.toUpperCase(),
@@ -408,16 +408,21 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   Widget _infoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, color: Colors.grey, size: 15),
+        Icon(icon,
+            color: Theme.of(context).colorScheme.onSurfaceVariant, size: 15),
         const SizedBox(width: 6),
         Text(
           '$label: ',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 12),
         ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -431,10 +436,11 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+      hintStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFF162032),
+      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -462,7 +468,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             SizedBox(width: 10),
             Text(
               searchingLabel,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12),
             ),
           ],
         ),
@@ -474,9 +482,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     return Container(
       margin: const EdgeInsets.only(top: 5),
       child: Material(
-        color: const Color(0xFF162032),
+        color: Theme.of(context).colorScheme.surface,
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: Colors.white12),
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
           borderRadius: BorderRadius.circular(10),
         ),
         clipBehavior: Clip.antiAlias,
@@ -493,17 +501,17 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
-                      color: Colors.cyanAccent,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         place.address,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 12,
                         ),
                       ),
@@ -521,196 +529,338 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
       appBar: const PharosAppBar(),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.routePlanner,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    colors.primary,
+                    colors.primary.withValues(alpha: 0.78),
+                    colors.secondary,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.route_rounded,
+                        color: Colors.white, size: 25),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Plan a safer journey',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    'Compare route risk before you hit the road.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.routePlannerDescription,
-              style: TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-            const SizedBox(height: 20),
-
-            // Origin
+            const SizedBox(height: 24),
             Row(
               children: [
-                const Icon(Icons.trip_origin, color: Colors.green, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.origin,
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                const Expanded(
+                  child: Text(
+                    'Your journey',
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  ),
                 ),
-                const Spacer(),
                 TextButton.icon(
                   onPressed: _locatingOrigin ? null : _useCurrentLocation,
                   icon: _locatingOrigin
                       ? const SizedBox(
-                          width: 14,
-                          height: 14,
+                          width: 15,
+                          height: 15,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.my_location, size: 14),
-                  label:
-                      Text(l10n.useGps, style: const TextStyle(fontSize: 12)),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.cyanAccent,
-                    padding: EdgeInsets.zero,
+                      : const Icon(Icons.my_location_rounded, size: 17),
+                  label: const Text('Use GPS'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: Colors.green.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: const Icon(Icons.trip_origin,
+                              color: Colors.green, size: 19),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text('STARTING POINT',
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _originController,
+                      style: TextStyle(color: colors.onSurface, fontSize: 14),
+                      keyboardType: TextInputType.streetAddress,
+                      onChanged: _searchOrigin,
+                      decoration: _inputDecoration(
+                        'Search area, street or landmark',
+                        suffixIcon: _searchingOrigin
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 17,
+                                  height: 17,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            : const Icon(Icons.search_rounded),
+                      ),
+                    ),
+                    _buildSuggestions(
+                      _originSuggestions,
+                      _searchingOrigin,
+                      _selectOrigin,
+                      'Searching addresses...',
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Divider(
+                              color: colors.outlineVariant,
+                              height: 1,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Icon(Icons.more_vert,
+                                color: colors.onSurfaceVariant, size: 18),
+                          ),
+                          Expanded(
+                            child: Divider(
+                              color: colors.outlineVariant,
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: colors.error.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(Icons.location_on_rounded,
+                              color: colors.error, size: 19),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text('DESTINATION',
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _destController,
+                      style: TextStyle(color: colors.onSurface, fontSize: 14),
+                      keyboardType: TextInputType.streetAddress,
+                      onChanged: _searchDestination,
+                      decoration: _inputDecoration(
+                        'Where do you want to go?',
+                        suffixIcon: _searchingDestination
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 17,
+                                  height: 17,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            : const Icon(Icons.search_rounded),
+                      ),
+                    ),
+                    _buildSuggestions(
+                      _destinationSuggestions,
+                      _searchingDestination,
+                      _selectDestination,
+                      'Searching addresses...',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.info_outline,
+                    size: 15, color: colors.onSurfaceVariant),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'Address search powered by OpenStreetMap contributors.',
+                    style:
+                        TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _originController,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              keyboardType: TextInputType.streetAddress,
-              onChanged: _searchOrigin,
-              decoration: _inputDecoration(
-                l10n.searchOriginAddress,
-                suffixIcon: _searchingOrigin
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : const Icon(Icons.search, color: Colors.white54),
-              ),
-            ),
-            _buildSuggestions(
-              _originSuggestions,
-              _searchingOrigin,
-              _selectOrigin,
-              l10n.searchingAddresses,
-            ),
-
-            const SizedBox(height: 14),
-
-            // Destination
-            Row(
-              children: [
-                const Icon(Icons.location_on,
-                    color: Colors.redAccent, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.destination,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _destController,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              keyboardType: TextInputType.streetAddress,
-              onChanged: _searchDestination,
-              decoration: _inputDecoration(
-                l10n.searchDestinationAddress,
-                suffixIcon: _searchingDestination
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : const Icon(Icons.search, color: Colors.white54),
-              ),
-            ),
-            _buildSuggestions(
-              _destinationSuggestions,
-              _searchingDestination,
-              _selectDestination,
-              l10n.searchingAddresses,
-            ),
-
-            const SizedBox(height: 8),
-            Text(
-              l10n.addressSearchAttribution,
-              style: TextStyle(color: Colors.grey, fontSize: 10),
-            ),
-
-            const SizedBox(height: 20),
-
-            if (_error != null)
+            if (_error != null) ...[
+              const SizedBox(height: 16),
               Container(
                 width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade900.withOpacity(0.35),
-                  borderRadius: BorderRadius.circular(8),
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.error_outline, color: colors.onErrorContainer),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: TextStyle(color: colors.onErrorContainer),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-
+            ],
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: _calculating ? null : _calculate,
                 icon: _calculating
                     ? const SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
+                            strokeWidth: 2, color: Colors.white),
                       )
-                    : const Icon(Icons.directions),
+                    : const Icon(Icons.shield_outlined),
                 label: Text(
-                  _calculating ? l10n.calculating : l10n.calculateRoute,
+                  _calculating
+                      ? 'Assessing your route...'
+                      : 'Find safer routes',
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0055FF),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 17),
                   textStyle: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+                      fontWeight: FontWeight.w700, fontSize: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
                   ),
                 ),
               ),
             ),
-
             if (_result != null) ...[
-              const SizedBox(height: 24),
-              Text(
-                l10n.results,
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Route assessment',
+                      style:
+                          TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${_result!.routes.length} options',
+                      style: TextStyle(
+                        color: colors.onSecondaryContainer,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               ..._result!.routes
                   .asMap()
                   .entries
                   .map((e) => _buildRouteCard(l10n, e.value, e.key)),
               const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  l10n.openMapToSeeRoute,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.map_outlined, color: colors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Open the Live Map tab to view your route overlay.',
+                        style: TextStyle(
+                            color: colors.onSurfaceVariant, fontSize: 12),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

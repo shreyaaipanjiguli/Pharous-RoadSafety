@@ -19,10 +19,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   String _roleFilter = 'all';
   String _statusFilter = 'all';
 
-  static const Color _background = Color(0xFF071321);
-  static const Color _surface = Color(0xFF102235);
-  static const Color _cyan = Color(0xFF35D5D0);
-  static const Color _muted = Color(0xFF9BB0C3);
+  Color get _background => Theme.of(context).scaffoldBackgroundColor;
+  Color get _surface => Theme.of(context).colorScheme.surface;
+  Color get _cyan => Theme.of(context).colorScheme.primary;
+  Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
 
   @override
   void initState() {
@@ -84,22 +84,21 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         backgroundColor: _surface,
         title: Text(
           '${currentlyBlocked ? 'Unblock' : 'Block'} this user?',
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
           'Are you sure you want to $action ${user['name'] ?? 'this account'}?',
-          style: const TextStyle(color: _muted),
+          style: TextStyle(color: _muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  currentlyBlocked ? _cyan : const Color(0xFFE46F78),
+              backgroundColor: currentlyBlocked ? _cyan : Color(0xFFE46F78),
             ),
             child: Text(currentlyBlocked ? 'Unblock' : 'Block'),
           ),
@@ -171,7 +170,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide(
-        color: active ? _cyan : Colors.white12,
+        color: active ? _cyan : Theme.of(context).colorScheme.outlineVariant,
       ),
     );
   }
@@ -182,8 +181,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       backgroundColor: _background,
       appBar: AppBar(
         backgroundColor: _background,
-        foregroundColor: Colors.white,
-        title: const Text(
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        title: Text(
           'User Management',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
@@ -191,37 +190,37 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           IconButton(
             tooltip: 'Create administrator',
             onPressed: _showCreateAdminDialog,
-            icon: const Icon(Icons.person_add_alt_1),
+            icon: Icon(Icons.person_add_alt_1),
           ),
           IconButton(
             tooltip: 'Refresh users',
             onPressed: _loadUsers,
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh),
           ),
           IconButton(
             tooltip: 'Log out',
             onPressed: () async => AuthService.logout(),
-            icon: const Icon(Icons.logout),
+            icon: Icon(Icons.logout),
           ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: TextField(
               controller: _searchController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search name or email',
-                hintStyle: const TextStyle(color: _muted),
-                prefixIcon: const Icon(Icons.search, color: _cyan),
+                hintStyle: TextStyle(color: _muted),
+                prefixIcon: Icon(Icons.search, color: _cyan),
                 suffixIcon: IconButton(
                   onPressed: () {
                     _searchController.clear();
                     _loadUsers();
                   },
-                  icon: const Icon(Icons.close, color: _muted),
+                  icon: Icon(Icons.close, color: _muted),
                 ),
                 filled: true,
                 fillColor: _surface,
@@ -235,47 +234,47 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 _filterChip('All roles', 'all', _roleFilter, (v) {
                   setState(() => _roleFilter = v);
                 }),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _filterChip('Drivers', 'driver', _roleFilter, (v) {
                   setState(() => _roleFilter = v);
                 }),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _filterChip('Admins', 'admin', _roleFilter, (v) {
                   setState(() => _roleFilter = v);
                 }),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 _filterChip('All accounts', 'all', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _filterChip('Active', 'active', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _filterChip('Blocked', 'blocked', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Expanded(
             child: _loading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(color: _cyan),
                   )
                 : _error != null
@@ -293,7 +292,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                             onRefresh: _loadUsers,
                             color: _cyan,
                             child: ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(
+                              padding: EdgeInsets.fromLTRB(
                                 16,
                                 8,
                                 16,
@@ -335,22 +334,21 @@ class _UserCard extends StatelessWidget {
     final trustScore = user['trust_score'];
 
     return Card(
-      color: const Color(0xFF102235),
-      margin: const EdgeInsets.only(bottom: 12),
+      color: Theme.of(context).colorScheme.surface,
+      margin: EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Colors.white10),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor:
-                      const Color(0xFF35D5D0).withValues(alpha: 0.15),
+                  backgroundColor: Color(0xFF35D5D0).withValues(alpha: 0.15),
                   child: Text(
                     (user['name'] ?? 'U').toString().isNotEmpty
                         ? (user['name'] ?? 'U')
@@ -358,29 +356,29 @@ class _UserCard extends StatelessWidget {
                             .substring(0, 1)
                             .toUpperCase()
                         : 'U',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF35D5D0),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         user['name']?.toString() ?? 'Unnamed user',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
                       Text(
                         user['email']?.toString() ?? 'No email',
-                        style: const TextStyle(
-                          color: Color(0xFF9BB0C3),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
@@ -389,13 +387,12 @@ class _UserCard extends StatelessWidget {
                 ),
                 _Tag(
                   text: role.toUpperCase(),
-                  color: role == 'admin'
-                      ? const Color(0xFF9B8CFF)
-                      : const Color(0xFF35D5D0),
+                  color:
+                      role == 'admin' ? Color(0xFF9B8CFF) : Color(0xFF35D5D0),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Wrap(
               spacing: 14,
               runSpacing: 8,
@@ -415,16 +412,14 @@ class _UserCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Row(
               children: [
                 _Tag(
                   text: blocked ? 'BLOCKED' : 'ACTIVE',
-                  color: blocked
-                      ? const Color(0xFFE46F78)
-                      : const Color(0xFF63D6A3),
+                  color: blocked ? Color(0xFFE46F78) : Color(0xFF63D6A3),
                 ),
-                const Spacer(),
+                Spacer(),
                 OutlinedButton.icon(
                   onPressed: onAction,
                   icon: Icon(
@@ -433,13 +428,10 @@ class _UserCard extends StatelessWidget {
                   ),
                   label: Text(blocked ? 'Unblock' : 'Block'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: blocked
-                        ? const Color(0xFF63D6A3)
-                        : const Color(0xFFE46F78),
+                    foregroundColor:
+                        blocked ? Color(0xFF63D6A3) : Color(0xFFE46F78),
                     side: BorderSide(
-                      color: blocked
-                          ? const Color(0xFF63D6A3)
-                          : const Color(0xFFE46F78),
+                      color: blocked ? Color(0xFF63D6A3) : Color(0xFFE46F78),
                     ),
                   ),
                 ),
@@ -453,7 +445,7 @@ class _UserCard extends StatelessWidget {
 }
 
 class _CreateAdminDialog extends StatefulWidget {
-  const _CreateAdminDialog({super.key});
+  const _CreateAdminDialog();
 
   @override
   State<_CreateAdminDialog> createState() => _CreateAdminDialogState();
@@ -469,9 +461,9 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
   String? _error;
   bool _submitting = false;
 
-  static const Color _surface = Color(0xFF102235);
-  static const Color _cyan = Color(0xFF35D5D0);
-  static const Color _muted = Color(0xFF9BB0C3);
+  Color get _surface => Theme.of(context).colorScheme.surface;
+  Color get _cyan => Theme.of(context).colorScheme.primary;
+  Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
 
   @override
   void dispose() {
@@ -528,9 +520,9 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: _surface,
-      title: const Text(
+      title: Text(
         'Create administrator',
-        style: TextStyle(color: Colors.white),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -539,8 +531,8 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
             TextField(
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              decoration: InputDecoration(
                 labelText: 'Full name',
                 labelStyle: TextStyle(color: _muted),
               ),
@@ -548,8 +540,8 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
             TextField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              decoration: InputDecoration(
                 labelText: 'Email address',
                 labelStyle: TextStyle(color: _muted),
               ),
@@ -557,8 +549,8 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
             TextField(
               controller: _passwordController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              decoration: InputDecoration(
                 labelText: 'Password (minimum 8 characters)',
                 labelStyle: TextStyle(color: _muted),
               ),
@@ -566,18 +558,18 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
             TextField(
               controller: _confirmController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              decoration: InputDecoration(
                 labelText: 'Confirm password',
                 labelStyle: TextStyle(color: _muted),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _language,
               dropdownColor: _surface,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              decoration: InputDecoration(
                 labelText: 'Preferred language',
                 labelStyle: TextStyle(color: _muted),
               ),
@@ -595,10 +587,10 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
                     },
             ),
             if (_error != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Text(
                 _error!,
-                style: const TextStyle(color: Color(0xFFE46F78)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
           ],
@@ -608,21 +600,21 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
         TextButton(
           onPressed:
               _submitting ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: _cyan),
           onPressed: _submitting ? null : _createAdmin,
           child: _submitting
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 )
-              : const Text('Create admin'),
+              : Text('Create admin'),
         ),
       ],
     );
@@ -638,7 +630,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -666,12 +658,12 @@ class _Detail extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: const Color(0xFF35D5D0)),
-        const SizedBox(width: 5),
+        Icon(icon, size: 13, color: Theme.of(context).colorScheme.primary),
+        SizedBox(width: 5),
         Text(
           text,
-          style: const TextStyle(
-            color: Color(0xFF9BB0C3),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 11,
           ),
         ),
@@ -695,22 +687,25 @@ class _StateMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 42, color: const Color(0xFF9BB0C3)),
-            const SizedBox(height: 12),
+            Icon(icon,
+                size: 42,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF9BB0C3)),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             if (action != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               OutlinedButton(
                 onPressed: action,
-                child: const Text('Retry'),
+                child: Text('Retry'),
               ),
             ],
           ],

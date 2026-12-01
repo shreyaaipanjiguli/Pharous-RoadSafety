@@ -7,6 +7,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'core/localization/locale_controller.dart';
 import 'screens/portal_gate_screen.dart';
 import 'services/auth_service.dart';
+import 'theme/pharos_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,24 +31,24 @@ class PharosApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.localeNotifier,
-      builder: (context, locale, child) {
-        return MaterialApp(
-          title: 'Pharos',
-          debugShowCheckedModeBanner: false,
-          locale: locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: ThemeData(
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: const Color(0xFF0F172A),
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Colors.cyanAccent,
-              brightness: Brightness.dark,
-            ),
-          ),
-          home: const PortalGate(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: PharosTheme.themeMode,
+      builder: (context, mode, child) {
+        return ValueListenableBuilder<Locale>(
+          valueListenable: LocaleController.localeNotifier,
+          builder: (context, locale, child) {
+            return MaterialApp(
+              title: 'Pharos',
+              debugShowCheckedModeBanner: false,
+              themeMode: mode,
+              theme: PharosTheme.light,
+              darkTheme: PharosTheme.dark,
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const PortalGate(),
+            );
+          },
         );
       },
     );

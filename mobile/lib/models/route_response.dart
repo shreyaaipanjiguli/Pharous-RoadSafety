@@ -1,4 +1,3 @@
-
 class RouteCollectionResponse {
   final List<RouteOption> routes;
 
@@ -7,8 +6,7 @@ class RouteCollectionResponse {
   factory RouteCollectionResponse.fromJson(Map<String, dynamic> json) {
     return RouteCollectionResponse(
       routes: (json['routes'] as List? ?? [])
-          .map((item) =>
-              RouteOption.fromJson(Map<String, dynamic>.from(item)))
+          .map((item) => RouteOption.fromJson(Map<String, dynamic>.from(item)))
           .toList(),
     );
   }
@@ -51,8 +49,7 @@ class RouteOption {
         Map<String, dynamic>.from(json['geometry']),
       ),
       segments: (json['segments'] as List? ?? [])
-          .map((item) =>
-              RiskSegment.fromJson(Map<String, dynamic>.from(item)))
+          .map((item) => RiskSegment.fromJson(Map<String, dynamic>.from(item)))
           .toList(),
       riskAssessment: json['risk_assessment'] ?? 'incomplete',
       riskDataGaps: List<String>.from(json['risk_data_gaps'] ?? []),
@@ -63,8 +60,7 @@ class RouteOption {
           (json['overall_risk_coverage_percent'] as num?)?.toDouble(),
       overallRiskLevel: json['overall_risk_level'] as String?,
       overallRiskColor: json['overall_risk_color'] as String?,
-      overallRiskReasons:
-          List<String>.from(json['overall_risk_reasons'] ?? []),
+      overallRiskReasons: List<String>.from(json['overall_risk_reasons'] ?? []),
     );
   }
 }
@@ -133,9 +129,7 @@ class RiskSegment {
 
   factory RiskSegment.fromJson(Map<String, dynamic> json) {
     List<double> parsePoint(dynamic point) {
-      return (point as List)
-          .map((value) => (value as num).toDouble())
-          .toList();
+      return (point as List).map((value) => (value as num).toDouble()).toList();
     }
 
     return RiskSegment(
@@ -152,8 +146,7 @@ class RiskSegment {
       riskStatus: json['risk_status'] ?? '',
       riskAssessment: json['risk_assessment'] ?? 'incomplete',
       roadSegmentId: json['road_segment_id'] as int?,
-      roadMatchDistanceM:
-          (json['road_match_distance_m'] as num?)?.toDouble(),
+      roadMatchDistanceM: (json['road_match_distance_m'] as num?)?.toDouble(),
       slopePercent: (json['slope_percent'] as num?)?.toDouble(),
       weatherForecast: json['weather_forecast'] == null
           ? null
