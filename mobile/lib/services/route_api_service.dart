@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../config/api_config.dart';
 import '../models/route_response.dart';
 
@@ -11,6 +12,14 @@ class RouteApiService {
       ValueNotifier<RouteCollectionResponse?>(null);
 
   static Map<String, dynamic>? latestRouteJson;
+
+  // Tracks the route currently selected by the user.
+  static final ValueNotifier<int?> selectedRouteIndex =
+      ValueNotifier<int?>(null);
+
+  // Allows the Route Planner to open the Live Map tab.
+  static final ValueNotifier<int?> requestedTabIndex =
+      ValueNotifier<int?>(null);
 
   static Future<RouteCollectionResponse> calculateRoute({
     required double originLatitude,

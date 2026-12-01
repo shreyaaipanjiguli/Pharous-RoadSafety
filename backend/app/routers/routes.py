@@ -54,6 +54,135 @@ RISK_COLORS = {
     "Red": "red",
 }
 
+def get_route_recommendation(routes: list[dict]) -> tuple[int | None, str]:
+    """Recommend the lowest-risk fully assessed route within 20% of shortest."""
+
+    if not routes:
+        return None, "No alternative routes are available."
+
+    shortest_distance = routes[0]["distance_m"]
+    max_distance = shortest_distance * 1.20
+    eligible = []
+
+    for index, route in enumerate(routes):
+        distance = route.get("distance_m")
+
+        if (
+            not isinstance(distance, (int, float))
+            or isinstance(distance, bool)
+            or not math.isfinite(distance)
+            or distance > max_distance
+        ):
+            continue
+
+        if route.get("risk_assessment") != "complete":
+            continue
+
+        overall_score = route.get("overall_risk_score")
+        overall_level = route.get("overall_risk_level")
+
+        if (
+            not isinstance(overall_score, (int, float))
+            or isinstance(overall_score, bool)
+            or not math.isfinite(overall_score)
+            or overall_level is None
+            or overall_level == "Red"
+        ):
+            continue
+
+        segments = route.get("segments", [])
+
+        if not segments:
+            continue
+
+        safe = True
+
+        for segment in segments:
+            if segment.get("risk_assessment") != "complete":
+                safe = False
+                break
+
+            if segment.get("level") is None or segment.get("level") == "Red":
+                safe = False
+                break
+
+            score = segment.get("score")
+
+            if (
+                not isinstance(score, (int, float))
+                or isinstance(score, bool)
+                or not math.isfinite(score)
+            ):
+                safe = False
+                break
+
+            flags = segment.get("risk_flags")
+
+            if not isinstance(flags, dict):
+                safe = False
+                break
+
+            # Unknown hazard status is not considered safe.
+            if flags.get("recent_hazard_report") is not False:
+                safe = False
+                break
+
+            if segment.get("recent_hazard_report_ids"):
+                safe = False
+                break
+
+        if safe:
+            eligible.append((overall_score, distance, index))
+
+    if not eligible:
+        return (
+            None,
+            "No fully assessed alternative without detected severe or recent "
+            "hazards was found within 20% of the shortest route. "
+            "Review the route warnings.",
+        )
+
+    # Lower overall risk score is preferred; distance breaks ties.
+    _, _, recommended_index = min(eligible)
+
+    shortest = routes[0]
+
+    shortest_hazard = (
+        shortest.get("overall_risk_level") == "Red"
+        or any(
+            segment.get("level") == "Red"
+            or (
+                isinstance(segment.get("risk_flags"), dict)
+                and segment["risk_flags"].get("recent_hazard_report") is True
+            )
+            or bool(segment.get("recent_hazard_report_ids"))
+            for segment in shortest.get("segments", [])
+        )
+    )
+
+    shortest_incomplete = shortest.get("risk_assessment") != "complete"
+
+    if recommended_index != 0:
+        if shortest_hazard:
+            reason = "The shortest route has detected severe or recent hazards."
+        elif shortest_incomplete:
+            reason = "The shortest route has an incomplete risk assessment."
+        else:
+            reason = "Another eligible route has a lower overall risk score."
+
+        message = (
+            f"{reason} Route {recommended_index + 1} is recommended "
+            "within the 20% distance limit. Review its risk details before travelling."
+        )
+    else:
+        message = (
+            "The shortest route has a complete risk assessment and no detected "
+            "Red risk or recent hazard reports. Review its risk details before travelling."
+        )
+
+    return recommended_index, message
+
+
 
 def calculate_bearing_difference(
     segment_bearing: float,
@@ -320,8 +449,19 @@ async def calculate_route(
             detail=f"Routing service returned an invalid response: {exc}",
         ) from exc
 
-    return {"routes": routes}
+        # Step 9: Sort alternatives by distance.
+    routes.sort(key=lambda route: route["distance_m"])
 
+    # Step 10: Select the safest eligible alternative.
+    recommended_index, recommendation_message = (
+        get_route_recommendation(routes)
+    )
+
+    return {
+        "routes": routes,
+        "recommended_route_index": recommended_index,
+        "recommendation_message": recommendation_message,
+    }
 
 @router.get("/risk", response_model=LocationRiskResponse)
 async def get_location_risk(

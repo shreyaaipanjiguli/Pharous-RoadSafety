@@ -134,7 +134,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _locationError = e.toString().replaceFirst('Exception: ', '');
+        _locationError = e.toString().replaceFirst('Exception: ', l10n.reportSavedSelectPhoto);
         _locating = false;
       });
     }

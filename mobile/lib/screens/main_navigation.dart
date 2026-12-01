@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../l10n/generated/app_localizations.dart';
 
 import '../services/auth_service.dart';
 import '../services/notification_api_service.dart';
+import '../services/route_api_service.dart';
 import '../theme/pharos_theme.dart';
 import 'home_screen.dart';
 import 'route_planner_screen.dart';
@@ -22,7 +23,27 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
-  final List<Widget> _driverScreens = const [
+  
+  @override
+  void initState() {
+    super.initState();
+    RouteApiService.requestedTabIndex.addListener(_handleRequestedTab);
+  }
+
+  void _handleRequestedTab() {
+    final requestedIndex = RouteApiService.requestedTabIndex.value;
+
+    if (requestedIndex != null && mounted) {
+      setState(() => _currentIndex = requestedIndex);
+      RouteApiService.requestedTabIndex.value = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    RouteApiService.requestedTabIndex.removeListener(_handleRequestedTab);
+    super.dispose();
+  }final List<Widget> _driverScreens = const [
     HomeScreen(),
     RoutePlannerScreen(),
     LiveMapScreen(),
@@ -906,3 +927,5 @@ class _AuthDialogState extends State<_AuthDialog> {
     );
   }
 }
+
+

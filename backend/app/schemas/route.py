@@ -150,3 +150,5 @@ class RouteOptionResponse(BaseModel):
 
 class RouteCollectionResponse(BaseModel):
     routes: list[RouteOptionResponse] = Field(default_factory=list)
+    recommended_route_index: int | None = None
+    recommendation_message: str | None = None

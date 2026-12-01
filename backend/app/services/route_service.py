@@ -191,9 +191,20 @@ def process_osrm_route(route: dict[str, Any]) -> dict[str, Any]:
         legs = route["legs"]
         distance_m = float(route["distance"])
         duration_s = float(route["duration"])
-        annotations = [
-            leg["annotation"]["distance"] for leg in legs
-        ]
+        if not isinstance(legs, list) or not legs:
+            raise ValueError("OSRM route must contain at least one leg")
+
+        annotations = []
+        for leg in legs:
+            if not isinstance(leg, dict):
+                raise ValueError("OSRM route contains an invalid leg")
+            annotation = leg.get("annotation")
+            if not isinstance(annotation, dict):
+                raise ValueError("OSRM leg is missing distance annotations")
+            leg_distances = annotation.get("distance")
+            if not isinstance(leg_distances, list):
+                raise ValueError("OSRM leg distance annotations must be a list")
+            annotations.extend(leg_distances)
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(
             "OSRM route is missing geometry, distance, duration, or annotations"
@@ -211,22 +222,16 @@ def process_osrm_route(route: dict[str, Any]) -> dict[str, Any]:
                 f"OSRM route {field} must be a finite positive number"
             )
 
-    if len(legs) != 1:
+    if (
+        not isinstance(coordinates, list)
+        or len(coordinates) < 2
+        or not annotations
+    ):
         raise ValueError(
-            "Expected one OSRM leg for the requested origin and destination"
+            "OSRM geometry and distance annotations must be valid lists"
         )
 
-    if not isinstance(coordinates, list) or not annotations:
-        raise ValueError(
-            "OSRM geometry and distance annotations must be lists"
-        )
-
-    if not isinstance(annotations[0], list):
-        raise ValueError(
-            "OSRM distance annotations must be a list"
-        )
-
-    segments = create_segments(coordinates, annotations[0])
+    segments = create_segments(coordinates, annotations)
 
     return {
         "distance_m": distance_m,

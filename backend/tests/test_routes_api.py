@@ -382,3 +382,107 @@ def test_osrm_invalid_json_returns_bad_gateway(monkeypatch, client):
 
     assert response.status_code == 502
     assert response.json()["detail"] == "OSRM returned invalid JSON."
+
+def make_recommendation_route(
+    distance,
+    score,
+    level="Green",
+    recent_hazard=False,
+    assessment="complete",
+    hazard_ids=None,
+):
+    return {
+        "distance_m": distance,
+        "risk_assessment": assessment,
+        "overall_risk_score": score,
+        "overall_risk_level": level,
+        "segments": [
+            {
+                "risk_assessment": assessment,
+                "level": level,
+                "score": score,
+                "risk_flags": {
+                    "recent_hazard_report": recent_hazard,
+                },
+                "recent_hazard_report_ids": hazard_ids or [],
+            }
+        ],
+    }
+
+
+def test_recommendation_selects_safest_route_within_20_percent():
+    routes = [
+        make_recommendation_route(1000, 30),
+        make_recommendation_route(1100, 10),
+        make_recommendation_route(1250, 5),
+    ]
+
+    index, message = route_api.get_route_recommendation(routes)
+
+    assert index == 1
+    assert "Route 2" in message
+
+
+def test_recommendation_rejects_red_and_recent_hazard_routes():
+    routes = [
+        make_recommendation_route(1000, 30),
+        make_recommendation_route(1050, 5, level="Red"),
+        make_recommendation_route(1100, 15, recent_hazard=True),
+        make_recommendation_route(1150, 20),
+    ]
+
+    index, _ = route_api.get_route_recommendation(routes)
+
+    assert index == 3
+
+
+def test_recommendation_rejects_unknown_hazard_status():
+    routes = [
+        make_recommendation_route(1000, 10),
+        make_recommendation_route(1050, 5),
+    ]
+    routes[1]["segments"][0]["risk_flags"]["recent_hazard_report"] = None
+
+    index, _ = route_api.get_route_recommendation(routes)
+
+    assert index == 0
+
+
+def test_recommendation_rejects_incomplete_assessment():
+    routes = [
+        make_recommendation_route(1000, 10),
+        make_recommendation_route(
+            1050, 5, assessment="incomplete"
+        ),
+    ]
+
+    index, _ = route_api.get_route_recommendation(routes)
+
+    assert index == 0
+
+
+def test_recommendation_rejects_recent_hazard_report_ids():
+    routes = [
+        make_recommendation_route(1000, 10),
+        make_recommendation_route(
+            1050, 5, hazard_ids=["REPORT-1"]
+        ),
+    ]
+
+    index, _ = route_api.get_route_recommendation(routes)
+
+    assert index == 0
+
+
+def test_recommendation_returns_none_when_no_route_is_eligible():
+    routes = [
+        make_recommendation_route(1000, 10, level="Red"),
+        make_recommendation_route(
+            1050, 5, assessment="incomplete"
+        ),
+    ]
+
+    index, message = route_api.get_route_recommendation(routes)
+
+    assert index is None
+    assert "No fully assessed alternative" in message

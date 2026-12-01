@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -291,6 +291,16 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
       if (!mounted) return;
 
+      
+      final recommendedIndex = result.recommendedRouteIndex;
+      final initialIndex = recommendedIndex != null &&
+              recommendedIndex >= 0 &&
+              recommendedIndex < result.routes.length
+          ? recommendedIndex
+          : (result.routes.isNotEmpty ? 0 : null);
+
+      RouteApiService.selectedRouteIndex.value = initialIndex;
+
       setState(() {
         _result = result;
         _calculating = false;
@@ -320,91 +330,166 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
 
   Widget _buildRouteCard(AppLocalizations l10n, RouteOption route, int index) {
     final riskLevel = route.overallRiskLevel;
-    final color = _riskColor(riskLevel);
+    final riskColor = _riskColor(riskLevel);
+    final durationMinutes = (route.durationS / 60).round();
+    final eta = durationMinutes >= 60
+        ? '${durationMinutes ~/ 60} hr ${durationMinutes % 60} min'
+        : '$durationMinutes min';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.alt_route, color: color, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                l10n.routeNumber(index + 1),
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+    return ValueListenableBuilder<int?>(
+      valueListenable: RouteApiService.selectedRouteIndex,
+      builder: (context, selectedIndex, child) {
+        final isSelected = selectedIndex == index;
+        final colors = Theme.of(context).colorScheme;
+        final cardColor = isSelected ? colors.primary : riskColor;
+
+        return InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            RouteApiService.selectedRouteIndex.value = index;
+            RouteApiService.requestedTabIndex.value = 2;
+          },
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? colors.primary.withValues(alpha: 0.10)
+                  : colors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isSelected
+                    ? colors.primary
+                    : riskColor.withValues(alpha: 0.5),
+                width: isSelected ? 2 : 1,
               ),
-              const Spacer(),
-              if (riskLevel != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: color.withValues(alpha: 0.5)),
-                  ),
-                  child: Text(
-                    riskLevel.toUpperCase(),
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.alt_route, color: cardColor, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.routeNumber(index + 1),
+                      style: TextStyle(
+                        color: cardColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
-                  ),
+                    const Spacer(),
+                    if (isSelected)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'SELECTED',
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
+                        ),
+                      )
+                    else if (riskLevel != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: riskColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: riskColor.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Text(
+                          riskLevel.toUpperCase(),
+                          style: TextStyle(
+                            color: riskColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
+                const SizedBox(height: 10),
+                _infoRow(
+                  Icons.straighten,
+                  l10n.distance,
+                  '${(route.distanceM / 1000).toStringAsFixed(2)} km',
+                ),
+                const SizedBox(height: 4),
+                _infoRow(Icons.schedule, 'Estimated time', eta),
+                const SizedBox(height: 4),
+                _infoRow(
+                  Icons.assessment,
+                  l10n.assessment,
+                  route.riskAssessment,
+                ),
+                if (route.overallRiskScore != null) ...[
+                  const SizedBox(height: 4),
+                  _infoRow(
+                    Icons.speed,
+                    route.riskAssessment == 'complete'
+                        ? l10n.riskScore
+                        : l10n.partialRiskScore,
+                    route.overallRiskScore!.toStringAsFixed(2),
+                  ),
+                ],
+                if (route.overallRiskCoveragePercent != null) ...[
+                  const SizedBox(height: 4),
+                  _infoRow(
+                    Icons.data_usage,
+                    l10n.scoreCoverage,
+                    '${route.overallRiskCoveragePercent!.toStringAsFixed(1)}%',
+                  ),
+                ],
+                if (route.overallRiskCoveredDistanceM != null) ...[
+                  const SizedBox(height: 4),
+                  _infoRow(
+                    Icons.straighten,
+                    l10n.scoredDistance,
+                    '${(route.overallRiskCoveredDistanceM! / 1000).toStringAsFixed(2)} km',
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      isSelected ? 'Viewing on map' : 'Tap to view this route',
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: colors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          _infoRow(
-            Icons.straighten,
-            l10n.distance,
-            '${(route.distanceM / 1000).toStringAsFixed(2)} km',
-          ),
-          const SizedBox(height: 4),
-          _infoRow(Icons.assessment, l10n.assessment, route.riskAssessment),
-          if (route.overallRiskScore != null) ...[
-            const SizedBox(height: 4),
-            _infoRow(
-              Icons.speed,
-              route.riskAssessment == 'complete'
-                  ? l10n.riskScore
-                  : l10n.partialRiskScore,
-              route.overallRiskScore!.toStringAsFixed(2),
-            ),
-          ],
-          if (route.overallRiskCoveragePercent != null) ...[
-            const SizedBox(height: 4),
-            _infoRow(
-              Icons.data_usage,
-              l10n.scoreCoverage,
-              '${route.overallRiskCoveragePercent!.toStringAsFixed(1)}%',
-            ),
-          ],
-          if (route.overallRiskCoveredDistanceM != null) ...[
-            const SizedBox(height: 4),
-            _infoRow(
-              Icons.straighten,
-              l10n.scoredDistance,
-              '${(route.overallRiskCoveredDistanceM! / 1000).toStringAsFixed(2)} km',
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
-
   Widget _infoRow(IconData icon, String label, String value) {
     return Row(
       children: [
@@ -870,3 +955,6 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     );
   }
 }
+
+
+

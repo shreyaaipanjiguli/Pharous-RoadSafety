@@ -26,6 +26,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
   AppLocalizations get _l10n => AppLocalizations.of(context);
   final MapController _mapController = MapController();
   bool _routeCameraFitted = false;
+  int? _lastFittedRouteIndex;
 
   Position? _currentPosition;
   StreamSubscription<Position>? _positionSubscription;
@@ -434,7 +435,22 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
     try {
       final routes = routeData['routes'] as List;
-      final selectedRoute = Map<String, dynamic>.from(routes.first as Map);
+      final requestedIndex = RouteApiService.selectedRouteIndex.value;
+      final recommendedIndex =
+          RouteApiService.latestRoute.value?.recommendedRouteIndex;
+
+      final selectedIndex = requestedIndex != null &&
+              requestedIndex >= 0 &&
+              requestedIndex < routes.length
+          ? requestedIndex
+          : (recommendedIndex != null &&
+                  recommendedIndex >= 0 &&
+                  recommendedIndex < routes.length
+              ? recommendedIndex
+              : 0);
+
+      final selectedRoute =
+          Map<String, dynamic>.from(routes[selectedIndex] as Map);
 
       final result = await TripApiService.startTrip(
         routeJson: {
@@ -555,44 +571,87 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                     return const SizedBox.shrink();
                   }
 
-                  final coordinates =
-                      response.routes.first.geometry.coordinates;
+                  return ValueListenableBuilder<int?>(
+                    valueListenable: RouteApiService.selectedRouteIndex,
+                    builder: (context, requestedIndex, child) {
+                      final recommendedIndex = response.recommendedRouteIndex;
 
-                  if (coordinates.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
+                      final selectedIndex = requestedIndex != null &&
+                              requestedIndex >= 0 &&
+                              requestedIndex < response.routes.length
+                          ? requestedIndex
+                          : (recommendedIndex != null &&
+                                  recommendedIndex >= 0 &&
+                                  recommendedIndex < response.routes.length
+                              ? recommendedIndex
+                              : 0);
 
-                  final points = coordinates
-                      .where((point) => point.length >= 2)
-                      .map((point) => LatLng(point[1], point[0]))
-                      .toList();
+                      final colors = Theme.of(context).colorScheme;
+                      final polylines = <Polyline>[];
+                      List<LatLng>? selectedPoints;
 
-                  if (points.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
+                      for (var i = 0; i < response.routes.length; i++) {
+                        final coordinates =
+                            response.routes[i].geometry.coordinates;
 
-                  if (!_routeCameraFitted) {
-                    _routeCameraFitted = true;
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) {
-                        _mapController.fitCamera(
-                          CameraFit.coordinates(
-                            coordinates: points,
-                            padding: const EdgeInsets.all(60),
+                        final points = coordinates
+                            .where((point) => point.length >= 2)
+                            .map((point) => LatLng(point[1], point[0]))
+                            .toList();
+
+                        if (points.length < 2) continue;
+
+                        if (i == selectedIndex) {
+                          selectedPoints = points;
+                          continue;
+                        }
+
+                        polylines.add(
+                          Polyline(
+                            points: points,
+                            strokeWidth: 4,
+                            color: colors.onSurfaceVariant.withValues(
+                              alpha: 0.55,
+                            ),
                           ),
                         );
                       }
-                    });
-                  }
 
-                  return PolylineLayer(
-                    polylines: [
-                      Polyline(
-                        points: points,
-                        strokeWidth: 5,
-                        color: Colors.cyanAccent,
-                      ),
-                    ],
+                      if (selectedPoints != null) {
+                        polylines.add(
+                          Polyline(
+                            points: selectedPoints,
+                            strokeWidth: 7,
+                            color: colors.primary,
+                          ),
+                        );
+
+                        if (!_routeCameraFitted ||
+                            _lastFittedRouteIndex != selectedIndex) {
+                          _routeCameraFitted = true;
+                          _lastFittedRouteIndex = selectedIndex;
+
+                          final pointsToFit = selectedPoints;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted &&
+                                pointsToFit.length >= 2) {
+                              _mapController.fitCamera(
+                                CameraFit.coordinates(
+                                  coordinates: pointsToFit,
+                                  padding: const EdgeInsets.all(65),
+                                ),
+                              );
+                            }
+                          });
+                        }
+                      }
+
+                      if (polylines.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return PolylineLayer(polylines: polylines);
+                    },
                   );
                 },
               ),
