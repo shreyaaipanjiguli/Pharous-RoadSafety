@@ -23,6 +23,9 @@ from ..schemas.route import (
     LocationRiskResponse,
     RouteRequest,
     RouteCollectionResponse,
+    DirectionsRequest,
+    DirectionsCollectionResponse,
+    DirectionsOptionResponse,
 )
 from ..services.risk_service import assess_segment_risk
 from ..services.route_service import (
@@ -332,6 +335,68 @@ async def _fetch_traffic_for_segments(segments):
         *(fetch_one(segment) for segment in segments),
         return_exceptions=True,
     )
+
+
+
+@router.post(
+    "/directions",
+    response_model=DirectionsCollectionResponse,
+)
+async def calculate_directions(request: DirectionsRequest):
+    """Calculate general driving directions without corridor risk assessment."""
+    origin = (
+        request.origin.longitude,
+        request.origin.latitude,
+    )
+    destination = (
+        request.destination.longitude,
+        request.destination.latitude,
+    )
+
+    try:
+        data = await get_route(origin, destination, alternatives=True)
+        routes_data = data.get("routes", [])
+
+        if not routes_data:
+            raise OSRMError("No valid route was found.")
+
+        routes = []
+
+        for route in routes_data:
+            if not isinstance(route, dict):
+                raise ValueError("Invalid route returned by OSRM.")
+
+            distance = route.get("distance")
+            duration = route.get("duration")
+
+            if (
+                not isinstance(distance, (int, float))
+                or not math.isfinite(distance)
+                or distance <= 0
+                or not isinstance(duration, (int, float))
+                or not math.isfinite(duration)
+                or duration <= 0
+            ):
+                raise ValueError("Invalid route distance or duration.")
+
+            option = DirectionsOptionResponse.model_validate({
+                "distance_m": distance,
+                "duration_s": duration,
+                "geometry": route.get("geometry"),
+            })
+            routes.append(option)
+
+        return {"routes": routes}
+
+    except OSRMTimeoutError as exc:
+        raise HTTPException(status_code=504, detail=str(exc)) from exc
+    except OSRMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Invalid routing response: {exc}",
+        ) from exc
 
 
 @router.post(

@@ -152,3 +152,18 @@ class RouteCollectionResponse(BaseModel):
     routes: list[RouteOptionResponse] = Field(default_factory=list)
     recommended_route_index: int | None = None
     recommendation_message: str | None = None
+
+
+class DirectionsRequest(BaseModel):
+    origin: Coordinate
+    destination: Coordinate
+
+
+class DirectionsOptionResponse(BaseModel):
+    distance_m: float = Field(gt=0)
+    duration_s: float = Field(gt=0)
+    geometry: LineStringGeometry
+
+
+class DirectionsCollectionResponse(BaseModel):
+    routes: list[DirectionsOptionResponse] = Field(default_factory=list)
