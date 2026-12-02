@@ -7,6 +7,7 @@ import '../models/community_report.dart';
 import '../services/report_api_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/report_photo.dart';
+import '../widgets/report_location_details.dart';
 import 'main_navigation.dart';
 
 class CommunityScreen extends StatefulWidget {
@@ -311,7 +312,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Widget _reportCard(CommunityReport report) {
     final l10n = AppLocalizations.of(context);
     final color = _severityColor(report.severity);
-    final distance = _distanceKm(report);
 
     return Card(
       color: Theme.of(context).colorScheme.surface,
@@ -356,29 +356,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 12),
             ReportPhoto(reportId: report.id, photoUrl: report.photoUrl),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                const Icon(Icons.location_on_outlined,
-                    size: 16, color: Colors.cyanAccent),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    '${report.latitude.toStringAsFixed(4)}, '
-                    '${report.longitude.toStringAsFixed(4)}',
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12),
-                  ),
-                ),
-                if (distance != null)
-                  Text(
-                    l10n.kmAway(distance.toStringAsFixed(1)),
-                    style: const TextStyle(
-                      color: Colors.cyanAccent,
-                      fontSize: 12,
-                    ),
-                  ),
-              ],
+            ReportLocationDetails(
+              latitude: report.latitude,
+              longitude: report.longitude,
             ),
             const Divider(height: 22),
             Row(

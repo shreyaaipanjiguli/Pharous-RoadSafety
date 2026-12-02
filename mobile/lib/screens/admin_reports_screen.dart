@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/report_location_details.dart';
 
 import '../l10n/generated/app_localizations.dart';
 
@@ -399,8 +400,8 @@ class _ReportCard extends StatelessWidget {
     final severity = report['severity']?.toString() ?? 'unknown';
     final photoUrl = report['photo_url']?.toString();
     final author = report['author']?.toString() ?? l10n.unknownReporter;
-    final latitude = report['latitude'];
-    final longitude = report['longitude'];
+    final latitude = double.tryParse(report['latitude']?.toString() ?? '');
+    final longitude = double.tryParse(report['longitude']?.toString() ?? '');
 
     final statusColor = switch (status) {
       'active' => Color(0xFFFFB45E),
@@ -488,9 +489,9 @@ class _ReportCard extends StatelessWidget {
             ),
             if (latitude != null && longitude != null) ...[
               SizedBox(height: 7),
-              _ReportDetail(
-                icon: Icons.location_on_outlined,
-                text: '$latitude, $longitude',
+              ReportLocationDetails(
+                latitude: latitude,
+                longitude: longitude,
               ),
             ],
             SizedBox(height: 12),
