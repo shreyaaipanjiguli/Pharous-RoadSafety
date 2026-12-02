@@ -84,25 +84,24 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: _surface,
         title: Text(
-          'Reject this report?',
+          l10n.rejectThisReport,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
-          'This will mark the report as rejected. The report record will be '
-          'preserved for audit purposes.',
+          l10n.rejectReportAuditText,
           style: TextStyle(color: _muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: Color(0xFFE46F78),
             ),
-            child: Text('Reject report'),
+            child: Text(l10n.rejectReport),
           ),
         ],
       ),
@@ -139,25 +138,24 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: _surface,
         title: Text(
-          'Clear this report?',
+          l10n.clearThisReport,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
-          'This will mark the report as cleared and remove it from active '
-          'hazards. The report record will be preserved for audit purposes.',
+          l10n.clearReportAuditText,
           style: TextStyle(color: _muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: Color(0xFF63D6A3),
             ),
-            child: Text('Clear report'),
+            child: Text(l10n.clearReport),
           ),
         ],
       ),
@@ -230,7 +228,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         backgroundColor: _background,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(
-          'Report Management',
+          l10n.reportManagement,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -254,7 +252,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
               controller: _searchController,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Search description, type or reporter',
+                hintText: l10n.searchReportsHint,
                 hintStyle: TextStyle(color: _muted),
                 prefixIcon: Icon(Icons.search, color: _cyan),
                 suffixIcon: IconButton(
@@ -283,15 +281,15 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Active', 'active', _statusFilter, (v) {
+                _filterChip(l10n.active, 'active', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Cleared', 'cleared', _statusFilter, (v) {
+                _filterChip(l10n.cleared, 'cleared', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Rejected', 'rejected', _statusFilter, (v) {
+                _filterChip(l10n.rejected, 'rejected', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
               ],
@@ -307,15 +305,15 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   setState(() => _typeFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Landslide', 'landslide', _typeFilter, (v) {
+                _filterChip(l10n.landslide, 'landslide', _typeFilter, (v) {
                   setState(() => _typeFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Falling rock', 'falling_rock', _typeFilter, (v) {
+                _filterChip(l10n.fallingRock, 'falling_rock', _typeFilter, (v) {
                   setState(() => _typeFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Blockage', 'blockage', _typeFilter, (v) {
+                _filterChip(l10n.blockage, 'blockage', _typeFilter, (v) {
                   setState(() => _typeFilter = v);
                 }),
               ],
@@ -398,6 +396,24 @@ class _ReportCard extends StatelessWidget {
     final type = report['type']?.toString() ?? 'unknown';
     final status = report['status']?.toString() ?? 'unknown';
     final severity = report['severity']?.toString() ?? 'unknown';
+    final localizedType = switch (type.toLowerCase()) {
+      'landslide' => l10n.landslide,
+      'falling_rock' => l10n.fallingRock,
+      'blockage' => l10n.blockage,
+      _ => _label(type),
+    };
+    final localizedStatus = switch (status.toLowerCase()) {
+      'active' => l10n.active,
+      'cleared' => l10n.cleared,
+      'rejected' => l10n.rejected,
+      _ => _label(status),
+    };
+    final localizedSeverity = switch (severity.toLowerCase()) {
+      'low' => l10n.lowSeverity,
+      'medium' => l10n.mediumSeverity,
+      'high' || 'critical' => l10n.highSeverity,
+      _ => _label(severity),
+    };
     final photoUrl = report['photo_url']?.toString();
     final author = report['author']?.toString() ?? l10n.unknownReporter;
     final latitude = double.tryParse(report['latitude']?.toString() ?? '');
@@ -435,17 +451,17 @@ class _ReportCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 _ReportTag(
-                    text: _label(type),
+                    text: localizedType,
                     color: Theme.of(context).colorScheme.primary),
-                _ReportTag(text: _label(severity), color: severityColor),
-                _ReportTag(text: _label(status), color: statusColor),
+                _ReportTag(text: localizedSeverity, color: severityColor),
+                _ReportTag(text: localizedStatus, color: statusColor),
               ],
             ),
             SizedBox(height: 12),
             Text(
               report['description']?.toString().trim().isNotEmpty == true
                   ? report['description'].toString()
-                  : 'No description provided.',
+                  : l10n.noDescriptionProvided,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 14,
@@ -467,7 +483,7 @@ class _ReportCard extends StatelessWidget {
                       alignment: Alignment.center,
                       color: Theme.of(context).colorScheme.surface,
                       child: Text(
-                        'Report photo unavailable',
+                        l10n.reportPhotoUnavailable,
                         style: TextStyle(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant),
@@ -485,7 +501,7 @@ class _ReportCard extends StatelessWidget {
             SizedBox(height: 7),
             _ReportDetail(
               icon: Icons.schedule,
-              text: date,
+              text: l10n.reportedAt(date),
             ),
             if (latitude != null && longitude != null) ...[
               SizedBox(height: 7),
@@ -529,7 +545,7 @@ class _ReportCard extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onClear,
                     icon: Icon(Icons.check_circle_outline, size: 15),
-                    label: Text('Clear'),
+                    label: Text(l10n.clear),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Color(0xFF63D6A3),
                       side: BorderSide(color: Color(0xFF63D6A3)),
@@ -539,7 +555,7 @@ class _ReportCard extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onReject,
                     icon: Icon(Icons.block, size: 15),
-                    label: Text('Reject'),
+                    label: Text(l10n.reject),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Color(0xFFE46F78),
                       side: BorderSide(color: Color(0xFFE46F78)),
@@ -639,7 +655,7 @@ class _ReportStateMessage extends StatelessWidget {
               SizedBox(height: 12),
               OutlinedButton(
                 onPressed: action,
-                child: Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ],
