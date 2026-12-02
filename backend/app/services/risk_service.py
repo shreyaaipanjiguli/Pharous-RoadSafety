@@ -5,13 +5,13 @@ from typing import Any
 import math
 
 from geoalchemy2 import Geography
-from sqlalchemy import cast, func, select
+from sqlalchemy import case, cast, func, select
 from sqlalchemy.orm import Session
 
 from ..models.incident import IncidentHistory
 from ..models.report import Report
 from ..models.segment import RoadSegment
-from risk_engine.scorer import calculate_risk
+from risk_engine.scorer import calculate_risk, load_rules
 
 
 DEFAULT_PROXIMITY_M = 500.0
@@ -187,13 +187,35 @@ def assess_segment_risk(
     else:
         incident_nearby = False
 
-    # Check for active nearby landslide or falling-rock reports.
-    hazard_nearby = db.scalar(
-        select(Report.id)
+    # Score nearby active community reports by severity.
+    # Low=10, Medium=20, High=30; total is bounded by the overall risk maximum.
+    report_points_query = (
+        select(
+            func.coalesce(
+                func.sum(
+                    case(
+                        (Report.severity == 1, 10),
+                        (Report.severity == 2, 20),
+                        (Report.severity == 3, 30),
+                        else_=0,
+                    )
+                ),
+                0,
+            )
+        )
         .where(
             Report.geom.is_not(None),
             Report.status == "active",
-            Report.type.in_(["landslide", "falling_rock"]),
+            Report.type.in_([
+                "landslide",
+                "falling_rock",
+                "blockage",
+                "flooding",
+                "fallen_tree",
+                "road_cracks",
+                "waterlogging",
+                "damaged_road",
+            ]),
             func.ST_DWithin(
                 cast(
                     Report.geom,
@@ -203,9 +225,15 @@ def assess_segment_risk(
                 proximity_m,
             ),
         )
-        .limit(1)
-    ) is not None
-
+    )
+    raw_report_points = db.scalar(report_points_query)
+    report_points = (
+        min(100, int(raw_report_points))
+        if isinstance(raw_report_points, (int, float))
+        and not isinstance(raw_report_points, bool)
+        else 0
+    )
+    hazard_nearby = report_points > 0
     # Classify steep slope.
     steep_slope: bool | None = None
 
@@ -254,6 +282,28 @@ def assess_segment_risk(
         "proximity_m": proximity_m,
     }
 
-    result.update(calculate_risk(**flags))
+    scored = calculate_risk(**flags)
+    result.update(scored)
+
+    # Replace the fixed report contribution with the severity-weighted value.
+    if report_points > 0 and "status" in scored:
+        rules, risk_levels, max_score = load_rules()
+        previous_points = rules["recent_hazard_report"]["points"]
+        adjustment = report_points - previous_points
+
+        for score_key in ("score", "known_score"):
+            if isinstance(result.get(score_key), (int, float)):
+                result[score_key] = max(
+                    0,
+                    min(max_score, result[score_key] + adjustment),
+                )
+
+        if scored.get("status") == "complete":
+            adjusted_score = result["score"]
+            result["level"] = next(
+                name.capitalize()
+                for name, bounds in risk_levels.items()
+                if bounds["min"] <= adjusted_score <= bounds["max"]
+            )
 
     return result
