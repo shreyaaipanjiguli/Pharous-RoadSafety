@@ -81,21 +81,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Reject report?'),
+        title: Text(AppLocalizations.of(context).rejectReportQuestion),
         content: Text(
-          'This will mark the selected report as rejected. Continue?',
+          AppLocalizations.of(context).rejectReportConfirmation,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
             ),
-            child: Text('Reject'),
+            child: Text(AppLocalizations.of(context).reject),
           ),
         ],
       ),
@@ -110,7 +110,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Report rejected successfully.')),
+        SnackBar(
+            content:
+                Text(AppLocalizations.of(context).reportRejectedSuccessfully)),
       );
 
       await _loadDashboard();
@@ -301,7 +303,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Icon(Icons.delete_outline),
-                label: Text(busy ? 'Processing' : 'Reject report'),
+                label: Text(busy
+                    ? AppLocalizations.of(context).processing
+                    : AppLocalizations.of(context).rejectReport),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.redAccent,
                 ),
@@ -380,7 +384,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Admin dashboard'),
+        title: Text(AppLocalizations.of(context).adminDashboard),
         actions: [
           IconButton(
             tooltip: l10n.refreshDashboard,
@@ -411,7 +415,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         FilledButton.icon(
                           onPressed: _loadDashboard,
                           icon: Icon(Icons.refresh),
-                          label: Text('Retry'),
+                          label: Text(AppLocalizations.of(context).retry),
                         ),
                       ],
                     ),
@@ -440,7 +444,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 size: 28),
                             SizedBox(height: 14),
                             Text(
-                              'Platform overview',
+                              AppLocalizations.of(context).platformOverview,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 24,
@@ -449,7 +453,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             ),
                             SizedBox(height: 5),
                             Text(
-                              'Monitor users, reports and active road hazards.',
+                              AppLocalizations.of(context)
+                                  .adminMonitorDescription,
                               style: TextStyle(
                                 color: Theme.of(context)
                                     .colorScheme
@@ -461,7 +466,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                       ),
                       SizedBox(height: 20),
-                      Text('Platform metrics',
+                      Text(AppLocalizations.of(context).platformMetrics,
                           style: theme.textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w800)),
                       SizedBox(height: 12),
@@ -473,38 +478,38 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         mainAxisSpacing: 11,
                         childAspectRatio: 1.42,
                         children: [
-                          _statCard('Total users', '${_number('total_users')}',
+                          _statCard(AppLocalizations.of(context).adminDashTotalUsers, '${_number('total_users')}',
                               Icons.people_outline),
                           _statCard(
-                              'Blocked users',
+                              AppLocalizations.of(context).adminDashBlockedUsers,
                               '${_number('blocked_users')}',
                               Icons.person_off_outlined),
                           _statCard(
-                              'Total reports',
+                              AppLocalizations.of(context).adminDashTotalReports,
                               '${_number('total_reports')}',
                               Icons.description_outlined),
                           _statCard(
-                              'Active reports',
+                              AppLocalizations.of(context).adminDashActiveReports,
                               '${_number('active_reports')}',
                               Icons.report_outlined),
                           _statCard(
-                              'Cleared reports',
+                              AppLocalizations.of(context).adminDashClearedReports,
                               '${_number('cleared_reports')}',
                               Icons.task_alt_rounded),
                           _statCard(
-                              'Active hazards',
+                              AppLocalizations.of(context).adminDashActiveHazards,
                               '${_number('active_hazards')}',
                               Icons.warning_amber_rounded),
                         ],
                       ),
-                      _sectionTitle('Suspicious reports', _reports.length),
+                      _sectionTitle(AppLocalizations.of(context).adminDashSuspiciousReports, _reports.length),
                       if (_reports.isEmpty)
-                        _emptyMessage('No suspicious reports to review.')
+                        _emptyMessage(AppLocalizations.of(context).adminDashNoSuspiciousReports)
                       else
                         ..._reports.map(_reportCard),
-                      _sectionTitle('Active hazards', _hazards.length),
+                      _sectionTitle(AppLocalizations.of(context).adminDashActiveHazards, _hazards.length),
                       if (_hazards.isEmpty)
-                        _emptyMessage('No active hazards found.')
+                        _emptyMessage(AppLocalizations.of(context).adminDashNoActiveHazards)
                       else
                         ..._hazards.map(_hazardCard),
                     ],

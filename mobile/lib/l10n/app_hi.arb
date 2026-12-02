@@ -277,5 +277,211 @@
         "type": "int"
       }
     }
+  },
+  "invalidUserId": "अमान्य उपयोगकर्ता ID.",
+  "cannotBlockOwnAdmin": "आप अपने स्वयं के व्यवस्थापक खाते को ब्लॉक नहीं कर सकते।",
+  "unblockUserQuestion": "क्या इस उपयोगकर्ता को अनब्लॉक करना है?",
+  "blockUserQuestion": "क्या इस उपयोगकर्ता को ब्लॉक करना है?",
+  "confirmUserBlock": "क्या आप वाकई {userName} को {action} करना चाहते हैं?",
+  "userUnblocked": "उपयोगकर्ता अनब्लॉक किया गया।",
+  "userBlocked": "उपयोगकर्ता ब्लॉक किया गया।",
+  "administratorCreated": "व्यवस्थापक सफलतापूर्वक बनाया गया।",
+  "userManagement": "उपयोगकर्ता प्रबंधन",
+  "createAdministrator": "व्यवस्थापक बनाएँ",
+  "refreshUsers": "उपयोगकर्ता सूची रीफ़्रेश करें",
+  "logOut": "लॉग आउट",
+  "searchNameOrEmail": "नाम या ईमेल खोजें",
+  "unnamedUser": "बिना नाम का उपयोगकर्ता",
+  "noEmail": "ईमेल उपलब्ध नहीं",
+  "languageNotAvailable": "भाषा उपलब्ध नहीं",
+  "trustScore": "विश्वास स्कोर: {score}",
+  "blocked": "ब्लॉक किया गया",
+  "block": "ब्लॉक करें",
+  "unblock": "अनब्लॉक करें",
+  "passwordMinimum8": "पासवर्ड (कम से कम 8 अक्षर)",
+  "confirmPassword": "पासवर्ड की पुष्टि करें",
+  "createAdminButton": "व्यवस्थापक बनाएँ",
+  "@confirmUserBlock": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@trustScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "allRoles": "सभी भूमिकाएँ",
+  "drivers": "ड्राइवर",
+  "admins": "व्यवस्थापक",
+  "allAccounts": "सभी खाते",
+  "noUsersFound": "कोई उपयोगकर्ता नहीं मिला।",
+  "validationAdminFields": "नाम, सही ईमेल और कम से कम 8 अक्षरों का पासवर्ड दर्ज करें।",
+  "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते।",
+  "safeLocationServicesDisabled": "लोकेशन सेवाएँ बंद हैं। कृपया GPS चालू करें।",
+  "safeLocationPermissionDenied": "लोकेशन अनुमति अस्वीकार कर दी गई। आस-पास की जगहें खोजने के लिए लोकेशन एक्सेस की अनुमति दें।",
+  "safeLocationPermissionPermanentlyDenied": "लोकेशन अनुमति स्थायी रूप से अस्वीकार है। इसे फ़ोन की सेटिंग में चालू करें।",
+  "safeYourLocationUnavailable": "आपकी लोकेशन उपलब्ध नहीं है।",
+  "safeNoDrivableRoute": "इस स्थान तक कोई वाहन योग्य मार्ग नहीं मिला।",
+  "safeHeroTitle": "मदद आपकी सोच से\nज़्यादा करीब है।",
+  "safeHeroDescription": "अपनी यात्रा के आसपास आवश्यक सेवाएँ और सुरक्षित सहायता केंद्र खोजें।",
+  "safeEssentialServices": "आवश्यक सेवाएँ",
+  "safeSearchRadius": "खोज की दूरी",
+  "safeRadiusDescription": "चुनें कि Pharos को आवश्यक सेवाएँ कितनी दूर तक खोजनी चाहिए।",
+  "safeMapPlaceholder": "आपकी लोकेशन मिलने के बाद नक्शा दिखाई देगा।",
+  "safeFindingRoute": "मार्ग खोजा जा रहा है...",
+  "safeGetDirections": "दिशा-निर्देश प्राप्त करें",
+  "safeRouteFound": "मार्ग मिल गया",
+  "safeNearbyResults": "आस-पास के परिणाम",
+  "safeUnableToLoad": "आस-पास की जगहें लोड नहीं हो सकीं",
+  "safeNoPlacesFound": "आस-पास कोई जगह नहीं मिली",
+  "safeNoPlacesDescription": "खोज की दूरी बढ़ाएँ या कोई दूसरी सेवा श्रेणी चुनें।",
+  "safeSearchAgain": "फिर से खोजें",
+  "safeSafetyNote": "सेवा की उपलब्धता हमेशा जाँचें। तत्काल सहायता की आवश्यकता होने पर सीधे आपातकालीन सेवाओं से संपर्क करें।",
+  "safeHospitals": "अस्पताल",
+  "safePolice": "पुलिस",
+  "safeFireStations": "अग्निशमन केंद्र",
+  "safeClinics": "क्लीनिक",
+  "safePharmacies": "फार्मेसी",
+  "safeAmbulance": "एम्बुलेंस",
+  "safeMedicalAssistance": "चिकित्सा सहायता",
+  "safeEmergencySupport": "आपातकालीन सहायता",
+  "safeFireRescue": "अग्निशमन और बचाव",
+  "safeNearbyHealthcare": "आस-पास की स्वास्थ्य सेवाएँ",
+  "safeMedicinesNearby": "आस-पास दवाइयाँ",
+  "safeEmergencyTransport": "आपातकालीन परिवहन",
+  "safeFindAssistance": "अपने आस-पास सहायता खोजें",
+  "safeNearbyAssistance": "आपके आस-पास की सहायता",
+  "safeRefresh": "रीफ़्रेश करें",
+  "safeEstimatedTravelTime": "अनुमानित यात्रा समय",
+  "safeTryAgain": "फिर से कोशिश करें",
+  "safePlacesFoundWithin": "{radius} किमी के दायरे में {count} स्थान मिले",
+  "@safePlacesFoundWithin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPhotoLoginRequired": "इस रिपोर्ट की तस्वीर देखने के लिए लॉग इन करें।",
+  "profileTitle": "Pharos प्रोफ़ाइल",
+  "profileLoggedInMessage": "आप अपने Pharos खाते में लॉग इन हैं।",
+  "loggedOutMessage": "आप लॉग आउट हो चुके हैं।",
+  "logoutFailed": "लॉग आउट विफल हुआ: {error}",
+  "switchToLightMode": "लाइट मोड पर जाएँ",
+  "switchToDarkMode": "डार्क मोड पर जाएँ",
+  "liveMapCalculateRouteFirst": "यात्रा शुरू करने से पहले मार्ग निर्धारित करें।",
+  "communityHeroTitle": "साझा करने से सड़कें सुरक्षित बनती हैं।",
+  "communityHeroDescription": "Pharos उपयोगकर्ताओं द्वारा सत्यापित सामुदायिक सड़क अपडेट।",
+  "communityExploreReports": "रिपोर्ट देखें",
+  "communityAll": "सभी",
+  "communityActiveReports": "सक्रिय रिपोर्ट",
+  "routeHeroTitle": "अधिक सुरक्षित यात्रा की योजना बनाएँ",
+  "routeHeroDescription": "सड़क पर निकलने से पहले मार्गों के जोखिम की तुलना करें।",
+  "routeYourJourney": "आपकी यात्रा",
+  "routeStartingPoint": "प्रारंभिक स्थान",
+  "routeAssessing": "आपके मार्ग का आकलन किया जा रहा है...",
+  "routeFindSafer": "अधिक सुरक्षित मार्ग खोजें",
+  "routeAssessmentTitle": "मार्ग का आकलन",
+  "routeOptionsCount": "{count} विकल्प",
+  "homeSafetyOverview": "आपकी सुरक्षा का अवलोकन",
+  "homeCheckRoadConditions": "वर्तमान सड़क स्थितियों और सुरक्षा कारकों की जाँच करें।",
+  "homeYourJourney": "आपकी यात्रा",
+  "homeSaferWithPharos": "Pharos के साथ अधिक सुरक्षित।",
+  "homeRoadDecisions": "सड़क पर लिए गए हर निर्णय को महत्वपूर्ण बनाएँ।",
+  "homeCommandCenter": "सड़क सुरक्षा नियंत्रण केंद्र",
+  "homeLive": "लाइव",
+  "homeExplorePharos": "Pharos को जानें",
+  "homeExploreDescription": "अधिक सुरक्षित यात्रा के लिए आवश्यक सभी जानकारी।",
+  "homePlanRoute": "मार्ग की योजना बनाएँ",
+  "homeFindSaferWay": "अधिक सुरक्षित रास्ता खोजें",
+  "homeLiveMap": "लाइव मानचित्र",
+  "homeExploreRoadConditions": "सड़क की स्थितियाँ देखें",
+  "homeFindNearbyHelp": "आस-पास सहायता खोजें",
+  "homeReportHazard": "खतरे की रिपोर्ट करें",
+  "homeHelpTravellers": "अन्य यात्रियों की सहायता करें",
+  "homeStayInLoop": "अपडेट से जुड़े रहें",
+  "homeReceiveAlerts": "सड़क सुरक्षा से जुड़े महत्वपूर्ण अलर्ट प्राप्त करें।",
+  "homeEnableNotifications": "सूचनाएँ चालू करें",
+  "possibleScore": "संभावित स्कोर: {score} (अधिकतम {maximum})",
+  "@possibleScore": {
+    "placeholders": {
+      "score": {
+        "type": "Object"
+      },
+      "maximum": {
+        "type": "Object"
+      }
+    }
+  },
+  "clearAddress": "पता हटाएँ",
+  "camera": "कैमरा",
+  "adminDashboard": "एडमिन डैशबोर्ड",
+  "adminMonitorDescription": "उपयोगकर्ताओं, रिपोर्टों और सक्रिय सड़क खतरों की निगरानी करें।",
+  "platformMetrics": "प्लेटफ़ॉर्म के आँकड़े",
+  "retryVerification": "सत्यापन फिर से करें",
+  "rejectReportAuditText": "इससे रिपोर्ट अस्वीकृत चिह्नित होगी। ऑडिट के लिए रिपोर्ट का रिकॉर्ड सुरक्षित रखा जाएगा।",
+  "clearReportAuditText": "इससे रिपोर्ट को निपटाया हुआ चिह्नित किया जाएगा और सक्रिय खतरों से हटाया जाएगा। ऑडिट के लिए रिपोर्ट का रिकॉर्ड सुरक्षित रखा जाएगा।",
+  "riskSimulationTitle": "जोखिम सिमुलेशन",
+  "riskSimulationSubtitle": "कृत्रिम सड़क परिदृश्यों का अन्वेषण करें",
+  "simulationOnlyWarning": "केवल सिमुलेशन — परिणाम कृत्रिम परीक्षण डेटा का उपयोग करते हैं। ये वास्तविक सड़क आकलन या सत्यापित घटनाएँ नहीं हैं।",
+  "chooseScenario": "एक परिदृश्य चुनें",
+  "noSimulationScenarios": "कोई सिमुलेशन परिदृश्य उपलब्ध नहीं है।",
+  "tryAgain": "फिर से प्रयास करें",
+  "simulationLoadError": "सिमुलेशन डेटा लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "simulatedAssessment": "सिमुलेटेड आकलन",
+  "recalculateScenario": "परिदृश्य का फिर से आकलन करें",
+  "selectedScenario": "चयनित परिदृश्य",
+  "incompleteAssessment": "अधूरा आकलन",
+  "assessmentStatusLabel": "आकलन की स्थिति",
+  "statusComplete": "पूर्ण",
+  "statusIncomplete": "अपूर्ण",
+  "riskFactorBreakdown": "जोखिम कारकों का विवरण",
+  "missingDataLabel": "अनुपलब्ध डेटा",
+  "scenarioLocation": "परिदृश्य का स्थान",
+  "noCoordinatesProvided": "कोई निर्देशांक उपलब्ध नहीं हैं",
+  "artificialCoordinatesWarning": "निर्देशांक कृत्रिम हैं और सत्यापित नहीं किए गए हैं।",
+  "factorHeavyRain": "भारी बारिश",
+  "factorLandslideHistory": "ऐतिहासिक भूस्खलन जोखिम",
+  "factorSteepSlope": "खड़ी ढलान",
+  "factorRecentHazardReport": "हाल की खतरे की रिपोर्ट",
+  "factorHeavyTraffic": "भारी यातायात",
+  "factorLowVisibility": "कम दृश्यता",
+  "factorPresent": "मौजूद",
+  "factorNotDetected": "पता नहीं चला",
+  "factorUnknown": "अज्ञात",
+  "riskLevelGreen": "हरा",
+  "riskLevelYellow": "पीला",
+  "riskLevelOrange": "नारंगी",
+  "riskLevelRed": "लाल",
+  "scenarioSafe001": "सभी जोखिम कारक ज्ञात हैं और निष्क्रिय हैं",
+  "scenarioRain001": "केवल भारी बारिश",
+  "scenarioLandslide001": "केवल ऐतिहासिक भूस्खलन जोखिम",
+  "scenarioSlope001": "केवल खड़ी ढलान",
+  "scenarioReport001": "केवल हाल की खतरे की रिपोर्ट",
+  "scenarioTraffic001": "केवल भारी यातायात",
+  "scenarioVisibility001": "केवल कम दृश्यता",
+  "scenarioCombined001": "भारी बारिश, खड़ी ढलान और भारी यातायात",
+  "scenarioCombined002": "भारी बारिश और हाल की खतरे की रिपोर्ट",
+  "scenarioCombined003": "सभी छह जोखिम कारक सक्रिय हैं; स्कोर अधिकतम सीमा पर है",
+  "scenarioUnknown001": "भारी बारिश की जानकारी उपलब्ध है; यातायात का अवलोकन अनुपलब्ध है",
+  "scenarioUnknown002": "सभी अवलोकन अनुपलब्ध हैं",
+  "syntheticScenarioNumber": "कृत्रिम नियंत्रित जोखिम परिदृश्य {number}",
+  "@syntheticScenarioNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

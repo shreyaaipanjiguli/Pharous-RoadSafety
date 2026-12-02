@@ -879,4 +879,660 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get notificationLoadError =>
       'ಅಧಿಸೂಚನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get invalidUserId => 'ಅಮಾನ್ಯ ಬಳಕೆದಾರ ID.';
+
+  @override
+  String get cannotBlockOwnAdmin =>
+      'ನಿಮ್ಮ ಸ್ವಂತ ನಿರ್ವಾಹಕ ಖಾತೆಯನ್ನು ನಿರ್ಬಂಧಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get unblockUserQuestion => 'ಈ ಬಳಕೆದಾರರ ನಿರ್ಬಂಧವನ್ನು ತೆರೆಯಬೇಕೇ?';
+
+  @override
+  String get blockUserQuestion => 'ಈ ಬಳಕೆದಾರರನ್ನು ನಿರ್ಬಂಧಿಸಬೇಕೇ?';
+
+  @override
+  String confirmUserBlock(String action, String userName) {
+    return '$userName ಅವರನ್ನು $action ಮಾಡಲು ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?';
+  }
+
+  @override
+  String get userUnblocked => 'ಬಳಕೆದಾರರ ನಿರ್ಬಂಧ ತೆರೆಯಲಾಗಿದೆ.';
+
+  @override
+  String get userBlocked => 'ಬಳಕೆದಾರರನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get administratorCreated => 'ನಿರ್ವಾಹಕರನ್ನು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get userManagement => 'ಬಳಕೆದಾರರ ನಿರ್ವಹಣೆ';
+
+  @override
+  String get createAdministrator => 'ನಿರ್ವಾಹಕರನ್ನು ರಚಿಸಿ';
+
+  @override
+  String get refreshUsers => 'ಬಳಕೆದಾರರ ಪಟ್ಟಿಯನ್ನು ನವೀಕರಿಸಿ';
+
+  @override
+  String get logOut => 'ಲಾಗ್ ಔಟ್';
+
+  @override
+  String get searchNameOrEmail => 'ಹೆಸರು ಅಥವಾ ಇಮೇಲ್ ಹುಡುಕಿ';
+
+  @override
+  String get unnamedUser => 'ಹೆಸರಿಲ್ಲದ ಬಳಕೆದಾರ';
+
+  @override
+  String get noEmail => 'ಇಮೇಲ್ ಇಲ್ಲ';
+
+  @override
+  String get languageNotAvailable => 'ಭಾಷೆ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String trustScore(String score) {
+    return 'ನಂಬಿಕೆ ಅಂಕ: $score';
+  }
+
+  @override
+  String get blocked => 'ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ';
+
+  @override
+  String get block => 'ನಿರ್ಬಂಧಿಸಿ';
+
+  @override
+  String get unblock => 'ನಿರ್ಬಂಧ ತೆರೆಯಿರಿ';
+
+  @override
+  String get passwordMinimum8 => 'ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು)';
+
+  @override
+  String get confirmPassword => 'ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ';
+
+  @override
+  String get createAdminButton => 'ನಿರ್ವಾಹಕರನ್ನು ರಚಿಸಿ';
+
+  @override
+  String get allRoles => 'ಎಲ್ಲಾ ಪಾತ್ರಗಳು';
+
+  @override
+  String get drivers => 'ಚಾಲಕರು';
+
+  @override
+  String get admins => 'ನಿರ್ವಾಹಕರು';
+
+  @override
+  String get allAccounts => 'ಎಲ್ಲಾ ಖಾತೆಗಳು';
+
+  @override
+  String get noUsersFound => 'ಯಾವುದೇ ಬಳಕೆದಾರರು ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get validationAdminFields =>
+      'ಹೆಸರು, ಸರಿಯಾದ ಇಮೇಲ್ ಮತ್ತು ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get passwordsDoNotMatch => 'ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.';
+
+  @override
+  String get safeLocationServicesDisabled =>
+      'ಸ್ಥಳ ಸೇವೆಗಳು ನಿಷ್ಕ್ರಿಯವಾಗಿವೆ. ದಯವಿಟ್ಟು GPS ಸಕ್ರಿಯಗೊಳಿಸಿ.';
+
+  @override
+  String get safeLocationPermissionDenied =>
+      'ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಹತ್ತಿರದ ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಲು ಸ್ಥಳ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.';
+
+  @override
+  String get safeLocationPermissionPermanentlyDenied =>
+      'ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ಶಾಶ್ವತವಾಗಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.';
+
+  @override
+  String get safeYourLocationUnavailable => 'ನಿಮ್ಮ ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get safeNoDrivableRoute =>
+      'ಈ ಸ್ಥಳಕ್ಕೆ ವಾಹನದಲ್ಲಿ ಹೋಗಬಹುದಾದ ಮಾರ್ಗ ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get safeHeroTitle => 'ಸಹಾಯ ನೀವು ಯೋಚಿಸುವುದಕ್ಕಿಂತ\nಹತ್ತಿರದಲ್ಲಿದೆ.';
+
+  @override
+  String get safeHeroDescription =>
+      'ನಿಮ್ಮ ಪ್ರಯಾಣದ ಸುತ್ತಲಿನ ಅಗತ್ಯ ಸೇವೆಗಳು ಮತ್ತು ಸುರಕ್ಷಿತ ಸಹಾಯ ಕೇಂದ್ರಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಿ.';
+
+  @override
+  String get safeEssentialServices => 'ಅಗತ್ಯ ಸೇವೆಗಳು';
+
+  @override
+  String get safeSearchRadius => 'ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿ';
+
+  @override
+  String get safeRadiusDescription =>
+      'ಅಗತ್ಯ ಸೇವೆಗಳಿಗಾಗಿ Pharos ಎಷ್ಟು ದೂರ ಹುಡುಕಬೇಕು ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get safeMapPlaceholder =>
+      'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಿದ ನಂತರ ನಕ್ಷೆ ಕಾಣಿಸುತ್ತದೆ.';
+
+  @override
+  String get safeFindingRoute => 'ಮಾರ್ಗವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get safeGetDirections => 'ದಿಕ್ಕುಗಳನ್ನು ಪಡೆಯಿರಿ';
+
+  @override
+  String get safeRouteFound => 'ಮಾರ್ಗ ಕಂಡುಬಂದಿದೆ';
+
+  @override
+  String get safeNearbyResults => 'ಹತ್ತಿರದ ಫಲಿತಾಂಶಗಳು';
+
+  @override
+  String get safeUnableToLoad => 'ಹತ್ತಿರದ ಸ್ಥಳಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
+
+  @override
+  String get safeNoPlacesFound => 'ಹತ್ತಿರದಲ್ಲಿ ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ';
+
+  @override
+  String get safeNoPlacesDescription =>
+      'ಹುಡುಕಾಟದ ವ್ಯಾಪ್ತಿಯನ್ನು ಹೆಚ್ಚಿಸಿ ಅಥವಾ ಬೇರೆ ಸೇವಾ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get safeSearchAgain => 'ಮತ್ತೆ ಹುಡುಕಿ';
+
+  @override
+  String get safeSafetyNote =>
+      'ಸೇವೆಯ ಲಭ್ಯತೆಯನ್ನು ಯಾವಾಗಲೂ ಪರಿಶೀಲಿಸಿ. ತಕ್ಷಣದ ಸಹಾಯದ ಅಗತ್ಯವಿದ್ದರೆ ನೇರವಾಗಿ ತುರ್ತು ಸೇವೆಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ.';
+
+  @override
+  String get safeHospitals => 'ಆಸ್ಪತ್ರೆಗಳು';
+
+  @override
+  String get safePolice => 'ಪೊಲೀಸ್';
+
+  @override
+  String get safeFireStations => 'ಅಗ್ನಿಶಾಮಕ ಕೇಂದ್ರಗಳು';
+
+  @override
+  String get safeClinics => 'ಚಿಕಿತ್ಸಾಲಯಗಳು';
+
+  @override
+  String get safePharmacies => 'ಔಷಧಾಲಯಗಳು';
+
+  @override
+  String get safeAmbulance => 'ಆಂಬ್ಯುಲೆನ್ಸ್';
+
+  @override
+  String get safeMedicalAssistance => 'ವೈದ್ಯಕೀಯ ನೆರವು';
+
+  @override
+  String get safeEmergencySupport => 'ತುರ್ತು ನೆರವು';
+
+  @override
+  String get safeFireRescue => 'ಅಗ್ನಿಶಾಮಕ ಮತ್ತು ರಕ್ಷಣೆ';
+
+  @override
+  String get safeNearbyHealthcare => 'ಹತ್ತಿರದ ಆರೋಗ್ಯ ಸೇವೆಗಳು';
+
+  @override
+  String get safeMedicinesNearby => 'ಹತ್ತಿರದ ಔಷಧಿಗಳು';
+
+  @override
+  String get safeEmergencyTransport => 'ತುರ್ತು ಸಾರಿಗೆ';
+
+  @override
+  String get safeFindAssistance => 'ನಿಮ್ಮ ಸುತ್ತಲಿನ ಸಹಾಯವನ್ನು ಹುಡುಕಿ';
+
+  @override
+  String get safeNearbyAssistance => 'ನಿಮ್ಮ ಹತ್ತಿರದ ಸಹಾಯ';
+
+  @override
+  String get safeRefresh => 'ರಿಫ್ರೆಶ್';
+
+  @override
+  String get safeEstimatedTravelTime => 'ಅಂದಾಜು ಪ್ರಯಾಣದ ಸಮಯ';
+
+  @override
+  String get safeTryAgain => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String safePlacesFoundWithin(int count, String radius) {
+    return '$radius ಕಿ.ಮೀ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ $count ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿವೆ';
+  }
+
+  @override
+  String get reportPhotoLoginRequired =>
+      'ಈ ವರದಿಯ ಫೋಟೋವನ್ನು ವೀಕ್ಷಿಸಲು ಲಾಗಿನ್ ಮಾಡಿ.';
+
+  @override
+  String get profileTitle => 'Pharos ಪ್ರೊಫೈಲ್';
+
+  @override
+  String get profileLoggedInMessage =>
+      'ನೀವು ನಿಮ್ಮ Pharos ಖಾತೆಗೆ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ.';
+
+  @override
+  String get loggedOutMessage => 'ನೀವು ಲಾಗ್‌ಔಟ್ ಆಗಿದ್ದೀರಿ.';
+
+  @override
+  String logoutFailed(Object error) {
+    return 'ಲಾಗ್‌ಔಟ್ ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get switchToLightMode => 'ಲೈಟ್ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ';
+
+  @override
+  String get switchToDarkMode => 'ಡಾರ್ಕ್ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ';
+
+  @override
+  String get liveMapCalculateRouteFirst =>
+      'ಪ್ರಯಾಣ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಮಾರ್ಗವನ್ನು ಲೆಕ್ಕಹಾಕಿ.';
+
+  @override
+  String get communityHeroTitle =>
+      'ಹಂಚಿಕೊಂಡಾಗ ರಸ್ತೆಗಳು ಹೆಚ್ಚು ಸುರಕ್ಷಿತವಾಗುತ್ತವೆ.';
+
+  @override
+  String get communityHeroDescription =>
+      'Pharos ಬಳಕೆದಾರರಿಂದ ಪರಿಶೀಲಿಸಲಾದ ಸಮುದಾಯದ ರಸ್ತೆ ನವೀಕರಣಗಳು.';
+
+  @override
+  String get communityExploreReports => 'ವರದಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ';
+
+  @override
+  String get communityAll => 'ಎಲ್ಲವೂ';
+
+  @override
+  String get communityActiveReports => 'ಸಕ್ರಿಯ ವರದಿಗಳು';
+
+  @override
+  String get routeHeroTitle => 'ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ಪ್ರಯಾಣವನ್ನು ಯೋಜಿಸಿ';
+
+  @override
+  String get routeHeroDescription =>
+      'ಪ್ರಯಾಣ ಆರಂಭಿಸುವ ಮೊದಲು ಮಾರ್ಗಗಳ ಅಪಾಯವನ್ನು ಹೋಲಿಸಿ.';
+
+  @override
+  String get routeYourJourney => 'ನಿಮ್ಮ ಪ್ರಯಾಣ';
+
+  @override
+  String get routeStartingPoint => 'ಪ್ರಾರಂಭದ ಸ್ಥಳ';
+
+  @override
+  String get routeAssessing => 'ನಿಮ್ಮ ಮಾರ್ಗವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get routeFindSafer => 'ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ';
+
+  @override
+  String get routeAssessmentTitle => 'ಮಾರ್ಗದ ಮೌಲ್ಯಮಾಪನ';
+
+  @override
+  String routeOptionsCount(Object count) {
+    return '$count ಆಯ್ಕೆಗಳು';
+  }
+
+  @override
+  String get homeSafetyOverview => 'ನಿಮ್ಮ ಸುರಕ್ಷತೆಯ ಅವಲೋಕನ';
+
+  @override
+  String get homeCheckRoadConditions =>
+      'ಪ್ರಸ್ತುತ ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳು ಮತ್ತು ಸುರಕ್ಷತಾ ಅಂಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get homeYourJourney => 'ನಿಮ್ಮ ಪ್ರಯಾಣ';
+
+  @override
+  String get homeSaferWithPharos => 'Pharos ಜೊತೆಗೆ ಹೆಚ್ಚು ಸುರಕ್ಷಿತ.';
+
+  @override
+  String get homeRoadDecisions => 'ರಸ್ತೆಯ ಪ್ರತಿಯೊಂದು ನಿರ್ಧಾರವೂ ಮಹತ್ವದ್ದಾಗಿರಲಿ.';
+
+  @override
+  String get homeCommandCenter => 'ರಸ್ತೆ ಸುರಕ್ಷತಾ ನಿಯಂತ್ರಣ ಕೇಂದ್ರ';
+
+  @override
+  String get homeLive => 'ನೇರ';
+
+  @override
+  String get homeExplorePharos => 'Pharos ಕುರಿತು ತಿಳಿಯಿರಿ';
+
+  @override
+  String get homeExploreDescription =>
+      'ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ಪ್ರಯಾಣಕ್ಕೆ ಅಗತ್ಯವಿರುವ ಎಲ್ಲವೂ.';
+
+  @override
+  String get homePlanRoute => 'ಮಾರ್ಗವನ್ನು ಯೋಜಿಸಿ';
+
+  @override
+  String get homeFindSaferWay => 'ಹೆಚ್ಚು ಸುರಕ್ಷಿತ ದಾರಿಯನ್ನು ಹುಡುಕಿ';
+
+  @override
+  String get homeLiveMap => 'ನೇರ ನಕ್ಷೆ';
+
+  @override
+  String get homeExploreRoadConditions => 'ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ';
+
+  @override
+  String get homeFindNearbyHelp => 'ಹತ್ತಿರದ ಸಹಾಯವನ್ನು ಹುಡುಕಿ';
+
+  @override
+  String get homeReportHazard => 'ಅಪಾಯವನ್ನು ವರದಿ ಮಾಡಿ';
+
+  @override
+  String get homeHelpTravellers => 'ಇತರ ಪ್ರಯಾಣಿಕರಿಗೆ ಸಹಾಯ ಮಾಡಿ';
+
+  @override
+  String get homeStayInLoop => 'ನವೀಕರಣಗಳೊಂದಿಗೆ ಸಂಪರ್ಕದಲ್ಲಿರಿ';
+
+  @override
+  String get homeReceiveAlerts =>
+      'ರಸ್ತೆ ಸುರಕ್ಷತೆಯ ಪ್ರಮುಖ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸ್ವೀಕರಿಸಿ.';
+
+  @override
+  String get homeEnableNotifications => 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ';
+
+  @override
+  String possibleScore(Object score, Object maximum) {
+    return 'ಸಂಭವನೀಯ ಅಂಕ: $score (ಗರಿಷ್ಠ $maximum)';
+  }
+
+  @override
+  String get clearAddress => 'ವಿಳಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ';
+
+  @override
+  String get camera => 'ಕ್ಯಾಮೆರಾ';
+
+  @override
+  String get adminDashboard => 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್';
+
+  @override
+  String get adminMonitorDescription =>
+      'ಬಳಕೆದಾರರು, ವರದಿಗಳು ಮತ್ತು ಸಕ್ರಿಯ ರಸ್ತೆ ಅಪಾಯಗಳನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.';
+
+  @override
+  String get platformMetrics => 'ವೇದಿಕೆಯ ಅಂಕಿಅಂಶಗಳು';
+
+  @override
+  String get retryVerification => 'ಪರಿಶೀಲನೆಯನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get rejectReportAuditText =>
+      'ಇದರಿಂದ ವರದಿಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ. ಆಡಿಟ್ ಉದ್ದೇಶಕ್ಕಾಗಿ ವರದಿಯ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get clearReportAuditText =>
+      'ಇದರಿಂದ ವರದಿಯನ್ನು ಪರಿಹರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ ಸಕ್ರಿಯ ಅಪಾಯಗಳಿಂದ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಆಡಿಟ್ ಉದ್ದೇಶಕ್ಕಾಗಿ ವರದಿಯ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get riskSimulationTitle => 'ಅಪಾಯದ ಸಿಮ್ಯುಲೇಶನ್';
+
+  @override
+  String get riskSimulationSubtitle => 'ಕೃತಕ ರಸ್ತೆ ಸನ್ನಿವೇಶಗಳನ್ನು ಅನ್ವೇಷಿಸಿ';
+
+  @override
+  String get simulationOnlyWarning =>
+      'ಸಿಮ್ಯುಲೇಶನ್ ಮಾತ್ರ — ಫಲಿತಾಂಶಗಳು ಕೃತಕ ಪರೀಕ್ಷಾ ಡೇಟಾವನ್ನು ಬಳಸುತ್ತವೆ. ಇವು ನೈಜ ರಸ್ತೆ ಮೌಲ್ಯಮಾಪನಗಳಾಗಲಿ ಪರಿಶೀಲಿತ ಘಟನೆಗಳಾಗಲಿ ಅಲ್ಲ.';
+
+  @override
+  String get chooseScenario => 'ಒಂದು ಸನ್ನಿವೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get noSimulationScenarios =>
+      'ಯಾವುದೇ ಸಿಮ್ಯುಲೇಶನ್ ಸನ್ನಿವೇಶಗಳು ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get tryAgain => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get simulationLoadError =>
+      'ಸಿಮ್ಯುಲೇಶನ್ ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get simulatedAssessment => 'ಸಿಮ್ಯುಲೇಟೆಡ್ ಮೌಲ್ಯಮಾಪನ';
+
+  @override
+  String get recalculateScenario => 'ಸನ್ನಿವೇಶವನ್ನು ಮರುಲೆಕ್ಕಹಾಕಿ';
+
+  @override
+  String get selectedScenario => 'ಆಯ್ಕೆಮಾಡಿದ ಸನ್ನಿವೇಶ';
+
+  @override
+  String get incompleteAssessment => 'ಅಪೂರ್ಣ ಮೌಲ್ಯಮಾಪನ';
+
+  @override
+  String get assessmentStatusLabel => 'ಮೌಲ್ಯಮಾಪನದ ಸ್ಥಿತಿ';
+
+  @override
+  String get statusComplete => 'ಪೂರ್ಣ';
+
+  @override
+  String get statusIncomplete => 'ಅಪೂರ್ಣ';
+
+  @override
+  String get riskFactorBreakdown => 'ಅಪಾಯದ ಅಂಶಗಳ ವಿವರ';
+
+  @override
+  String get missingDataLabel => 'ಕಾಣೆಯಾದ ಡೇಟಾ';
+
+  @override
+  String get scenarioLocation => 'ಸನ್ನಿವೇಶದ ಸ್ಥಳ';
+
+  @override
+  String get noCoordinatesProvided => 'ಯಾವುದೇ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಒದಗಿಸಲಾಗಿಲ್ಲ';
+
+  @override
+  String get artificialCoordinatesWarning =>
+      'ನಿರ್ದೇಶಾಂಕಗಳು ಕೃತಕವಾಗಿದ್ದು ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ.';
+
+  @override
+  String get factorHeavyRain => 'ಭಾರಿ ಮಳೆ';
+
+  @override
+  String get factorLandslideHistory => 'ಹಿಂದಿನ ಭೂಕುಸಿತದ ಅಪಾಯ';
+
+  @override
+  String get factorSteepSlope => 'ಕಡಿದಾದ ಇಳಿಜಾರು';
+
+  @override
+  String get factorRecentHazardReport => 'ಇತ್ತೀಚಿನ ಅಪಾಯದ ವರದಿ';
+
+  @override
+  String get factorHeavyTraffic => 'ಭಾರಿ ಸಂಚಾರ';
+
+  @override
+  String get factorLowVisibility => 'ಕಡಿಮೆ ಗೋಚರತೆ';
+
+  @override
+  String get factorPresent => 'ಇದೆ';
+
+  @override
+  String get factorNotDetected => 'ಪತ್ತೆಯಾಗಿಲ್ಲ';
+
+  @override
+  String get factorUnknown => 'ತಿಳಿದಿಲ್ಲ';
+
+  @override
+  String get riskLevelGreen => 'ಹಸಿರು';
+
+  @override
+  String get riskLevelYellow => 'ಹಳದಿ';
+
+  @override
+  String get riskLevelOrange => 'ಕಿತ್ತಳೆ';
+
+  @override
+  String get riskLevelRed => 'ಕೆಂಪು';
+
+  @override
+  String get scenarioSafe001 =>
+      'ಎಲ್ಲಾ ಅಪಾಯದ ಅಂಶಗಳು ತಿಳಿದಿವೆ ಮತ್ತು ನಿಷ್ಕ್ರಿಯವಾಗಿವೆ';
+
+  @override
+  String get scenarioRain001 => 'ಭಾರಿ ಮಳೆ ಮಾತ್ರ';
+
+  @override
+  String get scenarioLandslide001 => 'ಹಿಂದಿನ ಭೂಕುಸಿತದ ಅಪಾಯ ಮಾತ್ರ';
+
+  @override
+  String get scenarioSlope001 => 'ಕಡಿದಾದ ಇಳಿಜಾರು ಮಾತ್ರ';
+
+  @override
+  String get scenarioReport001 => 'ಇತ್ತೀಚಿನ ಅಪಾಯದ ವರದಿ ಮಾತ್ರ';
+
+  @override
+  String get scenarioTraffic001 => 'ಭಾರಿ ಸಂಚಾರ ಮಾತ್ರ';
+
+  @override
+  String get scenarioVisibility001 => 'ಕಡಿಮೆ ಗೋಚರತೆ ಮಾತ್ರ';
+
+  @override
+  String get scenarioCombined001 => 'ಭಾರಿ ಮಳೆ, ಕಡಿದಾದ ಇಳಿಜಾರು ಮತ್ತು ಭಾರಿ ಸಂಚಾರ';
+
+  @override
+  String get scenarioCombined002 => 'ಭಾರಿ ಮಳೆ ಮತ್ತು ಇತ್ತೀಚಿನ ಅಪಾಯದ ವರದಿ';
+
+  @override
+  String get scenarioCombined003 =>
+      'ಎಲ್ಲಾ ಆರು ಅಪಾಯದ ಅಂಶಗಳು ಸಕ್ರಿಯವಾಗಿವೆ; ಅಂಕಕ್ಕೆ ಗರಿಷ್ಠ ಮಿತಿ ಅನ್ವಯಿಸುತ್ತದೆ';
+
+  @override
+  String get scenarioUnknown001 =>
+      'ಭಾರಿ ಮಳೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ; ಸಂಚಾರದ ವೀಕ್ಷಣೆ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get scenarioUnknown002 => 'ಎಲ್ಲಾ ವೀಕ್ಷಣೆಗಳ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String syntheticScenarioNumber(String number) {
+    return 'ಕೃತಕ ನಿಯಂತ್ರಿತ ಅಪಾಯದ ಸನ್ನಿವೇಶ $number';
+  }
+
+  @override
+  String get reportHeroTitle => 'ಅಪಾಯಕರವಾದದ್ದೇನಾದರೂ ಕಂಡಿದೆಯೇ?\nವರದಿ ಮಾಡಿ.';
+
+  @override
+  String get reportHeroDescription =>
+      'ನಿಮ್ಮ ವರದಿಯು ಇತರ ಪ್ರಯಾಣಿಕರು ಸುರಕ್ಷಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
+
+  @override
+  String get reportLocationSection => '01  ಅಪಾಯದ ಸ್ಥಳ';
+
+  @override
+  String get reportLocationSectionHint =>
+      'GPS ಬಳಸಿ ಅಥವಾ ನಿಖರವಾದ ಸ್ಥಳವನ್ನು ಹುಡುಕಿ.';
+
+  @override
+  String get reportGettingLocation => 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get reportGpsAcquired => 'GPS ಸ್ಥಳ ದೊರೆತಿದೆ';
+
+  @override
+  String get reportGpsUnavailable => 'GPS ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get reportPleaseWait => 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ...';
+
+  @override
+  String get reportFindingAddress => 'ವಿಳಾಸವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get reportManualLocationHint => 'ಬದಲಾಗಿ ನೀವು ಸ್ಥಳವನ್ನು ಹುಡುಕಬಹುದು.';
+
+  @override
+  String get reportAddressSearchHint =>
+      'ರಸ್ತೆ, ಪ್ರದೇಶ ಅಥವಾ ಗುರುತಿನ ಸ್ಥಳವನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get reportAddressSelectionHint =>
+      'ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಸೂಚಿಸಿದ ವಿಳಾಸವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get reportHazardSection => '02  ಅಪಾಯವನ್ನು ಗುರುತಿಸಿ';
+
+  @override
+  String get reportHazardSectionHint =>
+      'ಸೂಚಿಸಿದ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ನಿಮ್ಮದೇ ಆದದ್ದನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get reportHazardExampleHint => 'ಉದಾ: ರಸ್ತೆ ಗುಂಡಿ, ಪ್ರವಾಹ, ಬಿದ್ದ ಮರ';
+
+  @override
+  String get reportSeveritySection => '03  ಅಪಾಯ ಎಷ್ಟು ಗಂಭೀರವಾಗಿದೆ?';
+
+  @override
+  String get reportSeveritySectionHint =>
+      'ಪರಿಸ್ಥಿತಿಗೆ ಸೂಕ್ತವಾದ ಗಂಭೀರತೆಯ ಮಟ್ಟವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get reportDetailsSection => '04  ಹೆಚ್ಚಿನ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ';
+
+  @override
+  String get reportDetailsSectionHint =>
+      'ಸಂಕ್ಷಿಪ್ತ ವಿವರಣೆಯು ಇತರ ರಸ್ತೆ ಬಳಕೆದಾರರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
+
+  @override
+  String get reportDescriptionHint =>
+      'ಏನಾಯಿತು ಮತ್ತು ರಸ್ತೆಯ ಮೇಲೆ ಅದರ ಪರಿಣಾಮವನ್ನು ವಿವರಿಸಿ...';
+
+  @override
+  String get reportPhotoSection => '05  ಫೋಟೋ ಸೇರಿಸಿ';
+
+  @override
+  String get reportPhotoSectionHint =>
+      'ಫೋಟೋ ಕಡ್ಡಾಯವಲ್ಲ, ಆದರೆ ಅಪಾಯವನ್ನು ಪರಿಶೀಲಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
+
+  @override
+  String get adminDashTotalUsers => 'ಒಟ್ಟು ಬಳಕೆದಾರರು';
+
+  @override
+  String get adminDashBlockedUsers => 'ನಿರ್ಬಂಧಿತ ಬಳಕೆದಾರರು';
+
+  @override
+  String get adminDashTotalReports => 'ಒಟ್ಟು ವರದಿಗಳು';
+
+  @override
+  String get adminDashActiveReports => 'ಸಕ್ರಿಯ ವರದಿಗಳು';
+
+  @override
+  String get adminDashClearedReports => 'ತೆರವುಗೊಳಿಸಿದ ವರದಿಗಳು';
+
+  @override
+  String get adminDashActiveHazards => 'ಸಕ್ರಿಯ ಅಪಾಯಗಳು';
+
+  @override
+  String get adminDashSuspiciousReports => 'ಸಂಶಯಾಸ್ಪದ ವರದಿಗಳು';
+
+  @override
+  String get adminDashNoSuspiciousReports => 'ಪರಿಶೀಲಿಸಲು ಸಂಶಯಾಸ್ಪದ ವರದಿಗಳಿಲ್ಲ.';
+
+  @override
+  String get adminDashNoActiveHazards => 'ಸಕ್ರಿಯ ಅಪಾಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get adminDashStatusLabel => 'ಸ್ಥಿತಿ';
+
+  @override
+  String get adminDashReporterLabel => 'ವರದಿದಾರರು';
+
+  @override
+  String get adminDashConfirmVotesLabel => 'ದೃಢೀಕರಣ ಮತಗಳು';
+
+  @override
+  String get adminDashClearVotesLabel => 'ತೆರವು ಮತಗಳು';
+
+  @override
+  String get adminDashCoordinatesLabel => 'ನಿರ್ದೇಶಾಂಕಗಳು';
+
+  @override
+  String get adminDashUnknownReport => 'ಅಪರಿಚಿತ ವರದಿ';
+
+  @override
+  String get adminDashRoadHazard => 'ರಸ್ತೆ ಅಪಾಯ';
+
+  @override
+  String get adminUserDriver => 'ಚಾಲಕರು';
 }

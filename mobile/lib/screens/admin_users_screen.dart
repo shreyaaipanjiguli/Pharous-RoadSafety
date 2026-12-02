@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/generated/app_localizations.dart';
 
 import '../services/admin_api_service.dart';
 import '../services/auth_service.dart';
@@ -66,13 +67,13 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   Future<void> _toggleBlock(Map<String, dynamic> user) async {
     final userId = int.tryParse('${user['id']}');
     if (userId == null) {
-      _showMessage('Invalid user ID.');
+      _showMessage(AppLocalizations.of(context).invalidUserId);
       return;
     }
 
     final currentAdminId = int.tryParse('${AuthService.cachedProfile?['id']}');
     if (currentAdminId == userId && user['is_blocked'] != true) {
-      _showMessage('You cannot block your own admin account.');
+      _showMessage(AppLocalizations.of(context).cannotBlockOwnAdmin);
       return;
     }
 
@@ -83,24 +84,31 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: _surface,
         title: Text(
-          '${currentlyBlocked ? 'Unblock' : 'Block'} this user?',
+          currentlyBlocked
+              ? AppLocalizations.of(context).unblockUserQuestion
+              : AppLocalizations.of(context).blockUserQuestion,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         content: Text(
-          'Are you sure you want to $action ${user['name'] ?? 'this account'}?',
+          AppLocalizations.of(context).confirmUserBlock(
+            action,
+            (user['name'] ?? AppLocalizations.of(context).unnamedUser).toString(),
+          ),
           style: TextStyle(color: _muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: currentlyBlocked ? _cyan : Color(0xFFE46F78),
             ),
-            child: Text(currentlyBlocked ? 'Unblock' : 'Block'),
+            child: Text(currentlyBlocked
+                ? AppLocalizations.of(context).unblock
+                : AppLocalizations.of(context).block),
           ),
         ],
       ),
@@ -114,7 +122,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         isBlocked: !currentlyBlocked,
       );
       if (!mounted) return;
-      _showMessage('User ${currentlyBlocked ? 'unblocked' : 'blocked'}.');
+      _showMessage(currentlyBlocked
+          ? AppLocalizations.of(context).userUnblocked
+          : AppLocalizations.of(context).userBlocked);
       await _loadUsers();
     } catch (e) {
       if (!mounted) return;
@@ -130,7 +140,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     );
 
     if (created == true && mounted) {
-      _showMessage('Administrator created successfully.');
+      _showMessage(AppLocalizations.of(context).administratorCreated);
       await _loadUsers();
     }
   }
@@ -142,9 +152,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   }
 
   String _formatDate(dynamic value) {
-    if (value == null) return 'Date unavailable';
+    if (value == null) return AppLocalizations.of(context).dateUnavailable;
     final date = DateTime.tryParse(value.toString())?.toLocal();
-    if (date == null) return 'Date unavailable';
+    if (date == null) return AppLocalizations.of(context).dateUnavailable;
     return '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
@@ -183,22 +193,22 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         backgroundColor: _background,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(
-          'User Management',
+          AppLocalizations.of(context).userManagement,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            tooltip: 'Create administrator',
+            tooltip: AppLocalizations.of(context).createAdministrator,
             onPressed: _showCreateAdminDialog,
             icon: Icon(Icons.person_add_alt_1),
           ),
           IconButton(
-            tooltip: 'Refresh users',
+            tooltip: AppLocalizations.of(context).refreshUsers,
             onPressed: _loadUsers,
             icon: Icon(Icons.refresh),
           ),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: AppLocalizations.of(context).logOut,
             onPressed: () async => AuthService.logout(),
             icon: Icon(Icons.logout),
           ),
@@ -212,7 +222,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               controller: _searchController,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Search name or email',
+                hintText: AppLocalizations.of(context).searchNameOrEmail,
                 hintStyle: TextStyle(color: _muted),
                 prefixIcon: Icon(Icons.search, color: _cyan),
                 suffixIcon: IconButton(
@@ -237,15 +247,21 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _filterChip('All roles', 'all', _roleFilter, (v) {
+                _filterChip(
+                    AppLocalizations.of(context).allRoles, 'all', _roleFilter,
+                    (v) {
                   setState(() => _roleFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Drivers', 'driver', _roleFilter, (v) {
+                _filterChip(
+                    AppLocalizations.of(context).drivers, 'driver', _roleFilter,
+                    (v) {
                   setState(() => _roleFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Admins', 'admin', _roleFilter, (v) {
+                _filterChip(
+                    AppLocalizations.of(context).admins, 'admin', _roleFilter,
+                    (v) {
                   setState(() => _roleFilter = v);
                 }),
               ],
@@ -257,15 +273,16 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _filterChip('All accounts', 'all', _statusFilter, (v) {
+                _filterChip(AppLocalizations.of(context).allAccounts, 'all',
+                    _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Active', 'active', _statusFilter, (v) {
+                _filterChip(AppLocalizations.of(context).active, 'active', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
                 SizedBox(width: 8),
-                _filterChip('Blocked', 'blocked', _statusFilter, (v) {
+                _filterChip(AppLocalizations.of(context).blocked, 'blocked', _statusFilter, (v) {
                   setState(() => _statusFilter = v);
                 }),
               ],
@@ -284,9 +301,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         action: _loadUsers,
                       )
                     : _users.isEmpty
-                        ? const _StateMessage(
+                        ? _StateMessage(
                             icon: Icons.people_outline,
-                            message: 'No users found.',
+                            message: AppLocalizations.of(context).noUsersFound,
                           )
                         : RefreshIndicator(
                             onRefresh: _loadUsers,
@@ -368,7 +385,8 @@ class _UserCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        user['name']?.toString() ?? 'Unnamed user',
+                        user['name']?.toString() ??
+                            AppLocalizations.of(context).unnamedUser,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
@@ -376,7 +394,8 @@ class _UserCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        user['email']?.toString() ?? 'No email',
+                        user['email']?.toString() ??
+                            AppLocalizations.of(context).noEmail,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,
@@ -386,7 +405,7 @@ class _UserCard extends StatelessWidget {
                   ),
                 ),
                 _Tag(
-                  text: role.toUpperCase(),
+                  text: role == 'admin' ? AppLocalizations.of(context).admin : AppLocalizations.of(context).adminUserDriver,
                   color:
                       role == 'admin' ? Color(0xFF9B8CFF) : Color(0xFF35D5D0),
                 ),
@@ -403,12 +422,13 @@ class _UserCard extends StatelessWidget {
                 ),
                 _Detail(
                   icon: Icons.language,
-                  text:
-                      user['preferred_language']?.toString() ?? 'Language n/a',
+                  text: user['preferred_language']?.toString() ??
+                      AppLocalizations.of(context).languageNotAvailable,
                 ),
                 _Detail(
                   icon: Icons.verified_outlined,
-                  text: 'Trust: ${trustScore ?? 'N/A'}',
+                  text: AppLocalizations.of(context)
+                      .trustScore(trustScore?.toString() ?? 'N/A'),
                 ),
               ],
             ),
@@ -416,7 +436,9 @@ class _UserCard extends StatelessWidget {
             Row(
               children: [
                 _Tag(
-                  text: blocked ? 'BLOCKED' : 'ACTIVE',
+                  text: blocked
+                      ? AppLocalizations.of(context).blocked.toUpperCase()
+                      : AppLocalizations.of(context).active.toUpperCase(),
                   color: blocked ? Color(0xFFE46F78) : Color(0xFF63D6A3),
                 ),
                 Spacer(),
@@ -426,7 +448,9 @@ class _UserCard extends StatelessWidget {
                     blocked ? Icons.lock_open : Icons.block,
                     size: 16,
                   ),
-                  label: Text(blocked ? 'Unblock' : 'Block'),
+                  label: Text(blocked
+                      ? AppLocalizations.of(context).unblock
+                      : AppLocalizations.of(context).block),
                   style: OutlinedButton.styleFrom(
                     foregroundColor:
                         blocked ? Color(0xFF63D6A3) : Color(0xFFE46F78),
@@ -481,14 +505,13 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
 
     if (name.isEmpty || !email.contains('@') || password.length < 8) {
       setState(() {
-        _error =
-            'Enter a name, valid email and password of at least 8 characters.';
+        _error = AppLocalizations.of(context).validationAdminFields;
       });
       return;
     }
 
     if (password != _confirmController.text) {
-      setState(() => _error = 'Passwords do not match.');
+      setState(() => _error = AppLocalizations.of(context).passwordsDoNotMatch);
       return;
     }
 
@@ -521,7 +544,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
     return AlertDialog(
       backgroundColor: _surface,
       title: Text(
-        'Create administrator',
+        AppLocalizations.of(context).createAdministrator,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
       ),
       content: SingleChildScrollView(
@@ -533,7 +556,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
               textCapitalization: TextCapitalization.words,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Full name',
+                labelText: AppLocalizations.of(context).fullName,
                 labelStyle: TextStyle(color: _muted),
               ),
             ),
@@ -542,7 +565,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
               keyboardType: TextInputType.emailAddress,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Email address',
+                labelText: AppLocalizations.of(context).emailAddress,
                 labelStyle: TextStyle(color: _muted),
               ),
             ),
@@ -551,7 +574,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
               obscureText: true,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Password (minimum 8 characters)',
+                labelText: AppLocalizations.of(context).passwordMinimum8,
                 labelStyle: TextStyle(color: _muted),
               ),
             ),
@@ -560,7 +583,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
               obscureText: true,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Confirm password',
+                labelText: AppLocalizations.of(context).confirmPassword,
                 labelStyle: TextStyle(color: _muted),
               ),
             ),
@@ -570,13 +593,19 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
               dropdownColor: _surface,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
-                labelText: 'Preferred language',
+                labelText: AppLocalizations.of(context).preferredLanguage,
                 labelStyle: TextStyle(color: _muted),
               ),
-              items: const [
-                DropdownMenuItem(value: 'en', child: Text('English')),
-                DropdownMenuItem(value: 'hi', child: Text('Hindi')),
-                DropdownMenuItem(value: 'kn', child: Text('Kannada')),
+              items: [
+                DropdownMenuItem(
+                    value: 'en',
+                    child: Text(AppLocalizations.of(context).english)),
+                DropdownMenuItem(
+                    value: 'hi',
+                    child: Text(AppLocalizations.of(context).hindi)),
+                DropdownMenuItem(
+                    value: 'kn',
+                    child: Text(AppLocalizations.of(context).kannada)),
               ],
               onChanged: _submitting
                   ? null
@@ -600,7 +629,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
         TextButton(
           onPressed:
               _submitting ? null : () => Navigator.of(context).pop(false),
-          child: Text('Cancel'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: _cyan),
@@ -614,7 +643,7 @@ class _CreateAdminDialogState extends State<_CreateAdminDialog> {
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 )
-              : Text('Create admin'),
+              : Text(AppLocalizations.of(context).createAdminButton),
         ),
       ],
     );
@@ -705,7 +734,7 @@ class _StateMessage extends StatelessWidget {
               SizedBox(height: 12),
               OutlinedButton(
                 onPressed: action,
-                child: Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ],

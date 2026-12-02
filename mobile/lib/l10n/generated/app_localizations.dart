@@ -1641,6 +1641,1212 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load notifications. Please try again.'**
   String get notificationLoadError;
+
+  /// No description provided for @invalidUserId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid user ID.'**
+  String get invalidUserId;
+
+  /// No description provided for @cannotBlockOwnAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot block your own admin account.'**
+  String get cannotBlockOwnAdmin;
+
+  /// No description provided for @unblockUserQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock this user?'**
+  String get unblockUserQuestion;
+
+  /// No description provided for @blockUserQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this user?'**
+  String get blockUserQuestion;
+
+  /// No description provided for @confirmUserBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to {action} {userName}?'**
+  String confirmUserBlock(String action, String userName);
+
+  /// No description provided for @userUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User unblocked.'**
+  String get userUnblocked;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked.'**
+  String get userBlocked;
+
+  /// No description provided for @administratorCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator created successfully.'**
+  String get administratorCreated;
+
+  /// No description provided for @userManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'User Management'**
+  String get userManagement;
+
+  /// No description provided for @createAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Create administrator'**
+  String get createAdministrator;
+
+  /// No description provided for @refreshUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh users'**
+  String get refreshUsers;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @searchNameOrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or email'**
+  String get searchNameOrEmail;
+
+  /// No description provided for @unnamedUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed user'**
+  String get unnamedUser;
+
+  /// No description provided for @noEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email'**
+  String get noEmail;
+
+  /// No description provided for @languageNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Language n/a'**
+  String get languageNotAvailable;
+
+  /// No description provided for @trustScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust: {score}'**
+  String trustScore(String score);
+
+  /// No description provided for @blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get blocked;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @passwordMinimum8.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (minimum 8 characters)'**
+  String get passwordMinimum8;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @createAdminButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create admin'**
+  String get createAdminButton;
+
+  /// No description provided for @allRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles'**
+  String get allRoles;
+
+  /// No description provided for @drivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers'**
+  String get drivers;
+
+  /// No description provided for @admins.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins'**
+  String get admins;
+
+  /// No description provided for @allAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get allAccounts;
+
+  /// No description provided for @noUsersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found.'**
+  String get noUsersFound;
+
+  /// No description provided for @validationAdminFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name, valid email and password of at least 8 characters.'**
+  String get validationAdminFields;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @safeLocationServicesDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled. Please enable GPS.'**
+  String get safeLocationServicesDisabled;
+
+  /// No description provided for @safeLocationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied. Allow location access to find nearby places.'**
+  String get safeLocationPermissionDenied;
+
+  /// No description provided for @safeLocationPermissionPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Enable it in your phone settings.'**
+  String get safeLocationPermissionPermanentlyDenied;
+
+  /// No description provided for @safeYourLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not available.'**
+  String get safeYourLocationUnavailable;
+
+  /// No description provided for @safeNoDrivableRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivable route was found for this place.'**
+  String get safeNoDrivableRoute;
+
+  /// No description provided for @safeHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help is closer\nthan you think.'**
+  String get safeHeroTitle;
+
+  /// No description provided for @safeHeroDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover essential services and safer support points around your journey.'**
+  String get safeHeroDescription;
+
+  /// No description provided for @safeEssentialServices.
+  ///
+  /// In en, this message translates to:
+  /// **'ESSENTIAL SERVICES'**
+  String get safeEssentialServices;
+
+  /// No description provided for @safeSearchRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Search radius'**
+  String get safeSearchRadius;
+
+  /// No description provided for @safeRadiusDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how far away Pharos should search for essential services.'**
+  String get safeRadiusDescription;
+
+  /// No description provided for @safeMapPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Map will appear after locating you.'**
+  String get safeMapPlaceholder;
+
+  /// No description provided for @safeFindingRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding route...'**
+  String get safeFindingRoute;
+
+  /// No description provided for @safeGetDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Directions'**
+  String get safeGetDirections;
+
+  /// No description provided for @safeRouteFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Route found'**
+  String get safeRouteFound;
+
+  /// No description provided for @safeNearbyResults.
+  ///
+  /// In en, this message translates to:
+  /// **'NEARBY RESULTS'**
+  String get safeNearbyResults;
+
+  /// No description provided for @safeUnableToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load nearby places'**
+  String get safeUnableToLoad;
+
+  /// No description provided for @safeNoPlacesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found nearby'**
+  String get safeNoPlacesFound;
+
+  /// No description provided for @safeNoPlacesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try increasing the search radius or selecting another service category.'**
+  String get safeNoPlacesDescription;
+
+  /// No description provided for @safeSearchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get safeSearchAgain;
+
+  /// No description provided for @safeSafetyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Always verify service availability and contact emergency services directly when immediate assistance is required.'**
+  String get safeSafetyNote;
+
+  /// No description provided for @safeHospitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospitals'**
+  String get safeHospitals;
+
+  /// No description provided for @safePolice.
+  ///
+  /// In en, this message translates to:
+  /// **'Police'**
+  String get safePolice;
+
+  /// No description provided for @safeFireStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire stations'**
+  String get safeFireStations;
+
+  /// No description provided for @safeClinics.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinics'**
+  String get safeClinics;
+
+  /// No description provided for @safePharmacies.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacies'**
+  String get safePharmacies;
+
+  /// No description provided for @safeAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambulance'**
+  String get safeAmbulance;
+
+  /// No description provided for @safeMedicalAssistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical assistance'**
+  String get safeMedicalAssistance;
+
+  /// No description provided for @safeEmergencySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency support'**
+  String get safeEmergencySupport;
+
+  /// No description provided for @safeFireRescue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire and rescue'**
+  String get safeFireRescue;
+
+  /// No description provided for @safeNearbyHealthcare.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby healthcare'**
+  String get safeNearbyHealthcare;
+
+  /// No description provided for @safeMedicinesNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines nearby'**
+  String get safeMedicinesNearby;
+
+  /// No description provided for @safeEmergencyTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency transport'**
+  String get safeEmergencyTransport;
+
+  /// No description provided for @safeFindAssistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Find assistance around you'**
+  String get safeFindAssistance;
+
+  /// No description provided for @safeNearbyAssistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nearby assistance'**
+  String get safeNearbyAssistance;
+
+  /// No description provided for @safeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get safeRefresh;
+
+  /// No description provided for @safeEstimatedTravelTime.
+  ///
+  /// In en, this message translates to:
+  /// **'estimated travel time'**
+  String get safeEstimatedTravelTime;
+
+  /// No description provided for @safeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get safeTryAgain;
+
+  /// No description provided for @safePlacesFoundWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} places found within {radius} km'**
+  String safePlacesFoundWithin(int count, String radius);
+
+  /// No description provided for @reportPhotoLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to view this report photo.'**
+  String get reportPhotoLoginRequired;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharos Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileLoggedInMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are logged in to your Pharos account.'**
+  String get profileLoggedInMessage;
+
+  /// No description provided for @loggedOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been logged out.'**
+  String get loggedOutMessage;
+
+  /// No description provided for @logoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout failed: {error}'**
+  String logoutFailed(Object error);
+
+  /// No description provided for @switchToLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light mode'**
+  String get switchToLightMode;
+
+  /// No description provided for @switchToDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark mode'**
+  String get switchToDarkMode;
+
+  /// No description provided for @liveMapCalculateRouteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate a route before starting a trip.'**
+  String get liveMapCalculateRouteFirst;
+
+  /// No description provided for @communityHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Roads are safer\nwhen we share.'**
+  String get communityHeroTitle;
+
+  /// No description provided for @communityHeroDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Community-verified road updates from Pharos users.'**
+  String get communityHeroDescription;
+
+  /// No description provided for @communityExploreReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore reports'**
+  String get communityExploreReports;
+
+  /// No description provided for @communityAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get communityAll;
+
+  /// No description provided for @communityActiveReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Active reports'**
+  String get communityActiveReports;
+
+  /// No description provided for @routeHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a safer journey'**
+  String get routeHeroTitle;
+
+  /// No description provided for @routeHeroDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare route risk before you hit the road.'**
+  String get routeHeroDescription;
+
+  /// No description provided for @routeYourJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey'**
+  String get routeYourJourney;
+
+  /// No description provided for @routeStartingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTING POINT'**
+  String get routeStartingPoint;
+
+  /// No description provided for @routeAssessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessing your route...'**
+  String get routeAssessing;
+
+  /// No description provided for @routeFindSafer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find safer routes'**
+  String get routeFindSafer;
+
+  /// No description provided for @routeAssessmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Route assessment'**
+  String get routeAssessmentTitle;
+
+  /// No description provided for @routeOptionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} options'**
+  String routeOptionsCount(Object count);
+
+  /// No description provided for @homeSafetyOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your safety overview'**
+  String get homeSafetyOverview;
+
+  /// No description provided for @homeCheckRoadConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Check current road conditions and safety factors.'**
+  String get homeCheckRoadConditions;
+
+  /// No description provided for @homeYourJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR JOURNEY,'**
+  String get homeYourJourney;
+
+  /// No description provided for @homeSaferWithPharos.
+  ///
+  /// In en, this message translates to:
+  /// **'Safer with Pharos.'**
+  String get homeSaferWithPharos;
+
+  /// No description provided for @homeRoadDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Make every road decision count.'**
+  String get homeRoadDecisions;
+
+  /// No description provided for @homeCommandCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'ROAD SAFETY COMMAND CENTER'**
+  String get homeCommandCenter;
+
+  /// No description provided for @homeLive.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get homeLive;
+
+  /// No description provided for @homeExplorePharos.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Pharos'**
+  String get homeExplorePharos;
+
+  /// No description provided for @homeExploreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you need for a safer journey.'**
+  String get homeExploreDescription;
+
+  /// No description provided for @homePlanRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a route'**
+  String get homePlanRoute;
+
+  /// No description provided for @homeFindSaferWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a safer way'**
+  String get homeFindSaferWay;
+
+  /// No description provided for @homeLiveMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Live map'**
+  String get homeLiveMap;
+
+  /// No description provided for @homeExploreRoadConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore road conditions'**
+  String get homeExploreRoadConditions;
+
+  /// No description provided for @homeFindNearbyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby help'**
+  String get homeFindNearbyHelp;
+
+  /// No description provided for @homeReportHazard.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a hazard'**
+  String get homeReportHazard;
+
+  /// No description provided for @homeHelpTravellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Help other travellers'**
+  String get homeHelpTravellers;
+
+  /// No description provided for @homeStayInLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in the loop'**
+  String get homeStayInLoop;
+
+  /// No description provided for @homeReceiveAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive important road safety alerts.'**
+  String get homeReceiveAlerts;
+
+  /// No description provided for @homeEnableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get homeEnableNotifications;
+
+  /// No description provided for @possibleScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible score: {score} (up to {maximum})'**
+  String possibleScore(Object score, Object maximum);
+
+  /// No description provided for @clearAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear address'**
+  String get clearAddress;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @adminDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin dashboard'**
+  String get adminDashboard;
+
+  /// No description provided for @adminMonitorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor users, reports and active road hazards.'**
+  String get adminMonitorDescription;
+
+  /// No description provided for @platformMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform metrics'**
+  String get platformMetrics;
+
+  /// No description provided for @retryVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry verification'**
+  String get retryVerification;
+
+  /// No description provided for @rejectReportAuditText.
+  ///
+  /// In en, this message translates to:
+  /// **'This will mark the report as rejected. The report record will be preserved for audit purposes.'**
+  String get rejectReportAuditText;
+
+  /// No description provided for @clearReportAuditText.
+  ///
+  /// In en, this message translates to:
+  /// **'This will mark the report as cleared and remove it from active hazards. The report record will be preserved for audit purposes.'**
+  String get clearReportAuditText;
+
+  /// No description provided for @riskSimulationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk Simulation'**
+  String get riskSimulationTitle;
+
+  /// No description provided for @riskSimulationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore synthetic road scenarios'**
+  String get riskSimulationSubtitle;
+
+  /// No description provided for @simulationOnlyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'SIMULATION ONLY ? Results use synthetic test data. They are not live road assessments or verified incidents.'**
+  String get simulationOnlyWarning;
+
+  /// No description provided for @chooseScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a scenario'**
+  String get chooseScenario;
+
+  /// No description provided for @noSimulationScenarios.
+  ///
+  /// In en, this message translates to:
+  /// **'No simulation scenarios are available.'**
+  String get noSimulationScenarios;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @simulationLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load simulation data. Check your connection and try again.'**
+  String get simulationLoadError;
+
+  /// No description provided for @simulatedAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'SIMULATED ASSESSMENT'**
+  String get simulatedAssessment;
+
+  /// No description provided for @recalculateScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate scenario'**
+  String get recalculateScenario;
+
+  /// No description provided for @selectedScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected scenario'**
+  String get selectedScenario;
+
+  /// No description provided for @incompleteAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'INCOMPLETE ASSESSMENT'**
+  String get incompleteAssessment;
+
+  /// No description provided for @assessmentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessment status'**
+  String get assessmentStatusLabel;
+
+  /// No description provided for @statusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get statusComplete;
+
+  /// No description provided for @statusIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get statusIncomplete;
+
+  /// No description provided for @riskFactorBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk factor breakdown'**
+  String get riskFactorBreakdown;
+
+  /// No description provided for @missingDataLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing data'**
+  String get missingDataLabel;
+
+  /// No description provided for @scenarioLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario location'**
+  String get scenarioLocation;
+
+  /// No description provided for @noCoordinatesProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No coordinates provided'**
+  String get noCoordinatesProvided;
+
+  /// No description provided for @artificialCoordinatesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates are artificial and unverified.'**
+  String get artificialCoordinatesWarning;
+
+  /// No description provided for @factorHeavyRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy rain'**
+  String get factorHeavyRain;
+
+  /// No description provided for @factorLandslideHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical landslide hazard'**
+  String get factorLandslideHistory;
+
+  /// No description provided for @factorSteepSlope.
+  ///
+  /// In en, this message translates to:
+  /// **'Steep slope'**
+  String get factorSteepSlope;
+
+  /// No description provided for @factorRecentHazardReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent hazard report'**
+  String get factorRecentHazardReport;
+
+  /// No description provided for @factorHeavyTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy traffic'**
+  String get factorHeavyTraffic;
+
+  /// No description provided for @factorLowVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Low visibility'**
+  String get factorLowVisibility;
+
+  /// No description provided for @factorPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get factorPresent;
+
+  /// No description provided for @factorNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not detected'**
+  String get factorNotDetected;
+
+  /// No description provided for @factorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get factorUnknown;
+
+  /// No description provided for @riskLevelGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get riskLevelGreen;
+
+  /// No description provided for @riskLevelYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get riskLevelYellow;
+
+  /// No description provided for @riskLevelOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get riskLevelOrange;
+
+  /// No description provided for @riskLevelRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get riskLevelRed;
+
+  /// No description provided for @scenarioSafe001.
+  ///
+  /// In en, this message translates to:
+  /// **'All risk factors are known and inactive'**
+  String get scenarioSafe001;
+
+  /// No description provided for @scenarioRain001.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy rain only'**
+  String get scenarioRain001;
+
+  /// No description provided for @scenarioLandslide001.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical landslide hazard only'**
+  String get scenarioLandslide001;
+
+  /// No description provided for @scenarioSlope001.
+  ///
+  /// In en, this message translates to:
+  /// **'Steep slope only'**
+  String get scenarioSlope001;
+
+  /// No description provided for @scenarioReport001.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent hazard report only'**
+  String get scenarioReport001;
+
+  /// No description provided for @scenarioTraffic001.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy traffic only'**
+  String get scenarioTraffic001;
+
+  /// No description provided for @scenarioVisibility001.
+  ///
+  /// In en, this message translates to:
+  /// **'Low visibility only'**
+  String get scenarioVisibility001;
+
+  /// No description provided for @scenarioCombined001.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy rain, steep slope, and heavy traffic'**
+  String get scenarioCombined001;
+
+  /// No description provided for @scenarioCombined002.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy rain and recent hazard report'**
+  String get scenarioCombined002;
+
+  /// No description provided for @scenarioCombined003.
+  ///
+  /// In en, this message translates to:
+  /// **'All six risk factors active; score is capped'**
+  String get scenarioCombined003;
+
+  /// No description provided for @scenarioUnknown001.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy rain known; traffic observation missing'**
+  String get scenarioUnknown001;
+
+  /// No description provided for @scenarioUnknown002.
+  ///
+  /// In en, this message translates to:
+  /// **'All observations missing'**
+  String get scenarioUnknown002;
+
+  /// No description provided for @syntheticScenarioNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic controlled risk scenario {number}'**
+  String syntheticScenarioNumber(String number);
+
+  /// No description provided for @reportHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See something unsafe?\nReport it.'**
+  String get reportHeroTitle;
+
+  /// No description provided for @reportHeroDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report helps other travellers make safer decisions.'**
+  String get reportHeroDescription;
+
+  /// No description provided for @reportLocationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'01  Hazard location'**
+  String get reportLocationSection;
+
+  /// No description provided for @reportLocationSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose GPS or search for the exact location.'**
+  String get reportLocationSectionHint;
+
+  /// No description provided for @reportGettingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your location'**
+  String get reportGettingLocation;
+
+  /// No description provided for @reportGpsAcquired.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS location acquired'**
+  String get reportGpsAcquired;
+
+  /// No description provided for @reportGpsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS location unavailable'**
+  String get reportGpsUnavailable;
+
+  /// No description provided for @reportPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait...'**
+  String get reportPleaseWait;
+
+  /// No description provided for @reportFindingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding readable address...'**
+  String get reportFindingAddress;
+
+  /// No description provided for @reportManualLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can search manually instead.'**
+  String get reportManualLocationHint;
+
+  /// No description provided for @reportAddressSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search road, area or landmark...'**
+  String get reportAddressSearchHint;
+
+  /// No description provided for @reportAddressSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 3 characters and select a suggested address.'**
+  String get reportAddressSelectionHint;
+
+  /// No description provided for @reportHazardSection.
+  ///
+  /// In en, this message translates to:
+  /// **'02  Identify the hazard'**
+  String get reportHazardSection;
+
+  /// No description provided for @reportHazardSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a suggested type or enter your own.'**
+  String get reportHazardSectionHint;
+
+  /// No description provided for @reportHazardExampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. pothole, flooding, fallen tree'**
+  String get reportHazardExampleHint;
+
+  /// No description provided for @reportSeveritySection.
+  ///
+  /// In en, this message translates to:
+  /// **'03  How serious is it?'**
+  String get reportSeveritySection;
+
+  /// No description provided for @reportSeveritySectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the severity that best describes the situation.'**
+  String get reportSeveritySectionHint;
+
+  /// No description provided for @reportDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'04  Add more details'**
+  String get reportDetailsSection;
+
+  /// No description provided for @reportDetailsSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short description can help other road users.'**
+  String get reportDetailsSectionHint;
+
+  /// No description provided for @reportDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened and any road impact...'**
+  String get reportDescriptionHint;
+
+  /// No description provided for @reportPhotoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'05  Add a photo'**
+  String get reportPhotoSection;
+
+  /// No description provided for @reportPhotoSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo is optional but can help verify the hazard.'**
+  String get reportPhotoSectionHint;
+
+  /// No description provided for @adminDashTotalUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total users'**
+  String get adminDashTotalUsers;
+
+  /// No description provided for @adminDashBlockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get adminDashBlockedUsers;
+
+  /// No description provided for @adminDashTotalReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Total reports'**
+  String get adminDashTotalReports;
+
+  /// No description provided for @adminDashActiveReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Active reports'**
+  String get adminDashActiveReports;
+
+  /// No description provided for @adminDashClearedReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared reports'**
+  String get adminDashClearedReports;
+
+  /// No description provided for @adminDashActiveHazards.
+  ///
+  /// In en, this message translates to:
+  /// **'Active hazards'**
+  String get adminDashActiveHazards;
+
+  /// No description provided for @adminDashSuspiciousReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicious reports'**
+  String get adminDashSuspiciousReports;
+
+  /// No description provided for @adminDashNoSuspiciousReports.
+  ///
+  /// In en, this message translates to:
+  /// **'No suspicious reports to review.'**
+  String get adminDashNoSuspiciousReports;
+
+  /// No description provided for @adminDashNoActiveHazards.
+  ///
+  /// In en, this message translates to:
+  /// **'No active hazards found.'**
+  String get adminDashNoActiveHazards;
+
+  /// No description provided for @adminDashStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get adminDashStatusLabel;
+
+  /// No description provided for @adminDashReporterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporter'**
+  String get adminDashReporterLabel;
+
+  /// No description provided for @adminDashConfirmVotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm votes'**
+  String get adminDashConfirmVotesLabel;
+
+  /// No description provided for @adminDashClearVotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear votes'**
+  String get adminDashClearVotesLabel;
+
+  /// No description provided for @adminDashCoordinatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get adminDashCoordinatesLabel;
+
+  /// No description provided for @adminDashUnknownReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown report'**
+  String get adminDashUnknownReport;
+
+  /// No description provided for @adminDashRoadHazard.
+  ///
+  /// In en, this message translates to:
+  /// **'Road hazard'**
+  String get adminDashRoadHazard;
+
+  /// No description provided for @adminUserDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get adminUserDriver;
 }
 
 class _AppLocalizationsDelegate

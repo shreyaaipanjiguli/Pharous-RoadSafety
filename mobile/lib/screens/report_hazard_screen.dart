@@ -25,16 +25,16 @@ class ReportHazardScreen extends StatefulWidget {
 
 class _ReportHazardScreenState extends State<ReportHazardScreen> {
   List<Map<String, String>> _hazardSuggestions(AppLocalizations l10n) => [
-    {'value': 'landslide', 'label': l10n.landslideHazard},
-    {'value': 'falling_rock', 'label': l10n.fallingRockHazard},
-    {'value': 'blockage', 'label': l10n.roadBlockageHazard},
-    {'value': 'flooding', 'label': l10n.floodingHazard},
-    {'value': 'fallen_tree', 'label': l10n.fallenTreeHazard},
-    {'value': 'road_cracks', 'label': l10n.roadCracksHazard},
-    {'value': 'waterlogging', 'label': l10n.waterloggingHazard},
-    {'value': 'damaged_road', 'label': l10n.damagedRoadHazard},
-    {'value': 'other', 'label': l10n.otherHazard},
-  ];
+        {'value': 'landslide', 'label': l10n.landslideHazard},
+        {'value': 'falling_rock', 'label': l10n.fallingRockHazard},
+        {'value': 'blockage', 'label': l10n.roadBlockageHazard},
+        {'value': 'flooding', 'label': l10n.floodingHazard},
+        {'value': 'fallen_tree', 'label': l10n.fallenTreeHazard},
+        {'value': 'road_cracks', 'label': l10n.roadCracksHazard},
+        {'value': 'waterlogging', 'label': l10n.waterloggingHazard},
+        {'value': 'damaged_road', 'label': l10n.damagedRoadHazard},
+        {'value': 'other', 'label': l10n.otherHazard},
+      ];
 
   final _descController = TextEditingController();
   final _addressController = TextEditingController();
@@ -368,8 +368,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
     if (_pendingPhotoReportId != null) {
       if (_selectedPhoto == null) {
         setState(() {
-          _submitError =
-              '${l10n.reportSavedSelectPhoto}';
+          _submitError = '${l10n.reportSavedSelectPhoto}';
           _submitting = false;
         });
         return;
@@ -448,8 +447,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
 
           if (error != null) {
             setState(() {
-              _submitError =
-                  '${l10n.reportSavedPhotoFailed} #$reportId $error';
+              _submitError = '${l10n.reportSavedPhotoFailed} #$reportId $error';
               _submitting = false;
             });
             return;
@@ -623,8 +621,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
-                    'See something unsafe?\nReport it.',
+                  Text(
+                    AppLocalizations.of(context).reportHeroTitle,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -634,7 +632,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   ),
                   const SizedBox(height: 9),
                   Text(
-                    'Your report helps other travellers make safer decisions.',
+                    AppLocalizations.of(context).reportHeroDescription,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       height: 1.45,
@@ -646,8 +644,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             ),
             const SizedBox(height: 22),
             _sectionLabel(
-              '01  Hazard location',
-              'Choose GPS or search for the exact location.',
+              AppLocalizations.of(context).reportLocationSection,
+              AppLocalizations.of(context).reportLocationSectionHint,
             ),
             const SizedBox(height: 12),
             Container(
@@ -685,10 +683,10 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       children: [
                         Text(
                           _locating
-                              ? 'Getting your location'
+                              ? AppLocalizations.of(context).reportGettingLocation
                               : _currentPosition != null
-                                  ? 'GPS location acquired'
-                                  : 'GPS location unavailable',
+                                  ? AppLocalizations.of(context).reportGpsAcquired
+                                  : AppLocalizations.of(context).reportGpsUnavailable,
                           style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -696,12 +694,12 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _locating
-                              ? 'Please wait...'
+                              ? AppLocalizations.of(context).reportPleaseWait
                               : _currentAddress ??
                                   (_resolvingAddress
-                                      ? 'Finding readable address...'
+                                      ? AppLocalizations.of(context).reportFindingAddress
                                       : _locationError ??
-                                          'You can search manually instead.'),
+                                          AppLocalizations.of(context).reportManualLocationHint),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -719,7 +717,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                     )
                   else
                     IconButton(
-                      tooltip: 'Refresh GPS',
+                      tooltip: AppLocalizations.of(context).refreshLocation,
                       onPressed: _fetchLocation,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
@@ -731,7 +729,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               children: [
                 Expanded(
                   child: _locationModeButton(
-                    label: 'Use GPS',
+                    label: AppLocalizations.of(context).useGps,
                     icon: Icons.my_location_rounded,
                     selected: !_useManualLocation,
                     onPressed: () {
@@ -745,7 +743,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _locationModeButton(
-                    label: 'Search address',
+                    label: AppLocalizations.of(context).searchAddress,
                     icon: Icons.edit_location_alt_rounded,
                     selected: _useManualLocation,
                     onPressed: () {
@@ -774,7 +772,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 controller: _addressController,
                 onChanged: _searchManualAddress,
                 decoration: _fieldDecoration(
-                  hint: 'Search road, area or landmark...',
+                  hint: AppLocalizations.of(context).reportAddressSearchHint,
                   prefix: const Icon(Icons.search_rounded),
                   suffix: _searchingAddress
                       ? const Padding(
@@ -786,7 +784,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                           ),
                         )
                       : IconButton(
-                          tooltip: 'Clear address',
+                          tooltip: AppLocalizations.of(context).clearAddress,
                           onPressed: () {
                             _addressSearchTimer?.cancel();
                             _addressSearchRequestId++;
@@ -814,7 +812,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        'Address selected',
+                        AppLocalizations.of(context).addressSelected,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: Colors.green,
                           fontWeight: FontWeight.w700,
@@ -865,7 +863,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                 ),
               const SizedBox(height: 6),
               Text(
-                'Enter at least 3 characters and select a suggested address.',
+                AppLocalizations.of(context).reportAddressSelectionHint,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -873,8 +871,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             ],
             const SizedBox(height: 26),
             _sectionLabel(
-              '02  Identify the hazard',
-              'Choose a suggested type or enter your own.',
+              AppLocalizations.of(context).reportHazardSection,
+              AppLocalizations.of(context).reportHazardSectionHint,
             ),
             const SizedBox(height: 12),
             TextField(
@@ -882,7 +880,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               maxLength: 50,
               textCapitalization: TextCapitalization.sentences,
               decoration: _fieldDecoration(
-                hint: 'e.g. pothole, flooding, fallen tree',
+                hint: AppLocalizations.of(context).reportHazardExampleHint,
               ),
               onChanged: (_) {
                 if (_submitError != null) {
@@ -894,7 +892,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _hazardSuggestions(AppLocalizations.of(context)).map((item) {
+              children:
+                  _hazardSuggestions(AppLocalizations.of(context)).map((item) {
                 final selected = _hazardTypeController.text.toLowerCase() ==
                         item['label']!.toLowerCase() ||
                     _hazardTypeController.text.toLowerCase() ==
@@ -917,23 +916,23 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
             ),
             const SizedBox(height: 26),
             _sectionLabel(
-              '03  How serious is it?',
-              'Select the severity that best describes the situation.',
+              AppLocalizations.of(context).reportSeveritySection,
+              AppLocalizations.of(context).reportSeveritySectionHint,
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                _buildSeverityChip(1, 'Low', Colors.green),
+                _buildSeverityChip(1, AppLocalizations.of(context).lowSeverity, Colors.green),
                 const SizedBox(width: 9),
-                _buildSeverityChip(2, 'Medium', Colors.orange),
+                _buildSeverityChip(2, AppLocalizations.of(context).mediumSeverity, Colors.orange),
                 const SizedBox(width: 9),
-                _buildSeverityChip(3, 'High', Colors.red),
+                _buildSeverityChip(3, AppLocalizations.of(context).highSeverity, Colors.red),
               ],
             ),
             const SizedBox(height: 26),
             _sectionLabel(
-              '04  Add more details',
-              'A short description can help other road users.',
+              AppLocalizations.of(context).reportDetailsSection,
+              AppLocalizations.of(context).reportDetailsSectionHint,
             ),
             const SizedBox(height: 12),
             TextField(
@@ -941,13 +940,13 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               maxLines: 4,
               maxLength: 500,
               decoration: _fieldDecoration(
-                hint: 'Describe what happened and any road impact...',
+                hint: AppLocalizations.of(context).reportDescriptionHint,
               ),
             ),
             const SizedBox(height: 24),
             _sectionLabel(
-              '05  Add a photo',
-              'A photo is optional but can help verify the hazard.',
+              AppLocalizations.of(context).reportPhotoSection,
+              AppLocalizations.of(context).reportPhotoSectionHint,
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -958,14 +957,14 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                   onPressed:
                       _submitting ? null : () => _pickPhoto(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Camera'),
+                  label: Text(AppLocalizations.of(context).camera),
                 ),
                 OutlinedButton.icon(
                   onPressed: _submitting
                       ? null
                       : () => _pickPhoto(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Gallery'),
+                  label: Text(AppLocalizations.of(context).gallery),
                 ),
               ],
             ),
@@ -982,7 +981,8 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                     height: 90,
                     color: colors.surfaceContainerHighest,
                     alignment: Alignment.center,
-                    child: const Text('Could not preview selected photo.'),
+                    child:
+                        Text(AppLocalizations.of(context).couldNotPreviewPhoto),
                   ),
                 ),
               ),
@@ -996,7 +996,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                             _selectedPhotoBytes = null;
                           }),
                   icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Remove photo'),
+                  label: Text(AppLocalizations.of(context).removePhoto),
                 ),
               ),
             ],
@@ -1041,7 +1041,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
                       )
                     : const Icon(Icons.send_rounded),
                 label: Text(
-                  _submitting ? 'Submitting report...' : 'Submit hazard report',
+                  _submitting ? AppLocalizations.of(context).submitting : AppLocalizations.of(context).submitHazardReport,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -1050,7 +1050,7 @@ class _ReportHazardScreenState extends State<ReportHazardScreen> {
               const SizedBox(height: 12),
               Center(
                 child: Text(
-                  'Log in to submit a hazard report.',
+                  AppLocalizations.of(context).loginToSubmitHazard,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

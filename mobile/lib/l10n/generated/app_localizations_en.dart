@@ -862,4 +862,653 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationLoadError =>
       'Could not load notifications. Please try again.';
+
+  @override
+  String get invalidUserId => 'Invalid user ID.';
+
+  @override
+  String get cannotBlockOwnAdmin => 'You cannot block your own admin account.';
+
+  @override
+  String get unblockUserQuestion => 'Unblock this user?';
+
+  @override
+  String get blockUserQuestion => 'Block this user?';
+
+  @override
+  String confirmUserBlock(String action, String userName) {
+    return 'Are you sure you want to $action $userName?';
+  }
+
+  @override
+  String get userUnblocked => 'User unblocked.';
+
+  @override
+  String get userBlocked => 'User blocked.';
+
+  @override
+  String get administratorCreated => 'Administrator created successfully.';
+
+  @override
+  String get userManagement => 'User Management';
+
+  @override
+  String get createAdministrator => 'Create administrator';
+
+  @override
+  String get refreshUsers => 'Refresh users';
+
+  @override
+  String get logOut => 'Log out';
+
+  @override
+  String get searchNameOrEmail => 'Search name or email';
+
+  @override
+  String get unnamedUser => 'Unnamed user';
+
+  @override
+  String get noEmail => 'No email';
+
+  @override
+  String get languageNotAvailable => 'Language n/a';
+
+  @override
+  String trustScore(String score) {
+    return 'Trust: $score';
+  }
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get passwordMinimum8 => 'Password (minimum 8 characters)';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get createAdminButton => 'Create admin';
+
+  @override
+  String get allRoles => 'All roles';
+
+  @override
+  String get drivers => 'Drivers';
+
+  @override
+  String get admins => 'Admins';
+
+  @override
+  String get allAccounts => 'All accounts';
+
+  @override
+  String get noUsersFound => 'No users found.';
+
+  @override
+  String get validationAdminFields =>
+      'Enter a name, valid email and password of at least 8 characters.';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get safeLocationServicesDisabled =>
+      'Location services are disabled. Please enable GPS.';
+
+  @override
+  String get safeLocationPermissionDenied =>
+      'Location permission was denied. Allow location access to find nearby places.';
+
+  @override
+  String get safeLocationPermissionPermanentlyDenied =>
+      'Location permission is permanently denied. Enable it in your phone settings.';
+
+  @override
+  String get safeYourLocationUnavailable => 'Your location is not available.';
+
+  @override
+  String get safeNoDrivableRoute =>
+      'No drivable route was found for this place.';
+
+  @override
+  String get safeHeroTitle => 'Help is closer\nthan you think.';
+
+  @override
+  String get safeHeroDescription =>
+      'Discover essential services and safer support points around your journey.';
+
+  @override
+  String get safeEssentialServices => 'ESSENTIAL SERVICES';
+
+  @override
+  String get safeSearchRadius => 'Search radius';
+
+  @override
+  String get safeRadiusDescription =>
+      'Choose how far away Pharos should search for essential services.';
+
+  @override
+  String get safeMapPlaceholder => 'Map will appear after locating you.';
+
+  @override
+  String get safeFindingRoute => 'Finding route...';
+
+  @override
+  String get safeGetDirections => 'Get Directions';
+
+  @override
+  String get safeRouteFound => 'Route found';
+
+  @override
+  String get safeNearbyResults => 'NEARBY RESULTS';
+
+  @override
+  String get safeUnableToLoad => 'Unable to load nearby places';
+
+  @override
+  String get safeNoPlacesFound => 'No places found nearby';
+
+  @override
+  String get safeNoPlacesDescription =>
+      'Try increasing the search radius or selecting another service category.';
+
+  @override
+  String get safeSearchAgain => 'Search again';
+
+  @override
+  String get safeSafetyNote =>
+      'Always verify service availability and contact emergency services directly when immediate assistance is required.';
+
+  @override
+  String get safeHospitals => 'Hospitals';
+
+  @override
+  String get safePolice => 'Police';
+
+  @override
+  String get safeFireStations => 'Fire stations';
+
+  @override
+  String get safeClinics => 'Clinics';
+
+  @override
+  String get safePharmacies => 'Pharmacies';
+
+  @override
+  String get safeAmbulance => 'Ambulance';
+
+  @override
+  String get safeMedicalAssistance => 'Medical assistance';
+
+  @override
+  String get safeEmergencySupport => 'Emergency support';
+
+  @override
+  String get safeFireRescue => 'Fire and rescue';
+
+  @override
+  String get safeNearbyHealthcare => 'Nearby healthcare';
+
+  @override
+  String get safeMedicinesNearby => 'Medicines nearby';
+
+  @override
+  String get safeEmergencyTransport => 'Emergency transport';
+
+  @override
+  String get safeFindAssistance => 'Find assistance around you';
+
+  @override
+  String get safeNearbyAssistance => 'Your nearby assistance';
+
+  @override
+  String get safeRefresh => 'Refresh';
+
+  @override
+  String get safeEstimatedTravelTime => 'estimated travel time';
+
+  @override
+  String get safeTryAgain => 'Try again';
+
+  @override
+  String safePlacesFoundWithin(int count, String radius) {
+    return '$count places found within $radius km';
+  }
+
+  @override
+  String get reportPhotoLoginRequired => 'Log in to view this report photo.';
+
+  @override
+  String get profileTitle => 'Pharos Profile';
+
+  @override
+  String get profileLoggedInMessage =>
+      'You are logged in to your Pharos account.';
+
+  @override
+  String get loggedOutMessage => 'You have been logged out.';
+
+  @override
+  String logoutFailed(Object error) {
+    return 'Logout failed: $error';
+  }
+
+  @override
+  String get switchToLightMode => 'Switch to light mode';
+
+  @override
+  String get switchToDarkMode => 'Switch to dark mode';
+
+  @override
+  String get liveMapCalculateRouteFirst =>
+      'Calculate a route before starting a trip.';
+
+  @override
+  String get communityHeroTitle => 'Roads are safer\nwhen we share.';
+
+  @override
+  String get communityHeroDescription =>
+      'Community-verified road updates from Pharos users.';
+
+  @override
+  String get communityExploreReports => 'Explore reports';
+
+  @override
+  String get communityAll => 'All';
+
+  @override
+  String get communityActiveReports => 'Active reports';
+
+  @override
+  String get routeHeroTitle => 'Plan a safer journey';
+
+  @override
+  String get routeHeroDescription =>
+      'Compare route risk before you hit the road.';
+
+  @override
+  String get routeYourJourney => 'Your journey';
+
+  @override
+  String get routeStartingPoint => 'STARTING POINT';
+
+  @override
+  String get routeAssessing => 'Assessing your route...';
+
+  @override
+  String get routeFindSafer => 'Find safer routes';
+
+  @override
+  String get routeAssessmentTitle => 'Route assessment';
+
+  @override
+  String routeOptionsCount(Object count) {
+    return '$count options';
+  }
+
+  @override
+  String get homeSafetyOverview => 'Your safety overview';
+
+  @override
+  String get homeCheckRoadConditions =>
+      'Check current road conditions and safety factors.';
+
+  @override
+  String get homeYourJourney => 'YOUR JOURNEY,';
+
+  @override
+  String get homeSaferWithPharos => 'Safer with Pharos.';
+
+  @override
+  String get homeRoadDecisions => 'Make every road decision count.';
+
+  @override
+  String get homeCommandCenter => 'ROAD SAFETY COMMAND CENTER';
+
+  @override
+  String get homeLive => 'LIVE';
+
+  @override
+  String get homeExplorePharos => 'Explore Pharos';
+
+  @override
+  String get homeExploreDescription =>
+      'Everything you need for a safer journey.';
+
+  @override
+  String get homePlanRoute => 'Plan a route';
+
+  @override
+  String get homeFindSaferWay => 'Find a safer way';
+
+  @override
+  String get homeLiveMap => 'Live map';
+
+  @override
+  String get homeExploreRoadConditions => 'Explore road conditions';
+
+  @override
+  String get homeFindNearbyHelp => 'Find nearby help';
+
+  @override
+  String get homeReportHazard => 'Report a hazard';
+
+  @override
+  String get homeHelpTravellers => 'Help other travellers';
+
+  @override
+  String get homeStayInLoop => 'Stay in the loop';
+
+  @override
+  String get homeReceiveAlerts => 'Receive important road safety alerts.';
+
+  @override
+  String get homeEnableNotifications => 'Enable notifications';
+
+  @override
+  String possibleScore(Object score, Object maximum) {
+    return 'Possible score: $score (up to $maximum)';
+  }
+
+  @override
+  String get clearAddress => 'Clear address';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get adminDashboard => 'Admin dashboard';
+
+  @override
+  String get adminMonitorDescription =>
+      'Monitor users, reports and active road hazards.';
+
+  @override
+  String get platformMetrics => 'Platform metrics';
+
+  @override
+  String get retryVerification => 'Retry verification';
+
+  @override
+  String get rejectReportAuditText =>
+      'This will mark the report as rejected. The report record will be preserved for audit purposes.';
+
+  @override
+  String get clearReportAuditText =>
+      'This will mark the report as cleared and remove it from active hazards. The report record will be preserved for audit purposes.';
+
+  @override
+  String get riskSimulationTitle => 'Risk Simulation';
+
+  @override
+  String get riskSimulationSubtitle => 'Explore synthetic road scenarios';
+
+  @override
+  String get simulationOnlyWarning =>
+      'SIMULATION ONLY ? Results use synthetic test data. They are not live road assessments or verified incidents.';
+
+  @override
+  String get chooseScenario => 'Choose a scenario';
+
+  @override
+  String get noSimulationScenarios => 'No simulation scenarios are available.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get simulationLoadError =>
+      'Unable to load simulation data. Check your connection and try again.';
+
+  @override
+  String get simulatedAssessment => 'SIMULATED ASSESSMENT';
+
+  @override
+  String get recalculateScenario => 'Recalculate scenario';
+
+  @override
+  String get selectedScenario => 'Selected scenario';
+
+  @override
+  String get incompleteAssessment => 'INCOMPLETE ASSESSMENT';
+
+  @override
+  String get assessmentStatusLabel => 'Assessment status';
+
+  @override
+  String get statusComplete => 'Complete';
+
+  @override
+  String get statusIncomplete => 'Incomplete';
+
+  @override
+  String get riskFactorBreakdown => 'Risk factor breakdown';
+
+  @override
+  String get missingDataLabel => 'Missing data';
+
+  @override
+  String get scenarioLocation => 'Scenario location';
+
+  @override
+  String get noCoordinatesProvided => 'No coordinates provided';
+
+  @override
+  String get artificialCoordinatesWarning =>
+      'Coordinates are artificial and unverified.';
+
+  @override
+  String get factorHeavyRain => 'Heavy rain';
+
+  @override
+  String get factorLandslideHistory => 'Historical landslide hazard';
+
+  @override
+  String get factorSteepSlope => 'Steep slope';
+
+  @override
+  String get factorRecentHazardReport => 'Recent hazard report';
+
+  @override
+  String get factorHeavyTraffic => 'Heavy traffic';
+
+  @override
+  String get factorLowVisibility => 'Low visibility';
+
+  @override
+  String get factorPresent => 'Present';
+
+  @override
+  String get factorNotDetected => 'Not detected';
+
+  @override
+  String get factorUnknown => 'Unknown';
+
+  @override
+  String get riskLevelGreen => 'Green';
+
+  @override
+  String get riskLevelYellow => 'Yellow';
+
+  @override
+  String get riskLevelOrange => 'Orange';
+
+  @override
+  String get riskLevelRed => 'Red';
+
+  @override
+  String get scenarioSafe001 => 'All risk factors are known and inactive';
+
+  @override
+  String get scenarioRain001 => 'Heavy rain only';
+
+  @override
+  String get scenarioLandslide001 => 'Historical landslide hazard only';
+
+  @override
+  String get scenarioSlope001 => 'Steep slope only';
+
+  @override
+  String get scenarioReport001 => 'Recent hazard report only';
+
+  @override
+  String get scenarioTraffic001 => 'Heavy traffic only';
+
+  @override
+  String get scenarioVisibility001 => 'Low visibility only';
+
+  @override
+  String get scenarioCombined001 =>
+      'Heavy rain, steep slope, and heavy traffic';
+
+  @override
+  String get scenarioCombined002 => 'Heavy rain and recent hazard report';
+
+  @override
+  String get scenarioCombined003 =>
+      'All six risk factors active; score is capped';
+
+  @override
+  String get scenarioUnknown001 =>
+      'Heavy rain known; traffic observation missing';
+
+  @override
+  String get scenarioUnknown002 => 'All observations missing';
+
+  @override
+  String syntheticScenarioNumber(String number) {
+    return 'Synthetic controlled risk scenario $number';
+  }
+
+  @override
+  String get reportHeroTitle => 'See something unsafe?\nReport it.';
+
+  @override
+  String get reportHeroDescription =>
+      'Your report helps other travellers make safer decisions.';
+
+  @override
+  String get reportLocationSection => '01  Hazard location';
+
+  @override
+  String get reportLocationSectionHint =>
+      'Choose GPS or search for the exact location.';
+
+  @override
+  String get reportGettingLocation => 'Getting your location';
+
+  @override
+  String get reportGpsAcquired => 'GPS location acquired';
+
+  @override
+  String get reportGpsUnavailable => 'GPS location unavailable';
+
+  @override
+  String get reportPleaseWait => 'Please wait...';
+
+  @override
+  String get reportFindingAddress => 'Finding readable address...';
+
+  @override
+  String get reportManualLocationHint => 'You can search manually instead.';
+
+  @override
+  String get reportAddressSearchHint => 'Search road, area or landmark...';
+
+  @override
+  String get reportAddressSelectionHint =>
+      'Enter at least 3 characters and select a suggested address.';
+
+  @override
+  String get reportHazardSection => '02  Identify the hazard';
+
+  @override
+  String get reportHazardSectionHint =>
+      'Choose a suggested type or enter your own.';
+
+  @override
+  String get reportHazardExampleHint => 'e.g. pothole, flooding, fallen tree';
+
+  @override
+  String get reportSeveritySection => '03  How serious is it?';
+
+  @override
+  String get reportSeveritySectionHint =>
+      'Select the severity that best describes the situation.';
+
+  @override
+  String get reportDetailsSection => '04  Add more details';
+
+  @override
+  String get reportDetailsSectionHint =>
+      'A short description can help other road users.';
+
+  @override
+  String get reportDescriptionHint =>
+      'Describe what happened and any road impact...';
+
+  @override
+  String get reportPhotoSection => '05  Add a photo';
+
+  @override
+  String get reportPhotoSectionHint =>
+      'A photo is optional but can help verify the hazard.';
+
+  @override
+  String get adminDashTotalUsers => 'Total users';
+
+  @override
+  String get adminDashBlockedUsers => 'Blocked users';
+
+  @override
+  String get adminDashTotalReports => 'Total reports';
+
+  @override
+  String get adminDashActiveReports => 'Active reports';
+
+  @override
+  String get adminDashClearedReports => 'Cleared reports';
+
+  @override
+  String get adminDashActiveHazards => 'Active hazards';
+
+  @override
+  String get adminDashSuspiciousReports => 'Suspicious reports';
+
+  @override
+  String get adminDashNoSuspiciousReports => 'No suspicious reports to review.';
+
+  @override
+  String get adminDashNoActiveHazards => 'No active hazards found.';
+
+  @override
+  String get adminDashStatusLabel => 'Status';
+
+  @override
+  String get adminDashReporterLabel => 'Reporter';
+
+  @override
+  String get adminDashConfirmVotesLabel => 'Confirm votes';
+
+  @override
+  String get adminDashClearVotesLabel => 'Clear votes';
+
+  @override
+  String get adminDashCoordinatesLabel => 'Coordinates';
+
+  @override
+  String get adminDashUnknownReport => 'Unknown report';
+
+  @override
+  String get adminDashRoadHazard => 'Road hazard';
+
+  @override
+  String get adminUserDriver => 'Driver';
 }
